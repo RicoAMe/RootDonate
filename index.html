@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
-  <title>RootDonate Scanner</title>
+  <title>cop_scanner_v3.1.9 — Leonida</title>
   <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/govuk-frontend@5.11.2/dist/govuk/govuk-frontend.min.css">
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.14.1/firebase-auth-compat.js"></script>
@@ -118,8 +118,8 @@
 </head>
 <body class="govuk-template__body">
   <div id="authScreen">
-    <h1 class="govuk-heading-l">RootDonate Scanner</h1>
-    <p class="govuk-body">Sign in or create an account to access the AI scanner</p>
+    <h1 class="govuk-heading-l">cop_scanner_v3.1.9</h1>
+    <p class="govuk-body">Encrypted radio scanner — Leonida PD frequencies. Sign in to access live AI traffic.</p>
 
     <div class="auth-tabs" style="display:flex; gap:8px; margin-bottom:20px;">
       <button type="button" id="showSignIn" class="govuk-button govuk-button--secondary" style="flex:1;">Sign In</button>
@@ -154,7 +154,7 @@
     </form>
 
     <div class="support-link">
-      <a href="https://www.gov.uk" target="_blank" rel="noopener" class="govuk-link">Support via GOV.UK</a>
+      <a href="https://www.rockstargames.com/VI" target="_blank" rel="noopener" class="govuk-link">Official GTA VI</a>
     </div>
   </div>
 
@@ -162,7 +162,7 @@
     <header class="govuk-header" role="banner">
       <div class="govuk-header__container govuk-width-container">
         <div class="govuk-header__logo">
-          <span class="govuk-header__logotype-text">RootDonate</span>
+          <span class="govuk-header__logotype-text">cop_scanner_v3.1.9</span>
         </div>
         <div class="govuk-header__content">
           <span id="userInfo" class="govuk-header__link"></span>
@@ -175,15 +175,15 @@
       <main id="log" role="log" aria-live="polite" aria-relevant="additions" aria-label="Scanner log" class="govuk-body"></main>
 
       <div class="status-bar" aria-live="polite" aria-atomic="true">
-        <span>Wanted: <strong id="wanted" class="govuk-tag govuk-tag--red">0</strong></span>
-        <span id="units">Units: 12</span>
+        <span>Heat: <strong id="wanted" class="govuk-tag govuk-tag--red">0</strong></span>
+        <span id="units">Units: VCPD + Sheriff</span>
         <span class="govuk-tag">AI Scanner</span>
         <span id="aiStatus" class="govuk-tag govuk-tag--grey">Ready</span>
       </div>
 
       <div class="controls">
         <button id="scanBtn" class="govuk-button" type="button">Scan</button>
-        <button id="priorityBtn" class="govuk-button govuk-button--warning" type="button">Priority</button>
+        <button id="priorityBtn" class="govuk-button govuk-button--warning" type="button">Priority / Heat</button>
         <div class="govuk-form-group" style="margin-bottom:0; flex:1; min-width:200px;">
           <label class="govuk-label" for="plate">Plate lookup</label>
           <input class="govuk-input" id="plate" type="text" placeholder="Plate lookup…" maxlength="8" autocomplete="off" autocapitalize="characters">
@@ -245,31 +245,33 @@
     let generating = false;
 
     const routineMessages = [
-      "Unit 12, traffic stop on Portola Drive. Blue Comet, plates check clean.",
-      "BOLO: Silver Dominator last seen heading north on Ocean Drive. Possible stolen.",
-      "Dispatch, 10-20 at the marina. Crowd gathering, no further assistance required.",
-      "Unit 7 requesting backup near Ambrosia. Routine disturbance, subjects compliant.",
-      "All units, be advised of roadworks on Vice City Beach. Expect delays.",
-      "Unit 4, vehicle check on black Gauntlet. Owner on scene, no flags.",
-      "10-45 at the strip club. Noise complaint only, units can clear.",
-      "Patrol 9, suspicious vehicle parked outside the bank. Checking now."
+      "Unit 12, traffic stop on Ocean Beach. White Bravado, plates clean. Clear.",
+      "BOLO: Silver Gauntlet last seen heading north on Vice Beach Boulevard. Possible stolen.",
+      "Dispatch, 10-20 at the marina near Port Vice City. Crowd gathering, no further assistance.",
+      "Unit 7 requesting backup near Ambrosia sugar refinery. Routine disturbance, subjects compliant.",
+      "All units, be advised of roadworks on the 404 near Grassrivers. Expect delays.",
+      "Unit 4, vehicle check on black Dominator outside Little Cuba. Owner on scene, no flags.",
+      "10-45 at the Nine1Nine. Noise complaint only, units can clear.",
+      "Patrol 9, suspicious vehicle parked outside the bank in Downtown. Checking now."
     ];
 
     const priorityMessages = [
-      "Priority! Shots fired at the docks. Multiple units respond. Suspects armed.",
-      "Officer down near the industrial district. All available units code 3.",
-      "Armed robbery in progress at the jewellery store on Ocean Drive. Hostage situation.",
-      "Pursuit in progress. Black Dominator, high speed through downtown. Spike strips authorised.",
-      "10-99 officer needs immediate assistance. Ambush reported near the airport.",
-      "Explosion reported at the construction site. Possible IED. Evacuate the area."
+      "Priority! Shots fired at the docks, Port Vice City. Multiple units respond. Suspects armed.",
+      "Officer down near the industrial district in Ambrosia. All available units code 3.",
+      "Armed robbery in progress at the jewellery store on Ocean Beach. Hostage situation.",
+      "Pursuit in progress. Black Dominator, high speed through Downtown Vice City. Spike strips authorised.",
+      "10-99 officer needs immediate assistance. Ambush reported near VCIA.",
+      "Explosion reported at the construction site in Stockyard. Possible IED. Evacuate the area."
     ];
 
     const plates = {
-      "VC1234": "Stolen — Black Dominator, linked to recent heist",
-      "LEON01": "Registered to local resident — no flags",
-      "GTA666": "Wanted — multiple felonies, approach with caution",
-      "VCPD1": "Police vehicle — do not stop",
-      "AMBRO": "Rental — last seen near Ambrosia resort"
+      "VC1234": "Stolen — Black Dominator, linked to recent heist in Vice City",
+      "LEON01": "Registered to local resident — no flags (Leonard County)",
+      "GTA666": "Wanted — multiple felonies, approach with caution. High Heat",
+      "VCPD1": "Police vehicle — Vice City PD, do not stop",
+      "AMBRO": "Rental — last seen near Ambrosia resort",
+      "VBPD99": "Vice Beach PD unit — official",
+      "HEAT6": "Flagged — possible 6-star suspect vehicle"
     };
 
     function showError(msg) {
@@ -364,7 +366,7 @@
         userInfo.textContent = `👤 ${user.displayName || user.email || "User"}`;
         await loadFromCloud(user.uid);
         if (log.children.length === 0) {
-          addEntry("RootDonate Scanner online. AI traffic active.", "scanner");
+          addEntry("cop_scanner_v3.1.9 online. Encrypted Leonida frequencies active. AI traffic live.", "scanner");
         }
       } else {
         currentUser = null;
@@ -419,9 +421,9 @@
       if (customPrompt) {
         prompt = customPrompt;
       } else if (isPriority) {
-        prompt = "Generate one short realistic police radio priority emergency message (1-2 sentences max) in the style of GTA Vice City scanner. Use locations like Ocean Drive, the docks, airport, Ambrosia, industrial district. Make it urgent. Include 10-codes if it fits. Output ONLY the radio message text.";
+        prompt = "Generate one short realistic police radio priority emergency message (1-2 sentences max) in the style of GTA VI / Leonida scanner. Use locations like Vice City, Ocean Beach, Vice Beach, Port Vice City, Grassrivers, Ambrosia, VCIA, Little Cuba, Downtown, Stockyard. Mention Heat, multiple agencies (VCPD, Vice Beach PD, Leonard County Sheriff) if it fits. Make it urgent. Include 10-codes if natural. Output ONLY the radio message text.";
       } else {
-        prompt = "Generate one short realistic police radio routine dispatch message (1-2 sentences max) in the style of GTA Vice City scanner. Use locations like Portola Drive, Ocean Drive, the marina, Vice City Beach, Ambrosia. Keep it routine (traffic stop, patrol, BOLO, noise complaint, etc.). Output ONLY the radio message text.";
+        prompt = "Generate one short realistic police radio routine dispatch message (1-2 sentences max) in the style of GTA VI / Leonida scanner. Use locations like Ocean Beach, Vice Beach Boulevard, the marina, Port Vice City, Ambrosia, Grassrivers, Little Cuba. Keep it routine (traffic stop, patrol, BOLO, noise complaint, etc.). Mention VCPD or Sheriff if natural. Output ONLY the radio message text.";
       }
 
       try {
@@ -432,7 +434,7 @@
             messages: [
               { role: "system", content: customPrompt
                 ? "You are a helpful internet AI assistant. Respond clearly and directly to the user's query."
-                : "You are a GTA Vice City police scanner radio dispatcher. Respond with only the radio message text, nothing else. No quotes, no explanations." },
+                : "You are a GTA VI Leonida police scanner radio dispatcher (cop_scanner_v3.1.9 style). Respond with only the radio message text, nothing else. No quotes, no explanations." },
               { role: "user", content: prompt }
             ],
             max_tokens: customPrompt ? 200 : 80,
@@ -476,7 +478,7 @@
       const msg = await generateAIMessage(true);
       if (msg) {
         addEntry(msg, "priority");
-        wanted = Math.min(5, wanted + 1);
+        wanted = Math.min(6, wanted + 1);
         wantedEl.textContent = wanted;
         saveToCloud();
       }
@@ -505,7 +507,7 @@
       if (!currentUser) return;
       const p = plateInput.value.trim().toUpperCase();
       if (!p) return;
-      const result = plates[p] || "No records found";
+      const result = plates[p] || "No records found in Leonida database";
       addEntry(`Plate ${p}: ${result}`, "scanner");
       plateInput.value = "";
     };
@@ -521,12 +523,14 @@
       } catch (e) {
         console.warn("Cloud clear failed", e);
       }
-      addEntry("Log and cloud data cleared.", "scanner", false);
+      addEntry("Log and cloud data cleared. Scanner reset.", "scanner", false);
     };
 
     setInterval(() => {
       if (currentUser) {
-        unitsEl.textContent = `Units: ${8 + Math.floor(Math.random() * 10)}`;
+        const agencies = ["VCPD", "VBPD", "Leonard Co. Sheriff", "Vice-Dale", "Highway Patrol"];
+        const count = 8 + Math.floor(Math.random() * 10);
+        unitsEl.textContent = `Units: ${count} (${randomFrom(agencies)})`;
       }
     }, 5000);
   </script>
