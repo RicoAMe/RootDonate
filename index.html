@@ -153,10 +153,6 @@
       <button class="govuk-button" type="submit">Create account</button>
     </form>
 
-    <hr class="govuk-section-break govuk-section-break--l govuk-section-break--visible">
-
-    <button id="googleBtn" class="govuk-button govuk-button--secondary" type="button" style="width:100%;">Continue with Google</button>
-
     <div class="support-link">
       <a href="https://www.gov.uk" target="_blank" rel="noopener" class="govuk-link">Support via GOV.UK</a>
     </div>
@@ -227,7 +223,6 @@
     const authScreen = document.getElementById("authScreen");
     const app = document.getElementById("app");
     const authError = document.getElementById("authError");
-    const googleBtn = document.getElementById("googleBtn");
     const signOutBtn = document.getElementById("signOutBtn");
     const userInfo = document.getElementById("userInfo");
     const log = document.getElementById("log");
@@ -325,16 +320,6 @@
         showError("Password reset email sent (check spam)");
       } catch (err) {
         showError(err.message || "Could not send reset email");
-      }
-    };
-
-    googleBtn.onclick = async () => {
-      showError("");
-      const provider = new firebase.auth.GoogleAuthProvider();
-      try {
-        await auth.signInWithPopup(provider);
-      } catch (err) {
-        showError(err.message || "Google sign-in failed");
       }
     };
 
