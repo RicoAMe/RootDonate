@@ -4,83 +4,158 @@
 <meta charset="UTF-8">
 <title>Earth Debt Binary Ticker</title>
 <style>
+  * { box-sizing: border-box; }
   body {
     margin: 0;
     background: #0a0a0a;
     color: #00ff41;
-    font-family: 'Courier New', monospace;
+    font-family: 'Courier New', Consolas, monospace;
     display: flex;
     flex-direction: column;
     align-items: center;
     justify-content: center;
     min-height: 100vh;
+    padding: 20px;
   }
   h1 {
-    font-size: 1.2rem;
-    margin-bottom: 20px;
+    font-size: 1.4rem;
+    margin: 0 0 24px;
     text-align: center;
+    letter-spacing: 1px;
+    text-shadow: 0 0 8px #00ff41;
+  }
+  .stats {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+    gap: 16px;
+    width: 100%;
+    max-width: 900px;
+    margin-bottom: 28px;
+  }
+  .stat {
+    background: #111;
+    border: 1px solid #00ff41;
+    padding: 14px;
+    text-align: center;
+  }
+  .stat strong {
+    display: block;
+    font-size: 1.3rem;
+    margin-bottom: 4px;
+  }
+  .binary-label {
+    font-size: 0.75rem;
+    opacity: 0.7;
+    margin-top: 6px;
+    word-break: break-all;
   }
   .ticker-wrap {
     width: 100%;
+    max-width: 100%;
     overflow: hidden;
     background: #111;
     border-top: 2px solid #00ff41;
     border-bottom: 2px solid #00ff41;
-    padding: 12px 0;
+    padding: 14px 0;
+    margin-bottom: 20px;
   }
   .ticker {
     display: inline-block;
     white-space: nowrap;
-    animation: scroll 40s linear infinite;
-    font-size: 1.1rem;
-    letter-spacing: 2px;
+    animation: scroll 60s linear infinite;
+    font-size: 1rem;
+    letter-spacing: 1px;
   }
   @keyframes scroll {
     0%   { transform: translateX(100%); }
     100% { transform: translateX(-100%); }
   }
   .info {
-    margin-top: 30px;
     text-align: center;
-    max-width: 640px;
-    line-height: 1.5;
-    padding: 0 16px;
+    max-width: 720px;
+    line-height: 1.6;
+    opacity: 0.9;
+  }
+  #now {
+    margin-top: 12px;
+    font-size: 0.85rem;
+    opacity: 0.7;
+  }
+  footer {
+    margin-top: 30px;
+    font-size: 0.75rem;
+    opacity: 0.5;
+    text-align: center;
   }
 </style>
 </head>
 <body>
 
-<h1>LATEST EARTH DEBT — BINARY TICKER</h1>
+<h1>LATEST EARTH DEBT — BINARY READOUT</h1>
+
+<div class="stats">
+  <div class="stat">
+    <strong>30 July 2026</strong>
+    Earth Overshoot Day
+    <div class="binary-label" id="bin-date"></div>
+  </div>
+  <div class="stat">
+    <strong>1.73 Earths</strong>
+    required
+    <div class="binary-label" id="bin-earths"></div>
+  </div>
+  <div class="stat">
+    <strong>73% faster</strong>
+    than regeneration
+    <div class="binary-label" id="bin-percent"></div>
+  </div>
+  <div class="stat">
+    <strong>≈ 20.6 years</strong>
+    accumulated debt
+    <div class="binary-label" id="bin-debt"></div>
+  </div>
+</div>
 
 <div class="ticker-wrap">
   <div class="ticker" id="ticker"></div>
 </div>
 
 <div class="info">
-  <p><strong>Earth Overshoot Day 2026:</strong> 30 July</p>
-  <p>Humanity is using nature <strong>73% faster</strong> than it can regenerate<br>
-  ≈ <strong>1.73 Earths</strong> — highest overshoot on record.</p>
-  <p>Accumulated ecological debt ≈ <strong>20.6 years</strong> of Earth’s full biological productivity.</p>
-  <p id="now" style="margin-top:12px; font-size:0.9rem; opacity:0.8;"></p>
+  <p>Highest ecological overshoot on record (consistent data set).<br>
+  Humanity is living on ecological credit for the rest of the year.</p>
+  <p id="now"></p>
 </div>
 
+<footer>
+  Source: Global Footprint Network / Earth Overshoot Day 2026
+</footer>
+
 <script>
-  function updateTicker() {
+  function toBinary(str) {
+    return str.split('').map(c =>
+      c.charCodeAt(0).toString(2).padStart(8, '0')
+    ).join(' ');
+  }
+
+  function update() {
     const base = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
     const now = Date.now();
     const text = base + "Date.now()=" + now + " | ";
 
-    // Convert entire string to 8-bit binary
-    const binary = text.split('').map(c =>
-      c.charCodeAt(0).toString(2).padStart(8, '0')
-    ).join(' ');
+    const binary = toBinary(text);
+    document.getElementById('ticker').textContent = (binary + '   ').repeat(2);
 
-    document.getElementById('ticker').textContent = (binary + '   ').repeat(3);
     document.getElementById('now').textContent = "Live timestamp (ms since epoch): " + now;
+
+    // Key values as binary
+    document.getElementById('bin-date').textContent = toBinary("2026-07-30");
+    document.getElementById('bin-earths').textContent = toBinary("1.73");
+    document.getElementById('bin-percent').textContent = toBinary("73%");
+    document.getElementById('bin-debt').textContent = toBinary("20.6");
   }
 
-  updateTicker();
-  setInterval(updateTicker, 1000); // refresh every second so Date.now() advances
+  update();
+  setInterval(update, 1000);
 </script>
 
 </body>
