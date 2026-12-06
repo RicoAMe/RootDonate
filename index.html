@@ -7,7 +7,7 @@
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: #0a0a0a;
+    background: #000;
     color: #00ff41;
     font-family: 'Courier New', Consolas, monospace;
     display: flex;
@@ -16,54 +16,60 @@
     justify-content: center;
     min-height: 100vh;
     padding: 20px;
+    overflow-x: hidden;
   }
   h1 {
-    font-size: 1.4rem;
+    font-size: 1.5rem;
     margin: 0 0 24px;
     text-align: center;
-    letter-spacing: 1px;
-    text-shadow: 0 0 8px #00ff41;
+    letter-spacing: 2px;
+    text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
+    text-transform: uppercase;
   }
   .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
     width: 100%;
-    max-width: 900px;
+    max-width: 960px;
     margin-bottom: 28px;
   }
   .stat {
-    background: #111;
+    background: #0a0a0a;
     border: 1px solid #00ff41;
-    padding: 14px;
+    padding: 16px;
     text-align: center;
+    box-shadow: 0 0 8px rgba(0,255,65,0.3);
   }
   .stat strong {
     display: block;
-    font-size: 1.3rem;
+    font-size: 1.4rem;
     margin-bottom: 4px;
+    text-shadow: 0 0 6px #00ff41;
   }
   .binary-label {
-    font-size: 0.75rem;
-    opacity: 0.7;
-    margin-top: 6px;
+    font-size: 0.7rem;
+    opacity: 0.65;
+    margin-top: 8px;
     word-break: break-all;
+    line-height: 1.3;
   }
   .ticker-wrap {
     width: 100%;
     max-width: 100%;
     overflow: hidden;
-    background: #111;
+    background: #050505;
     border-top: 2px solid #00ff41;
     border-bottom: 2px solid #00ff41;
-    padding: 14px 0;
+    padding: 16px 0;
     margin-bottom: 20px;
+    box-shadow: 0 0 15px rgba(0,255,65,0.4);
   }
   .ticker {
     display: inline-block;
     white-space: nowrap;
-    animation: scroll 60s linear infinite;
-    font-size: 1rem;
+    animation: scroll 55s linear infinite;
+    font-size: 0.95rem;
     letter-spacing: 1px;
   }
   @keyframes scroll {
@@ -72,19 +78,20 @@
   }
   .info {
     text-align: center;
-    max-width: 720px;
+    max-width: 760px;
     line-height: 1.6;
     opacity: 0.9;
   }
   #now {
     margin-top: 12px;
     font-size: 0.85rem;
-    opacity: 0.7;
+    opacity: 0.75;
+    color: #00cc33;
   }
   footer {
     margin-top: 30px;
-    font-size: 0.75rem;
-    opacity: 0.5;
+    font-size: 0.7rem;
+    opacity: 0.45;
     text-align: center;
   }
 </style>
@@ -121,7 +128,7 @@
 </div>
 
 <div class="info">
-  <p>Highest ecological overshoot on record (consistent data set).<br>
+  <p>Highest ecological overshoot on record.<br>
   Humanity is living on ecological credit for the rest of the year.</p>
   <p id="now"></p>
 </div>
@@ -143,11 +150,10 @@
     const text = base + "Date.now()=" + now + " | ";
 
     const binary = toBinary(text);
-    document.getElementById('ticker').textContent = (binary + '   ').repeat(2);
+    document.getElementById('ticker').textContent = (binary + '   ').repeat(3);
 
     document.getElementById('now').textContent = "Live timestamp (ms since epoch): " + now;
 
-    // Key values as binary
     document.getElementById('bin-date').textContent = toBinary("2026-07-30");
     document.getElementById('bin-earths').textContent = toBinary("1.73");
     document.getElementById('bin-percent').textContent = toBinary("73%");
