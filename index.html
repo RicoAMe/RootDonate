@@ -1,0 +1,77 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>Earth Debt Binary Ticker</title>
+<style>
+  body {
+    margin: 0;
+    background: #0a0a0a;
+    color: #00ff41;
+    font-family: 'Courier New', monospace;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    min-height: 100vh;
+  }
+  h1 {
+    font-size: 1.2rem;
+    margin-bottom: 20px;
+    text-align: center;
+  }
+  .ticker-wrap {
+    width: 100%;
+    overflow: hidden;
+    background: #111;
+    border-top: 2px solid #00ff41;
+    border-bottom: 2px solid #00ff41;
+    padding: 12px 0;
+  }
+  .ticker {
+    display: inline-block;
+    white-space: nowrap;
+    animation: scroll 40s linear infinite;
+    font-size: 1.1rem;
+    letter-spacing: 2px;
+  }
+  @keyframes scroll {
+    0%   { transform: translateX(100%); }
+    100% { transform: translateX(-100%); }
+  }
+  .info {
+    margin-top: 30px;
+    text-align: center;
+    max-width: 600px;
+    line-height: 1.5;
+  }
+</style>
+</head>
+<body>
+
+<h1>LATEST EARTH DEBT — BINARY TICKER</h1>
+
+<div class="ticker-wrap">
+  <div class="ticker" id="ticker"></div>
+</div>
+
+<div class="info">
+  <p><strong>Earth Overshoot Day 2026:</strong> 30 July</p>
+  <p>Humanity is using nature <strong>73% faster</strong> than it can regenerate<br>
+  ≈ <strong>1.73 Earths</strong> — highest overshoot on record.</p>
+</div>
+
+<script>
+  const text = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | Highest ecological overshoot in human history | ";
+  
+  // Convert to binary
+  const binary = text.split('').map(c => 
+    c.charCodeAt(0).toString(2).padStart(8, '0')
+  ).join(' ');
+
+  // Repeat for continuous scroll
+  document.getElementById('ticker').textContent = (binary + '   ').repeat(4);
+</script>
+
+</body>
+</html>
