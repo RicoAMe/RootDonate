@@ -42,8 +42,9 @@
   .info {
     margin-top: 30px;
     text-align: center;
-    max-width: 600px;
+    max-width: 640px;
     line-height: 1.5;
+    padding: 0 16px;
   }
 </style>
 </head>
@@ -59,18 +60,27 @@
   <p><strong>Earth Overshoot Day 2026:</strong> 30 July</p>
   <p>Humanity is using nature <strong>73% faster</strong> than it can regenerate<br>
   ≈ <strong>1.73 Earths</strong> — highest overshoot on record.</p>
+  <p>Accumulated ecological debt ≈ <strong>20.6 years</strong> of Earth’s full biological productivity.</p>
+  <p id="now" style="margin-top:12px; font-size:0.9rem; opacity:0.8;"></p>
 </div>
 
 <script>
-  const text = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | Highest ecological overshoot in human history | ";
-  
-  // Convert to binary
-  const binary = text.split('').map(c => 
-    c.charCodeAt(0).toString(2).padStart(8, '0')
-  ).join(' ');
+  function updateTicker() {
+    const base = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
+    const now = Date.now();
+    const text = base + "Date.now()=" + now + " | ";
 
-  // Repeat for continuous scroll
-  document.getElementById('ticker').textContent = (binary + '   ').repeat(4);
+    // Convert entire string to 8-bit binary
+    const binary = text.split('').map(c =>
+      c.charCodeAt(0).toString(2).padStart(8, '0')
+    ).join(' ');
+
+    document.getElementById('ticker').textContent = (binary + '   ').repeat(3);
+    document.getElementById('now').textContent = "Live timestamp (ms since epoch): " + now;
+  }
+
+  updateTicker();
+  setInterval(updateTicker, 1000); // refresh every second so Date.now() advances
 </script>
 
 </body>
