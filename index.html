@@ -2,198 +2,360 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
 <title>Earth Debt Binary Ticker</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
 <style>
   * { box-sizing: border-box; }
   body {
     margin: 0;
-    background: #000;
-    color: #00ff41;
-    font-family: 'Courier New', Consolas, monospace;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
+    background: #f8fafc;
+    color: #1e293b;
+    font-family: 'Inter', system-ui, sans-serif;
     min-height: 100vh;
-    padding: 20px;
-    overflow-x: hidden;
+    padding: 24px 16px;
+    line-height: 1.5;
+  }
+  .container {
+    max-width: 1100px;
+    margin: 0 auto;
+  }
+  header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-bottom: 32px;
+    flex-wrap: wrap;
+    gap: 16px;
   }
   h1 {
-    font-size: 1.5rem;
-    margin: 0 0 24px;
-    text-align: center;
-    letter-spacing: 2px;
-    text-shadow: 0 0 10px #00ff41, 0 0 20px #00ff41;
-    text-transform: uppercase;
+    font-size: 1.75rem;
+    font-weight: 700;
+    margin: 0;
+    color: #0f172a;
+    letter-spacing: -0.02em;
   }
+  .auth-bar {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    font-size: 0.95rem;
+  }
+  #user-info {
+    font-weight: 500;
+    color: #475569;
+  }
+  button {
+    background: #10b981;
+    color: white;
+    border: none;
+    padding: 10px 18px;
+    border-radius: 8px;
+    font-family: inherit;
+    font-weight: 600;
+    font-size: 0.9rem;
+    cursor: pointer;
+    transition: background 0.2s, transform 0.1s;
+  }
+  button:hover { background: #059669; }
+  button:active { transform: scale(0.98); }
+  button.secondary {
+    background: #e2e8f0;
+    color: #334155;
+  }
+  button.secondary:hover { background: #cbd5e1; }
+  button.google {
+    background: white;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    justify-content: center;
+  }
+  button.google:hover { background: #f8fafc; }
+
   .stats {
     display: grid;
     grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
     gap: 16px;
-    width: 100%;
-    max-width: 960px;
-    margin-bottom: 28px;
+    margin-bottom: 32px;
   }
   .stat {
-    background: #0a0a0a;
-    border: 1px solid #00ff41;
-    padding: 16px;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
     text-align: center;
-    box-shadow: 0 0 8px rgba(0,255,65,0.3);
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08), 0 1px 2px rgba(0,0,0,0.04);
+    border: 1px solid #e2e8f0;
   }
   .stat strong {
     display: block;
-    font-size: 1.4rem;
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #0f172a;
     margin-bottom: 4px;
-    text-shadow: 0 0 6px #00ff41;
+  }
+  .stat span {
+    color: #64748b;
+    font-size: 0.95rem;
   }
   .binary-label {
     font-size: 0.7rem;
-    opacity: 0.65;
-    margin-top: 8px;
+    color: #94a3b8;
+    margin-top: 10px;
     word-break: break-all;
-    line-height: 1.3;
+    line-height: 1.4;
+    font-family: 'Courier New', monospace;
   }
+
   .ticker-wrap {
     width: 100%;
-    max-width: 100%;
     overflow: hidden;
-    background: #050505;
-    border-top: 2px solid #00ff41;
-    border-bottom: 2px solid #00ff41;
-    padding: 16px 0;
-    margin-bottom: 20px;
-    box-shadow: 0 0 15px rgba(0,255,65,0.4);
+    background: #0f172a;
+    border-radius: 10px;
+    padding: 18px 0;
+    margin-bottom: 24px;
+    box-shadow: 0 4px 12px rgba(0,0,0,0.1);
   }
   .ticker {
     display: inline-block;
     white-space: nowrap;
-    animation: scroll 55s linear infinite;
-    font-size: 0.95rem;
-    letter-spacing: 1px;
+    animation: scroll 50s linear infinite;
+    font-size: 0.9rem;
+    letter-spacing: 0.5px;
+    color: #6ee7b7;
+    font-family: 'Courier New', Consolas, monospace;
   }
   @keyframes scroll {
     0%   { transform: translateX(100%); }
     100% { transform: translateX(-100%); }
   }
-  .info { text-align: center; max-width: 760px; line-height: 1.6; opacity: 0.9; }
-  #now { margin-top: 12px; font-size: 0.85rem; opacity: 0.75; color: #00cc33; }
-  footer { margin-top: 30px; font-size: 0.7rem; opacity: 0.45; text-align: center; }
 
-  .auth-bar {
-    position: fixed;
-    top: 12px;
-    right: 16px;
-    display: flex;
-    align-items: center;
-    gap: 12px;
+  .info {
+    text-align: center;
+    max-width: 720px;
+    margin: 0 auto 24px;
+    color: #475569;
+  }
+  #now {
+    margin-top: 8px;
     font-size: 0.85rem;
-    z-index: 10;
+    color: #64748b;
+    font-family: 'Courier New', monospace;
   }
-  button, .auth-bar button {
-    background: #00ff41;
-    color: #000;
-    border: none;
-    padding: 6px 14px;
-    font-family: inherit;
-    font-weight: bold;
-    cursor: pointer;
-    text-transform: uppercase;
-    letter-spacing: 1px;
+  footer {
+    margin-top: 40px;
+    font-size: 0.75rem;
+    color: #94a3b8;
+    text-align: center;
   }
-  button:hover { opacity: 0.85; }
 
   .custom-box {
-    width: 100%;
+    background: white;
+    border-radius: 12px;
+    padding: 20px;
+    margin: 0 auto 24px;
     max-width: 720px;
-    margin: 10px 0 20px;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    border: 1px solid #e2e8f0;
     display: none;
   }
   .custom-box textarea {
     width: 100%;
-    height: 70px;
-    background: #0a0a0a;
-    color: #00ff41;
-    border: 1px solid #00ff41;
+    height: 80px;
+    background: #f8fafc;
+    color: #1e293b;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
     font-family: inherit;
-    padding: 10px;
+    padding: 12px;
     resize: vertical;
+    font-size: 0.95rem;
   }
-  .custom-box button { margin-top: 8px; }
+  .custom-box button { margin-top: 12px; }
+
+  /* Auth Modal */
+  .modal {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.6);
+    backdrop-filter: blur(4px);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal.active { display: flex; }
+  .modal-content {
+    background: white;
+    border-radius: 16px;
+    padding: 28px;
+    width: 100%;
+    max-width: 400px;
+    box-shadow: 0 20px 25px -5px rgba(0,0,0,0.1), 0 8px 10px -6px rgba(0,0,0,0.1);
+    position: relative;
+  }
+  .modal-content h2 {
+    margin: 0 0 20px;
+    font-size: 1.4rem;
+    font-weight: 700;
+  }
+  .close {
+    position: absolute;
+    top: 16px;
+    right: 16px;
+    background: none;
+    border: none;
+    font-size: 1.5rem;
+    cursor: pointer;
+    color: #64748b;
+    padding: 4px;
+  }
+  .form-group {
+    margin-bottom: 16px;
+  }
+  .form-group label {
+    display: block;
+    font-size: 0.85rem;
+    font-weight: 500;
+    margin-bottom: 6px;
+    color: #334155;
+  }
+  .form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #e2e8f0;
+    border-radius: 8px;
+    font-family: inherit;
+    font-size: 1rem;
+    background: #f8fafc;
+  }
+  .form-group input:focus {
+    outline: none;
+    border-color: #10b981;
+    background: white;
+  }
+  .modal-actions {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    margin-top: 8px;
+  }
+  .error {
+    background: #fef2f2;
+    color: #dc2626;
+    padding: 10px 12px;
+    border-radius: 8px;
+    font-size: 0.85rem;
+    margin-bottom: 12px;
+    display: none;
+  }
+  .error.show { display: block; }
 </style>
 </head>
 <body>
+<div class="container">
+  <header>
+    <h1>Earth Debt Binary Ticker</h1>
+    <div class="auth-bar">
+      <span id="user-info"></span>
+      <button id="auth-btn">Sign In</button>
+    </div>
+  </header>
 
-<div class="auth-bar">
-  <span id="user-info"></span>
-  <button id="auth-btn">Sign In</button>
-</div>
-
-<h1>LATEST EARTH DEBT — BINARY READOUT</h1>
-
-<div class="custom-box" id="custom-box">
-  <textarea id="custom-text" placeholder="Your personal ticker message..."></textarea><br>
-  <button id="save-btn">Save My Ticker</button>
-</div>
-
-<div class="stats">
-  <div class="stat">
-    <strong>30 July 2026</strong>
-    Earth Overshoot Day
-    <div class="binary-label" id="bin-date"></div>
+  <div class="custom-box" id="custom-box">
+    <textarea id="custom-text" placeholder="Your personal ticker message..."></textarea>
+    <button id="save-btn">Save My Ticker</button>
   </div>
-  <div class="stat">
-    <strong>1.73 Earths</strong>
-    required
-    <div class="binary-label" id="bin-earths"></div>
+
+  <div class="stats">
+    <div class="stat">
+      <strong>30 July 2026</strong>
+      <span>Earth Overshoot Day</span>
+      <div class="binary-label" id="bin-date"></div>
+    </div>
+    <div class="stat">
+      <strong>1.73 Earths</strong>
+      <span>required</span>
+      <div class="binary-label" id="bin-earths"></div>
+    </div>
+    <div class="stat">
+      <strong>73% faster</strong>
+      <span>than regeneration</span>
+      <div class="binary-label" id="bin-percent"></div>
+    </div>
+    <div class="stat">
+      <strong>≈ 20.6 years</strong>
+      <span>accumulated debt</span>
+      <div class="binary-label" id="bin-debt"></div>
+    </div>
   </div>
-  <div class="stat">
-    <strong>73% faster</strong>
-    than regeneration
-    <div class="binary-label" id="bin-percent"></div>
+
+  <div class="ticker-wrap">
+    <div class="ticker" id="ticker"></div>
   </div>
-  <div class="stat">
-    <strong>≈ 20.6 years</strong>
-    accumulated debt
-    <div class="binary-label" id="bin-debt"></div>
+
+  <div class="info">
+    <p>Highest ecological overshoot on record.<br>
+    Humanity is living on ecological credit for the rest of the year.</p>
+    <p id="now"></p>
   </div>
+
+  <footer>
+    Source: Global Footprint Network / Earth Overshoot Day 2026
+  </footer>
 </div>
 
-<div class="ticker-wrap">
-  <div class="ticker" id="ticker"></div>
+<!-- Auth Modal -->
+<div class="modal" id="auth-modal">
+  <div class="modal-content">
+    <button class="close" id="close-modal">&times;</button>
+    <h2 id="modal-title">Sign In</h2>
+    <div class="error" id="auth-error"></div>
+    <div class="form-group">
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="you@example.com" autocomplete="email">
+    </div>
+    <div class="form-group">
+      <label for="password">Password</label>
+      <input type="password" id="password" placeholder="••••••••" autocomplete="current-password">
+    </div>
+    <div class="modal-actions">
+      <button id="email-signin-btn">Sign In</button>
+      <button id="email-signup-btn" class="secondary">Create Account</button>
+      <button id="google-btn" class="google">
+        <svg width="18" height="18" viewBox="0 0 18 18"><path fill="#4285F4" d="M17.64 9.2c0-.637-.057-1.251-.164-1.84H9v3.481h4.844c-.209 1.125-.843 2.078-1.796 2.717v2.258h2.908c1.702-1.567 2.684-3.874 2.684-6.615z"/><path fill="#34A853" d="M9 18c2.43 0 4.467-.806 5.956-2.18l-2.908-2.259c-.806.54-1.837.86-3.048.86-2.344 0-4.328-1.584-5.036-3.711H.957v2.332C2.438 15.983 5.482 18 9 18z"/><path fill="#FBBC05" d="M3.964 10.71c-.18-.54-.282-1.117-.282-1.71s.102-1.17.282-1.71V4.958H.957C.348 6.173 0 7.548 0 9s.348 2.827.957 4.042l3.007-2.332z"/><path fill="#EA4335" d="M9 3.58c1.321 0 2.508.454 3.44 1.345l2.582-2.58C13.463.891 11.426 0 9 0 5.482 0 2.438 2.017.957 4.958L3.964 7.29C4.672 5.163 6.656 3.58 9 3.58z"/></svg>
+        Continue with Google
+      </button>
+    </div>
+  </div>
 </div>
-
-<div class="info">
-  <p>Highest ecological overshoot on record.<br>
-  Humanity is living on ecological credit for the rest of the year.</p>
-  <p id="now"></p>
-</div>
-
-<footer>
-  Source: Global Footprint Network / Earth Overshoot Day 2026
-</footer>
 
 <script type="module">
   import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-  import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+  import { getAuth, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, signOut,
+           createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
   import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
 
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
-  authDomain: "rootdonate-61e61.firebaseapp.com",
-  databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
-  projectId: "rootdonate-61e61",
-  storageBucket: "rootdonate-61e61.firebasestorage.app",
-  messagingSenderId: "754240963907",
-  appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
-  measurementId: "G-0SC5R5ELT1"
-};
+  const firebaseConfig = {
+    apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
+    authDomain: "rootdonate-61e61.firebaseapp.com",
+    databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
+    projectId: "rootdonate-61e61",
+    storageBucket: "rootdonate-61e61.firebasestorage.app",
+    messagingSenderId: "754240963907",
+    appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
+    measurementId: "G-0SC5R5ELT1"
+  };
 
   const app = initializeApp(firebaseConfig);
   const auth = getAuth(app);
   const db = getFirestore(app);
-  const provider = new GoogleAuthProvider();
+  const googleProvider = new GoogleAuthProvider();
 
   const authBtn = document.getElementById('auth-btn');
   const userInfo = document.getElementById('user-info');
@@ -201,11 +363,73 @@ const firebaseConfig = {
   const customText = document.getElementById('custom-text');
   const saveBtn = document.getElementById('save-btn');
 
+  const modal = document.getElementById('auth-modal');
+  const closeModal = document.getElementById('close-modal');
+  const emailInput = document.getElementById('email');
+  const passwordInput = document.getElementById('password');
+  const emailSigninBtn = document.getElementById('email-signin-btn');
+  const emailSignupBtn = document.getElementById('email-signup-btn');
+  const googleBtn = document.getElementById('google-btn');
+  const authError = document.getElementById('auth-error');
+  const modalTitle = document.getElementById('modal-title');
+
   let currentTicker = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
 
+  function showError(msg) {
+    authError.textContent = msg;
+    authError.classList.add('show');
+  }
+  function hideError() {
+    authError.classList.remove('show');
+  }
+
   authBtn.onclick = () => {
-    if (auth.currentUser) signOut(auth);
-    else signInWithPopup(auth, provider);
+    if (auth.currentUser) {
+      signOut(auth);
+    } else {
+      modal.classList.add('active');
+      hideError();
+    }
+  };
+
+  closeModal.onclick = () => modal.classList.remove('active');
+  modal.onclick = (e) => { if (e.target === modal) modal.classList.remove('active'); };
+
+  emailSigninBtn.onclick = async () => {
+    hideError();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) return showError("Please enter email and password.");
+    try {
+      await signInWithEmailAndPassword(auth, email, password);
+      modal.classList.remove('active');
+    } catch (err) {
+      showError(err.message.replace("Firebase: ", ""));
+    }
+  };
+
+  emailSignupBtn.onclick = async () => {
+    hideError();
+    const email = emailInput.value.trim();
+    const password = passwordInput.value;
+    if (!email || !password) return showError("Please enter email and password.");
+    if (password.length < 6) return showError("Password must be at least 6 characters.");
+    try {
+      await createUserWithEmailAndPassword(auth, email, password);
+      modal.classList.remove('active');
+    } catch (err) {
+      showError(err.message.replace("Firebase: ", ""));
+    }
+  };
+
+  googleBtn.onclick = async () => {
+    hideError();
+    try {
+      await signInWithPopup(auth, googleProvider);
+      modal.classList.remove('active');
+    } catch (err) {
+      showError(err.message.replace("Firebase: ", ""));
+    }
   };
 
   saveBtn.onclick = async () => {
@@ -220,7 +444,7 @@ const firebaseConfig = {
 
   onAuthStateChanged(auth, async (user) => {
     if (user) {
-      userInfo.textContent = user.displayName || user.email;
+      userInfo.textContent = user.displayName || user.email || "Signed in";
       authBtn.textContent = "Sign Out";
       customBox.style.display = "block";
 
@@ -260,6 +484,5 @@ const firebaseConfig = {
   update();
   setInterval(update, 1000);
 </script>
-
 </body>
 </html>
