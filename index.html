@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Debt to Equity Ratio Binary Ticker + Excessive Audio/Mic Sync</title>
+  <title>Debt to Equity Ratio Binary Ticker + Audio/Mic Sync</title>
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
@@ -266,7 +266,7 @@
 <body>
   <div class="container">
     <header>
-      <h1>Debt to Equity Ratio Binary Ticker + Excessive Audio/Mic</h1>
+      <h1>Debt to Equity Ratio Binary Ticker + Audio/Mic Sync</h1>
       <div class="auth-bar">
         <span id="user-info"></span>
         <button id="auth-btn">Sign In</button>
@@ -290,7 +290,7 @@
       </div>
     </div>
 
-    <div class="custom-box" id="custom-box">
+    <div class="custom-box" id="custom-box" style="display:none;">
       <textarea id="custom-text" placeholder="Your personal ticker message..."></textarea>
       <button id="save-btn">Save My Ticker</button>
     </div>
@@ -332,7 +332,7 @@
       <p id="now"></p>
     </div>
 
-    <footer>Formula: Total Debt ÷ Shareholders’ Equity • Live Date.now() + Audio/Mic sync • Excessive mode</footer>
+    <footer>Formula: Total Debt ÷ Shareholders’ Equity • Live Date.now() + Audio/Mic sync • Continuous ticker</footer>
   </div>
 
   <div class="modal" id="auth-modal">
@@ -356,7 +356,7 @@
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
     import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
+    import { getDatabase, ref, get, set, onValue } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
@@ -391,14 +391,26 @@
 
     let currentTicker = "DEBT TO EQUITY | D/E = Total Debt ÷ Shareholders’ Equity | 0.50× example (low) | <1.0 more equity | >2.0 higher risk | ";
     let lastEncrypted = "";
+    let rtdbUnsub = null;
 
-    // ===== AUDIO / MIC EXCESSIVE SYSTEM =====
+    // ===== CONTINUOUS TICKER ANIMATION =====
+    let tickerOffset = 0;
+    let currentSpeedFactor = 1;
+
+    function tickTicker() {
+      const speed = 0.8 * currentSpeedFactor;
+      tickerOffset = (tickerOffset + speed) % 4000;
+      const el = document.getElementById("ticker");
+      if (el) el.style.transform = `translateX(${-tickerOffset}px)`;
+      requestAnimationFrame(tickTicker);
+    }
+    tickTicker();
+
+    // ===== AUDIO / MIC =====
     let audioCtx, analyser, micStream, dataArray, bufferLength;
     let isMicOn = false;
     let volume = 0;
     let dominantFreq = 0;
-    let tickerOffset = 0;
-    let baseSpeed = 0.8; // px per frame at normal volume
     const canvas = document.getElementById('visualizer');
     const ctx = canvas.getContext('2d');
 
@@ -431,9 +443,7 @@
     }
 
     function stopMic() {
-      if (micStream) {
-        micStream.getTracks().forEach(t => t.stop());
-      }
+      if (micStream) micStream.getTracks().forEach(t => t.stop());
       if (audioCtx) audioCtx.close();
       isMicOn = false;
       document.getElementById('mic-btn').textContent = 'Start Microphone';
@@ -441,6 +451,10 @@
       document.body.classList.remove('audio-active');
       volume = 0;
       dominantFreq = 0;
+      currentSpeedFactor = 1;
+      document.getElementById('vol-display').textContent = '0';
+      document.getElementById('freq-display').textContent = '0';
+      document.getElementById('speed-display').textContent = '50';
     }
 
     document.getElementById('mic-btn').onclick = () => {
@@ -477,7 +491,6 @@
       }
       ctx.stroke();
 
-      // Frequency bars (excessive)
       analyser.getByteFrequencyData(dataArray);
       const barWidth = (canvas.offsetWidth / bufferLength) * 2.5;
       let x = 0;
@@ -489,9 +502,22 @@
       }
     }
 
+    let lastAudioPush = 0;
+    function pushAudioState(uid) {
+      const now = Date.now();
+      if (now - lastAudioPush < 800) return;
+      lastAudioPush = now;
+      set(ref(rtdb, `users/${uid}/liveAudio`), {
+        volume: Math.round(volume),
+        freq: dominantFreq,
+        ts: now
+      }).catch(() => {});
+    }
+
     function animate() {
       if (!isMicOn) return;
       requestAnimationFrame(animate);
+
       analyser.getByteTimeDomainData(dataArray);
       let sum = 0;
       for (let i = 0; i < bufferLength; i++) {
@@ -504,12 +530,8 @@
       document.getElementById('vol-display').textContent = Math.round(volume);
       document.getElementById('freq-display').textContent = dominantFreq;
 
-      // Sync ticker speed to volume
-      const speedFactor = 0.4 + (volume / 100) * 2.5;
-      tickerOffset += baseSpeed * speedFactor;
-      if (tickerOffset > 2000) tickerOffset = 0;
-      document.getElementById('ticker').style.transform = `translateX(${-tickerOffset}px)`;
-      document.getElementById('speed-display').textContent = (50 / speedFactor).toFixed(1);
+      currentSpeedFactor = 0.4 + (volume / 100) * 2.5;
+      document.getElementById('speed-display').textContent = (50 / currentSpeedFactor).toFixed(1);
 
       if (document.getElementById('reactive-bg').checked) {
         document.body.style.background = `
@@ -518,6 +540,8 @@
           radial-gradient(circle at 50% 80%, rgba(253, 224, 71, ${0.1 + volume/400}), transparent 50%),
           linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #064e3b 100%)`;
       }
+
+      if (auth.currentUser) pushAudioState(auth.currentUser.uid);
 
       drawVisualizer();
     }
@@ -530,7 +554,7 @@
       speechSynthesis.speak(utter);
     };
 
-    // Speech Recognition (Voice → Ticker)
+    // Speech Recognition
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition;
     if (SpeechRecognition) {
@@ -558,7 +582,7 @@
       document.getElementById('voice-btn').textContent = 'Speech not supported';
     }
 
-    // ===== Original Encryption / Auth / Ticker Logic =====
+    // ===== Encryption / Auth / Ticker =====
     function showError(msg) {
       authError.textContent = msg;
       authError.classList.add('show');
@@ -708,11 +732,26 @@
       }
     };
 
+    function subscribeToUserTicker(uid) {
+      if (rtdbUnsub) rtdbUnsub();
+      const tickerRef = ref(rtdb, `users/${uid}/tickerText`);
+      rtdbUnsub = onValue(tickerRef, async (snapshot) => {
+        if (!snapshot.exists()) return;
+        const decrypted = await decryptText(snapshot.val());
+        if (decrypted) {
+          currentTicker = decrypted + " | ";
+          customText.value = decrypted;
+        }
+      });
+    }
+
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         userInfo.textContent = user.email;
         authBtn.textContent = "Sign Out";
         customBox.style.display = "block";
+        subscribeToUserTicker(user.uid);
+
         try {
           const snap = await getDoc(doc(firestore, "users", user.uid));
           if (snap.exists() && snap.data().tickerText) {
@@ -720,21 +759,11 @@
             if (decrypted) {
               currentTicker = decrypted + " | ";
               customText.value = decrypted;
-              return;
-            }
-          }
-        } catch {}
-        try {
-          const snapshot = await get(ref(rtdb, `users/${user.uid}/tickerText`));
-          if (snapshot.exists()) {
-            const decrypted = await decryptText(snapshot.val());
-            if (decrypted) {
-              currentTicker = decrypted + " | ";
-              customText.value = decrypted;
             }
           }
         } catch {}
       } else {
+        if (rtdbUnsub) { rtdbUnsub(); rtdbUnsub = null; }
         userInfo.textContent = "";
         authBtn.textContent = "Sign In";
         customBox.style.display = "none";
