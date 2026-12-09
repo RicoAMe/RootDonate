@@ -23,7 +23,7 @@
         linear-gradient(160deg, #f8fafc 0%, #eef2ff 50%, #f0fdf4 100%);
       background-attachment: fixed;
     }
-    .container { max-width: 1100px; margin: 0 auto; position: relative; z-index: 1; }
+    .container { max-width: 1100px; margin: 0 auto; }
     header {
       display: flex;
       justify-content: space-between;
@@ -36,7 +36,6 @@
       font-size: 1.75rem;
       font-weight: 700;
       margin: 0;
-      color: #0f172a;
       background: linear-gradient(90deg, #0f172a, #065f46);
       -webkit-background-clip: text;
       background-clip: text;
@@ -89,7 +88,6 @@
       word-break: break-all;
       font-family: 'Courier New', monospace;
       line-height: 1.35;
-      opacity: 0.85;
     }
 
     .ticker-wrap {
@@ -97,7 +95,7 @@
       background: rgba(15, 23, 42, 0.88);
       border-radius: 16px;
       padding: 18px 0;
-      margin-bottom: 24px;
+      margin-bottom: 16px;
       box-shadow: 0 10px 40px rgba(15, 23, 42, 0.12);
     }
     .ticker {
@@ -113,6 +111,28 @@
       100% { transform: translateX(-100%); }
     }
 
+    .unlock-box {
+      background: rgba(255, 255, 255, 0.7);
+      backdrop-filter: blur(10px);
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 24px;
+      text-align: center;
+      border: 1px solid rgba(255, 255, 255, 0.8);
+    }
+    .unlock-box pre {
+      margin: 12px 0 0;
+      padding: 12px;
+      background: rgba(15, 23, 42, 0.05);
+      border-radius: 10px;
+      font-size: 0.85rem;
+      white-space: pre-wrap;
+      word-break: break-word;
+      text-align: left;
+      display: none;
+    }
+    .unlock-box pre.show { display: block; }
+
     .custom-box {
       background: rgba(255, 255, 255, 0.7);
       backdrop-filter: blur(10px);
@@ -122,7 +142,6 @@
       margin: 0 auto 24px;
       display: none;
       border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 8px 30px rgba(15, 23, 42, 0.05);
     }
     .custom-box textarea {
       width: 100%;
@@ -157,7 +176,6 @@
       width: 100%;
       position: relative;
       border: 1px solid rgba(255, 255, 255, 0.8);
-      box-shadow: 0 20px 60px rgba(15, 23, 42, 0.15);
     }
     .close {
       position: absolute;
@@ -239,6 +257,11 @@
       <div class="ticker" id="ticker"></div>
     </div>
 
+    <div class="unlock-box">
+      <button id="unlock-btn" class="secondary">Unlock / Decrypt Live Ticker</button>
+      <pre id="unlocked-text"></pre>
+    </div>
+
     <div class="info">
       <p>Highest ecological overshoot on record.<br>Humanity is living on ecological credit for the rest of the year.</p>
       <p id="now"></p>
@@ -296,16 +319,18 @@
     const emailInput = document.getElementById('email');
     const passwordInput = document.getElementById('password');
     const modalTimestamp = document.getElementById('modal-timestamp');
+    const unlockBtn = document.getElementById('unlock-btn');
+    const unlockedText = document.getElementById('unlocked-text');
 
     const ENCRYPTION_PASSPHRASE = "EarthDebtClosed2026";
 
     let currentTicker = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
+    let lastEncrypted = "";
 
     function showError(msg) {
       authError.textContent = msg;
       authError.classList.add('show');
     }
-
     function hideError() {
       authError.classList.remove('show');
     }
@@ -333,6 +358,24 @@
       );
     }
 
+    function arrayBufferToBase64(buffer) {
+      const bytes = new Uint8Array(buffer);
+      let binary = "";
+      for (let i = 0; i < bytes.byteLength; i++) {
+        binary += String.fromCharCode(bytes[i]);
+      }
+      return btoa(binary);
+    }
+
+    function base64ToArrayBuffer(base64) {
+      const binary = atob(base64);
+      const bytes = new Uint8Array(binary.length);
+      for (let i = 0; i < binary.length; i++) {
+        bytes[i] = binary.charCodeAt(i);
+      }
+      return bytes.buffer;
+    }
+
     async function encryptText(text) {
       const key = await getKey();
       const iv = crypto.getRandomValues(new Uint8Array(12));
@@ -342,52 +385,52 @@
       const combined = new Uint8Array(iv.length + ciphertext.byteLength);
       combined.set(iv);
       combined.set(new Uint8Array(ciphertext), iv.length);
-      return btoa(String.fromCharCode(...combined));
+      return arrayBufferToBase64(combined);
     }
 
     async function decryptText(encryptedB64) {
       try {
         const key = await getKey();
-        const combined = Uint8Array.from(atob(encryptedB64), c => c.charCodeAt(0));
+        const combined = new Uint8Array(base64ToArrayBuffer(encryptedB64));
         const iv = combined.slice(0, 12);
         const data = combined.slice(12);
         const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
         return new TextDecoder().decode(decrypted);
       } catch {
-        return encryptedB64;
+        return null;
       }
     }
 
     function toBinary(str) {
-      return str.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+      return str.split("").map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
     }
 
     authBtn.onclick = () => {
       if (auth.currentUser) {
         signOut(auth);
       } else {
-        modal.classList.add('active');
+        modal.classList.add("active");
         hideError();
         emailInput.focus();
       }
     };
 
-    document.getElementById('close-modal').onclick = () => modal.classList.remove('active');
+    document.getElementById("close-modal").onclick = () => modal.classList.remove("active");
 
-    document.getElementById('email-signin-btn').onclick = async () => {
+    document.getElementById("email-signin-btn").onclick = async () => {
       hideError();
       const email = emailInput.value.trim();
       const password = passwordInput.value;
       if (!email || !password) return showError("Email and password are required.");
       try {
         await signInWithEmailAndPassword(auth, email, password);
-        modal.classList.remove('active');
+        modal.classList.remove("active");
       } catch (e) {
         showError(e.message.replace("Firebase: ", ""));
       }
     };
 
-    document.getElementById('email-signup-btn').onclick = async () => {
+    document.getElementById("email-signup-btn").onclick = async () => {
       hideError();
       const email = emailInput.value.trim();
       const password = passwordInput.value;
@@ -395,7 +438,7 @@
       if (!email) return showError("Email is required.");
       try {
         await createUserWithEmailAndPassword(auth, email, password);
-        modal.classList.remove('active');
+        modal.classList.remove("active");
       } catch (e) {
         showError(e.message.replace("Firebase: ", ""));
       }
@@ -423,6 +466,18 @@
       }
     };
 
+    unlockBtn.onclick = async () => {
+      if (!lastEncrypted) return;
+      const decrypted = await decryptText(lastEncrypted);
+      if (decrypted) {
+        unlockedText.textContent = decrypted;
+        unlockedText.classList.add("show");
+      } else {
+        unlockedText.textContent = "Failed to decrypt.";
+        unlockedText.classList.add("show");
+      }
+    };
+
     onAuthStateChanged(auth, async (user) => {
       if (user) {
         userInfo.textContent = user.email;
@@ -433,9 +488,11 @@
           const snap = await getDoc(doc(firestore, "users", user.uid));
           if (snap.exists() && snap.data().tickerText) {
             const decrypted = await decryptText(snap.data().tickerText);
-            currentTicker = decrypted + " | ";
-            customText.value = decrypted;
-            return;
+            if (decrypted) {
+              currentTicker = decrypted + " | ";
+              customText.value = decrypted;
+              return;
+            }
           }
         } catch {}
 
@@ -443,8 +500,10 @@
           const snapshot = await get(ref(rtdb, `users/${user.uid}/tickerText`));
           if (snapshot.exists()) {
             const decrypted = await decryptText(snapshot.val());
-            currentTicker = decrypted + " | ";
-            customText.value = decrypted;
+            if (decrypted) {
+              currentTicker = decrypted + " | ";
+              customText.value = decrypted;
+            }
           }
         } catch {}
       } else {
@@ -460,14 +519,15 @@
       const now = Date.now();
       const plain = currentTicker + "Date.now()=" + now + " | ";
       const encrypted = await encryptText(plain);
-      document.getElementById('ticker').textContent = (toBinary(encrypted) + '   ').repeat(3);
-      document.getElementById('now').textContent = "Live timestamp: " + now;
+      lastEncrypted = encrypted;
+      document.getElementById("ticker").textContent = (toBinary(encrypted) + "   ").repeat(3);
+      document.getElementById("now").textContent = "Live timestamp: " + now;
       modalTimestamp.textContent = "Date.now() = " + now;
 
-      document.getElementById('bin-date').textContent = toBinary("2026-07-30");
-      document.getElementById('bin-earths').textContent = toBinary("1.73");
-      document.getElementById('bin-percent').textContent = toBinary("73%");
-      document.getElementById('bin-debt').textContent = toBinary("20.6");
+      document.getElementById("bin-date").textContent = toBinary("2026-07-30");
+      document.getElementById("bin-earths").textContent = toBinary("1.73");
+      document.getElementById("bin-percent").textContent = toBinary("73%");
+      document.getElementById("bin-debt").textContent = toBinary("20.6");
     }
 
     update();
