@@ -173,18 +173,76 @@
   const modal = document.getElementById('auth-modal');
   const authError = document.getElementById('auth-error');
 
+  // Passphrase used to derive the AES key (change this if you want)
+  const ENCRYPTION_PASSPHRASE = "EarthDebtClosed2026";
+
   let currentTicker = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
 
   function showError(msg) {
     authError.textContent = msg;
     authError.classList.add('show');
   }
-  function hideError() { authError.classList.remove('show'); }
+  function hideError() {
+    authError.classList.remove('show');
+  }
+
+  async function getKey() {
+    const enc = new TextEncoder();
+    const keyMaterial = await crypto.subtle.importKey(
+      "raw",
+      enc.encode(ENCRYPTION_PASSPHRASE),
+      { name: "PBKDF2" },
+      false,
+      ["deriveKey"]
+    );
+    return crypto.subtle.deriveKey(
+      {
+        name: "PBKDF2",
+        salt: enc.encode("earth-debt-salt-v1"),
+        iterations: 100000,
+        hash: "SHA-256"
+      },
+      keyMaterial,
+      { name: "AES-GCM", length: 256 },
+      false,
+      ["encrypt", "decrypt"]
+    );
+  }
+
+  async function encryptText(text) {
+    const key = await getKey();
+    const iv = crypto.getRandomValues(new Uint8Array(12));
+    const encoded = new TextEncoder().encode(text);
+    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
+
+    const combined = new Uint8Array(iv.length + ciphertext.byteLength);
+    combined.set(iv);
+    combined.set(new Uint8Array(ciphertext), iv.length);
+    return btoa(String.fromCharCode(...combined));
+  }
+
+  async function decryptText(encryptedB64) {
+    try {
+      const key = await getKey();
+      const combined = Uint8Array.from(atob(encryptedB64), c => c.charCodeAt(0));
+      const iv = combined.slice(0, 12);
+      const data = combined.slice(12);
+      const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+      return new TextDecoder().decode(decrypted);
+    } catch (e) {
+      return encryptedB64; // fallback if data is not encrypted
+    }
+  }
 
   authBtn.onclick = () => {
-    if (auth.currentUser) signOut(auth);
-    else { modal.classList.add('active'); hideError(); }
+    if (auth.currentUser) {
+      signOut(auth);
+    } else {
+      modal.classList.add('active');
+      hideError();
+    }
   };
+
   document.getElementById('close-modal').onclick = () => modal.classList.remove('active');
 
   document.getElementById('email-signin-btn').onclick = async () => {
@@ -192,16 +250,22 @@
     try {
       await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
       modal.classList.remove('active');
-    } catch (e) { showError(e.message.replace("Firebase: ", "")); }
+    } catch (e) {
+      showError(e.message.replace("Firebase: ", ""));
+    }
   };
 
   document.getElementById('email-signup-btn').onclick = async () => {
     hideError();
-    if (password.value.length < 6) return showError("Password must be at least 6 characters.");
+    if (password.value.length < 6) {
+      return showError("Password must be at least 6 characters.");
+    }
     try {
       await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
       modal.classList.remove('active');
-    } catch (e) { showError(e.message.replace("Firebase: ", "")); }
+    } catch (e) {
+      showError(e.message.replace("Firebase: ", ""));
+    }
   };
 
   saveBtn.onclick = async () => {
@@ -211,14 +275,15 @@
     if (!text) return;
 
     try {
+      const encrypted = await encryptText(text);
       await Promise.all([
-        setDoc(doc(firestore, "users", user.uid), { tickerText: text }, { merge: true }),
-        set(ref(rtdb, `users/${user.uid}/tickerText`), text)
+        setDoc(doc(firestore, "users", user.uid), { tickerText: encrypted }, { merge: true }),
+        set(ref(rtdb, `users/${user.uid}/tickerText`), encrypted)
       ]);
       currentTicker = text + " | ";
-      alert("Saved to both Firestore and Realtime Database!");
+      alert("Ticker saved (encrypted) successfully!");
     } catch (err) {
-      alert("Error: " + err.message);
+      alert("Error saving: " + err.message);
     }
   };
 
@@ -228,24 +293,26 @@
       authBtn.textContent = "Sign Out";
       customBox.style.display = "block";
 
-      // Load: Firestore first, then RTDB
+      // Try Firestore first
       try {
         const snap = await getDoc(doc(firestore, "users", user.uid));
         if (snap.exists() && snap.data().tickerText) {
-          currentTicker = snap.data().tickerText + " | ";
-          customText.value = snap.data().tickerText;
+          const decrypted = await decryptText(snap.data().tickerText);
+          currentTicker = decrypted + " | ";
+          customText.value = decrypted;
           return;
         }
-      } catch {}
+      } catch (e) {}
 
+      // Fallback to Realtime Database
       try {
         const snapshot = await get(ref(rtdb, `users/${user.uid}/tickerText`));
         if (snapshot.exists()) {
-          const text = snapshot.val();
-          currentTicker = text + " | ";
-          customText.value = text;
+          const decrypted = await decryptText(snapshot.val());
+          currentTicker = decrypted + " | ";
+          customText.value = decrypted;
         }
-      } catch {}
+      } catch (e) {}
     } else {
       userInfo.textContent = "";
       authBtn.textContent = "Sign In";
@@ -259,10 +326,11 @@
     return str.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
   }
 
-  function update() {
+  async function update() {
     const now = Date.now();
-    const text = currentTicker + "Date.now()=" + now + " | ";
-    document.getElementById('ticker').textContent = (toBinary(text) + '   ').repeat(3);
+    const plain = currentTicker + "Date.now()=" + now + " | ";
+    const encrypted = await encryptText(plain);
+    document.getElementById('ticker').textContent = (toBinary(encrypted) + '   ').repeat(3);
     document.getElementById('now').textContent = "Live timestamp: " + now;
     document.getElementById('bin-date').textContent = toBinary("2026-07-30");
     document.getElementById('bin-earths').textContent = toBinary("1.73");
@@ -270,6 +338,7 @@
     document.getElementById('bin-debt').textContent = toBinary("20.6");
   }
 
+  // Start the ticker
   update();
   setInterval(update, 1000);
 </script>
