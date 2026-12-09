@@ -1,346 +1,443 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Earth Debt Binary Ticker</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  * { box-sizing: border-box; }
-  body {
-    margin: 0;
-    background: #f8fafc;
-    color: #1e293b;
-    font-family: 'Inter', system-ui, sans-serif;
-    min-height: 100vh;
-    padding: 24px 16px;
-    line-height: 1.5;
-  }
-  .container { max-width: 1100px; margin: 0 auto; }
-  header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    margin-bottom: 32px;
-    flex-wrap: wrap;
-    gap: 16px;
-  }
-  h1 { font-size: 1.75rem; font-weight: 700; margin: 0; color: #0f172a; }
-  .auth-bar { display: flex; align-items: center; gap: 12px; }
-  #user-info { font-weight: 500; color: #475569; }
-  button {
-    background: #10b981; color: white; border: none; padding: 10px 18px;
-    border-radius: 8px; font-weight: 600; cursor: pointer;
-  }
-  button:hover { background: #059669; }
-  button.secondary { background: #e2e8f0; color: #334155; }
-  button.secondary:hover { background: #cbd5e1; }
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Earth Debt Binary Ticker</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <style>
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: #f8fafc;
+      color: #1e293b;
+      font-family: 'Inter', system-ui, sans-serif;
+      min-height: 100vh;
+      padding: 24px 16px;
+      line-height: 1.5;
+    }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 32px;
+      flex-wrap: wrap;
+      gap: 16px;
+    }
+    h1 { font-size: 1.75rem; font-weight: 700; margin: 0; color: #0f172a; }
+    .auth-bar { display: flex; align-items: center; gap: 12px; }
+    #user-info { font-weight: 500; color: #475569; }
+    button {
+      background: #10b981;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 8px;
+      font-weight: 600;
+      cursor: pointer;
+      font-family: inherit;
+    }
+    button:hover { background: #059669; }
+    button.secondary { background: #e2e8f0; color: #334155; }
+    button.secondary:hover { background: #cbd5e1; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
 
-  .stats {
-    display: grid;
-    grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-    gap: 16px;
-    margin-bottom: 32px;
-  }
-  .stat {
-    background: white; border-radius: 12px; padding: 20px; text-align: center;
-    border: 1px solid #e2e8f0; box-shadow: 0 1px 3px rgba(0,0,0,0.08);
-  }
-  .stat strong { display: block; font-size: 1.5rem; font-weight: 700; }
-  .stat span { color: #64748b; }
-  .binary-label {
-    font-size: 0.7rem; color: #94a3b8; margin-top: 10px;
-    word-break: break-all; font-family: 'Courier New', monospace;
-  }
+    .stats {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 16px;
+      margin-bottom: 32px;
+    }
+    .stat {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+      border: 1px solid #e2e8f0;
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .stat strong { display: block; font-size: 1.5rem; font-weight: 700; }
+    .stat span { color: #64748b; }
+    .binary-label {
+      font-size: 0.7rem;
+      color: #94a3b8;
+      margin-top: 10px;
+      word-break: break-all;
+      font-family: 'Courier New', monospace;
+    }
 
-  .ticker-wrap {
-    overflow: hidden; background: #0f172a; border-radius: 10px;
-    padding: 18px 0; margin-bottom: 24px;
-  }
-  .ticker {
-    display: inline-block; white-space: nowrap;
-    animation: scroll 50s linear infinite;
-    color: #6ee7b7; font-family: 'Courier New', monospace;
-  }
-  @keyframes scroll {
-    0%   { transform: translateX(100%); }
-    100% { transform: translateX(-100%); }
-  }
+    .ticker-wrap {
+      overflow: hidden;
+      background: #0f172a;
+      border-radius: 10px;
+      padding: 18px 0;
+      margin-bottom: 24px;
+    }
+    .ticker {
+      display: inline-block;
+      white-space: nowrap;
+      animation: scroll 50s linear infinite;
+      color: #6ee7b7;
+      font-family: 'Courier New', monospace;
+    }
+    @keyframes scroll {
+      0%   { transform: translateX(100%); }
+      100% { transform: translateX(-100%); }
+    }
 
-  .custom-box {
-    background: white; border-radius: 12px; padding: 20px;
-    max-width: 720px; margin: 0 auto 24px; display: none;
-    border: 1px solid #e2e8f0;
-  }
-  .custom-box textarea {
-    width: 100%; height: 80px; padding: 12px; border-radius: 8px;
-    border: 1px solid #e2e8f0; font-family: inherit; resize: vertical;
-  }
-  .info { text-align: center; color: #475569; }
-  footer { text-align: center; font-size: 0.75rem; color: #94a3b8; margin-top: 40px; }
+    .custom-box {
+      background: white;
+      border-radius: 12px;
+      padding: 20px;
+      max-width: 720px;
+      margin: 0 auto 24px;
+      display: none;
+      border: 1px solid #e2e8f0;
+    }
+    .custom-box textarea {
+      width: 100%;
+      height: 80px;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-family: inherit;
+      resize: vertical;
+    }
+    .info { text-align: center; color: #475569; }
+    footer { text-align: center; font-size: 0.75rem; color: #94a3b8; margin-top: 40px; }
 
-  .modal {
-    display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.6);
-    align-items: center; justify-content: center; z-index: 100;
-  }
-  .modal.active { display: flex; }
-  .modal-content {
-    background: white; padding: 28px; border-radius: 16px; max-width: 400px; width: 100%;
-    position: relative;
-  }
-  .close { position: absolute; top: 12px; right: 16px; background: none; border: none; font-size: 1.6rem; cursor: pointer; }
-  .form-group { margin-bottom: 16px; }
-  .form-group input { width: 100%; padding: 12px; border-radius: 8px; border: 1px solid #e2e8f0; }
-  .error { background: #fef2f2; color: #dc2626; padding: 10px; border-radius: 8px; display: none; margin-bottom: 12px; }
-  .error.show { display: block; }
-</style>
+    .modal {
+      display: none;
+      position: fixed;
+      inset: 0;
+      background: rgba(15,23,42,0.6);
+      align-items: center;
+      justify-content: center;
+      z-index: 100;
+    }
+    .modal.active { display: flex; }
+    .modal-content {
+      background: white;
+      padding: 28px;
+      border-radius: 16px;
+      max-width: 400px;
+      width: 100%;
+      position: relative;
+    }
+    .close {
+      position: absolute;
+      top: 12px;
+      right: 16px;
+      background: none;
+      border: none;
+      font-size: 1.6rem;
+      cursor: pointer;
+      color: #64748b;
+    }
+    .form-group { margin-bottom: 16px; }
+    .form-group input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #e2e8f0;
+      font-family: inherit;
+    }
+    .error {
+      background: #fef2f2;
+      color: #dc2626;
+      padding: 10px;
+      border-radius: 8px;
+      display: none;
+      margin-bottom: 12px;
+    }
+    .error.show { display: block; }
+    .live-timestamp {
+      text-align: center;
+      font-family: 'Courier New', monospace;
+      font-size: 0.85rem;
+      color: #64748b;
+      margin: 8px 0 16px;
+    }
+  </style>
 </head>
 <body>
-<div class="container">
-  <header>
-    <h1>Earth Debt Binary Ticker</h1>
-    <div class="auth-bar">
-      <span id="user-info"></span>
-      <button id="auth-btn">Sign In</button>
+  <div class="container">
+    <header>
+      <h1>Earth Debt Binary Ticker</h1>
+      <div class="auth-bar">
+        <span id="user-info"></span>
+        <button id="auth-btn">Sign In</button>
+      </div>
+    </header>
+
+    <div class="custom-box" id="custom-box">
+      <textarea id="custom-text" placeholder="Your personal ticker message..."></textarea>
+      <button id="save-btn">Save My Ticker</button>
     </div>
-  </header>
 
-  <div class="custom-box" id="custom-box">
-    <textarea id="custom-text" placeholder="Your personal ticker message..."></textarea>
-    <button id="save-btn">Save My Ticker</button>
+    <div class="stats">
+      <div class="stat">
+        <strong>30 July 2026</strong>
+        <span>Earth Overshoot Day</span>
+        <div class="binary-label" id="bin-date"></div>
+      </div>
+      <div class="stat">
+        <strong>1.73 Earths</strong>
+        <span>required</span>
+        <div class="binary-label" id="bin-earths"></div>
+      </div>
+      <div class="stat">
+        <strong>73% faster</strong>
+        <span>than regeneration</span>
+        <div class="binary-label" id="bin-percent"></div>
+      </div>
+      <div class="stat">
+        <strong>≈ 20.6 years</strong>
+        <span>accumulated debt</span>
+        <div class="binary-label" id="bin-debt"></div>
+      </div>
+    </div>
+
+    <div class="ticker-wrap">
+      <div class="ticker" id="ticker"></div>
+    </div>
+
+    <div class="info">
+      <p>Highest ecological overshoot on record.<br>Humanity is living on ecological credit for the rest of the year.</p>
+      <p id="now"></p>
+    </div>
+
+    <footer>Source: Global Footprint Network / Earth Overshoot Day 2026</footer>
   </div>
 
-  <div class="stats">
-    <div class="stat"><strong>30 July 2026</strong><span>Earth Overshoot Day</span><div class="binary-label" id="bin-date"></div></div>
-    <div class="stat"><strong>1.73 Earths</strong><span>required</span><div class="binary-label" id="bin-earths"></div></div>
-    <div class="stat"><strong>73% faster</strong><span>than regeneration</span><div class="binary-label" id="bin-percent"></div></div>
-    <div class="stat"><strong>≈ 20.6 years</strong><span>accumulated debt</span><div class="binary-label" id="bin-debt"></div></div>
+  <div class="modal" id="auth-modal">
+    <div class="modal-content">
+      <button class="close" id="close-modal" aria-label="Close">&times;</button>
+      <h2>Sign In</h2>
+      <div class="live-timestamp" id="modal-timestamp"></div>
+      <div class="error" id="auth-error"></div>
+      <div class="form-group">
+        <input type="email" id="email" placeholder="Email" autocomplete="email">
+      </div>
+      <div class="form-group">
+        <input type="password" id="password" placeholder="Password" autocomplete="current-password">
+      </div>
+      <button id="email-signin-btn" style="width:100%; margin-bottom:8px;">Sign In</button>
+      <button id="email-signup-btn" class="secondary" style="width:100%;">Create Account</button>
+    </div>
   </div>
 
-  <div class="ticker-wrap">
-    <div class="ticker" id="ticker"></div>
-  </div>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+    import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
 
-  <div class="info">
-    <p>Highest ecological overshoot on record.<br>Humanity is living on ecological credit for the rest of the year.</p>
-    <p id="now"></p>
-  </div>
+    const firebaseConfig = {
+      apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
+      authDomain: "rootdonate-61e61.firebaseapp.com",
+      databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
+      projectId: "rootdonate-61e61",
+      storageBucket: "rootdonate-61e61.firebasestorage.app",
+      messagingSenderId: "754240963907",
+      appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
+      measurementId: "G-0SC5R5ELT1"
+    };
 
-  <footer>Source: Global Footprint Network / Earth Overshoot Day 2026</footer>
-</div>
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const firestore = getFirestore(app);
+    const rtdb = getDatabase(app);
 
-<div class="modal" id="auth-modal">
-  <div class="modal-content">
-    <button class="close" id="close-modal">&times;</button>
-    <h2>Sign In</h2>
-    <div class="error" id="auth-error"></div>
-    <div class="form-group"><input type="email" id="email" placeholder="Email"></div>
-    <div class="form-group"><input type="password" id="password" placeholder="Password"></div>
-    <button id="email-signin-btn" style="width:100%; margin-bottom:8px;">Sign In</button>
-    <button id="email-signup-btn" class="secondary" style="width:100%;">Create Account</button>
-  </div>
-</div>
+    const authBtn = document.getElementById('auth-btn');
+    const userInfo = document.getElementById('user-info');
+    const customBox = document.getElementById('custom-box');
+    const customText = document.getElementById('custom-text');
+    const saveBtn = document.getElementById('save-btn');
+    const modal = document.getElementById('auth-modal');
+    const authError = document.getElementById('auth-error');
+    const emailInput = document.getElementById('email');
+    const passwordInput = document.getElementById('password');
+    const modalTimestamp = document.getElementById('modal-timestamp');
 
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
-  import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-  import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
-  import { getDatabase, ref, get, set } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
+    const ENCRYPTION_PASSPHRASE = "EarthDebtClosed2026";
 
-  const firebaseConfig = {
-    apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
-    authDomain: "rootdonate-61e61.firebaseapp.com",
-    databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
-    projectId: "rootdonate-61e61",
-    storageBucket: "rootdonate-61e61.firebasestorage.app",
-    messagingSenderId: "754240963907",
-    appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
-    measurementId: "G-0SC5R5ELT1"
-  };
+    let currentTicker = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
 
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-  const firestore = getFirestore(app);
-  const rtdb = getDatabase(app);
+    function showError(msg) {
+      authError.textContent = msg;
+      authError.classList.add('show');
+    }
 
-  const authBtn = document.getElementById('auth-btn');
-  const userInfo = document.getElementById('user-info');
-  const customBox = document.getElementById('custom-box');
-  const customText = document.getElementById('custom-text');
-  const saveBtn = document.getElementById('save-btn');
-  const modal = document.getElementById('auth-modal');
-  const authError = document.getElementById('auth-error');
+    function hideError() {
+      authError.classList.remove('show');
+    }
 
-  // Passphrase used to derive the AES key (change this if you want)
-  const ENCRYPTION_PASSPHRASE = "EarthDebtClosed2026";
+    async function getKey() {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw",
+        enc.encode(ENCRYPTION_PASSPHRASE),
+        { name: "PBKDF2" },
+        false,
+        ["deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        {
+          name: "PBKDF2",
+          salt: enc.encode("earth-debt-salt-v1"),
+          iterations: 100000,
+          hash: "SHA-256"
+        },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
 
-  let currentTicker = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
-
-  function showError(msg) {
-    authError.textContent = msg;
-    authError.classList.add('show');
-  }
-  function hideError() {
-    authError.classList.remove('show');
-  }
-
-  async function getKey() {
-    const enc = new TextEncoder();
-    const keyMaterial = await crypto.subtle.importKey(
-      "raw",
-      enc.encode(ENCRYPTION_PASSPHRASE),
-      { name: "PBKDF2" },
-      false,
-      ["deriveKey"]
-    );
-    return crypto.subtle.deriveKey(
-      {
-        name: "PBKDF2",
-        salt: enc.encode("earth-debt-salt-v1"),
-        iterations: 100000,
-        hash: "SHA-256"
-      },
-      keyMaterial,
-      { name: "AES-GCM", length: 256 },
-      false,
-      ["encrypt", "decrypt"]
-    );
-  }
-
-  async function encryptText(text) {
-    const key = await getKey();
-    const iv = crypto.getRandomValues(new Uint8Array(12));
-    const encoded = new TextEncoder().encode(text);
-    const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
-
-    const combined = new Uint8Array(iv.length + ciphertext.byteLength);
-    combined.set(iv);
-    combined.set(new Uint8Array(ciphertext), iv.length);
-    return btoa(String.fromCharCode(...combined));
-  }
-
-  async function decryptText(encryptedB64) {
-    try {
+    async function encryptText(text) {
       const key = await getKey();
-      const combined = Uint8Array.from(atob(encryptedB64), c => c.charCodeAt(0));
-      const iv = combined.slice(0, 12);
-      const data = combined.slice(12);
-      const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
-      return new TextDecoder().decode(decrypted);
-    } catch (e) {
-      return encryptedB64; // fallback if data is not encrypted
-    }
-  }
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const encoded = new TextEncoder().encode(text);
+      const ciphertext = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, encoded);
 
-  authBtn.onclick = () => {
-    if (auth.currentUser) {
-      signOut(auth);
-    } else {
-      modal.classList.add('active');
+      const combined = new Uint8Array(iv.length + ciphertext.byteLength);
+      combined.set(iv);
+      combined.set(new Uint8Array(ciphertext), iv.length);
+      return btoa(String.fromCharCode(...combined));
+    }
+
+    async function decryptText(encryptedB64) {
+      try {
+        const key = await getKey();
+        const combined = Uint8Array.from(atob(encryptedB64), c => c.charCodeAt(0));
+        const iv = combined.slice(0, 12);
+        const data = combined.slice(12);
+        const decrypted = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+        return new TextDecoder().decode(decrypted);
+      } catch {
+        return encryptedB64;
+      }
+    }
+
+    function toBinary(str) {
+      return str.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
+    }
+
+    authBtn.onclick = () => {
+      if (auth.currentUser) {
+        signOut(auth);
+      } else {
+        modal.classList.add('active');
+        hideError();
+        emailInput.focus();
+      }
+    };
+
+    document.getElementById('close-modal').onclick = () => modal.classList.remove('active');
+
+    document.getElementById('email-signin-btn').onclick = async () => {
       hideError();
-    }
-  };
-
-  document.getElementById('close-modal').onclick = () => modal.classList.remove('active');
-
-  document.getElementById('email-signin-btn').onclick = async () => {
-    hideError();
-    try {
-      await signInWithEmailAndPassword(auth, email.value.trim(), password.value);
-      modal.classList.remove('active');
-    } catch (e) {
-      showError(e.message.replace("Firebase: ", ""));
-    }
-  };
-
-  document.getElementById('email-signup-btn').onclick = async () => {
-    hideError();
-    if (password.value.length < 6) {
-      return showError("Password must be at least 6 characters.");
-    }
-    try {
-      await createUserWithEmailAndPassword(auth, email.value.trim(), password.value);
-      modal.classList.remove('active');
-    } catch (e) {
-      showError(e.message.replace("Firebase: ", ""));
-    }
-  };
-
-  saveBtn.onclick = async () => {
-    const user = auth.currentUser;
-    if (!user) return;
-    const text = customText.value.trim();
-    if (!text) return;
-
-    try {
-      const encrypted = await encryptText(text);
-      await Promise.all([
-        setDoc(doc(firestore, "users", user.uid), { tickerText: encrypted }, { merge: true }),
-        set(ref(rtdb, `users/${user.uid}/tickerText`), encrypted)
-      ]);
-      currentTicker = text + " | ";
-      alert("Ticker saved (encrypted) successfully!");
-    } catch (err) {
-      alert("Error saving: " + err.message);
-    }
-  };
-
-  onAuthStateChanged(auth, async (user) => {
-    if (user) {
-      userInfo.textContent = user.email;
-      authBtn.textContent = "Sign Out";
-      customBox.style.display = "block";
-
-      // Try Firestore first
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (!email || !password) return showError("Email and password are required.");
       try {
-        const snap = await getDoc(doc(firestore, "users", user.uid));
-        if (snap.exists() && snap.data().tickerText) {
-          const decrypted = await decryptText(snap.data().tickerText);
-          currentTicker = decrypted + " | ";
-          customText.value = decrypted;
-          return;
-        }
-      } catch (e) {}
+        await signInWithEmailAndPassword(auth, email, password);
+        modal.classList.remove('active');
+      } catch (e) {
+        showError(e.message.replace("Firebase: ", ""));
+      }
+    };
 
-      // Fallback to Realtime Database
+    document.getElementById('email-signup-btn').onclick = async () => {
+      hideError();
+      const email = emailInput.value.trim();
+      const password = passwordInput.value;
+      if (password.length < 6) return showError("Password must be at least 6 characters.");
+      if (!email) return showError("Email is required.");
       try {
-        const snapshot = await get(ref(rtdb, `users/${user.uid}/tickerText`));
-        if (snapshot.exists()) {
-          const decrypted = await decryptText(snapshot.val());
-          currentTicker = decrypted + " | ";
-          customText.value = decrypted;
-        }
-      } catch (e) {}
-    } else {
-      userInfo.textContent = "";
-      authBtn.textContent = "Sign In";
-      customBox.style.display = "none";
-      customText.value = "";
-      currentTicker = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
+        await createUserWithEmailAndPassword(auth, email, password);
+        modal.classList.remove('active');
+      } catch (e) {
+        showError(e.message.replace("Firebase: ", ""));
+      }
+    };
+
+    saveBtn.onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const text = customText.value.trim();
+      if (!text) return;
+
+      saveBtn.disabled = true;
+      try {
+        const encrypted = await encryptText(text);
+        await Promise.all([
+          setDoc(doc(firestore, "users", user.uid), { tickerText: encrypted }, { merge: true }),
+          set(ref(rtdb, `users/${user.uid}/tickerText`), encrypted)
+        ]);
+        currentTicker = text + " | ";
+        alert("Ticker saved (encrypted) successfully!");
+      } catch (err) {
+        alert("Error saving: " + err.message);
+      } finally {
+        saveBtn.disabled = false;
+      }
+    };
+
+    onAuthStateChanged(auth, async (user) => {
+      if (user) {
+        userInfo.textContent = user.email;
+        authBtn.textContent = "Sign Out";
+        customBox.style.display = "block";
+
+        try {
+          const snap = await getDoc(doc(firestore, "users", user.uid));
+          if (snap.exists() && snap.data().tickerText) {
+            const decrypted = await decryptText(snap.data().tickerText);
+            currentTicker = decrypted + " | ";
+            customText.value = decrypted;
+            return;
+          }
+        } catch {}
+
+        try {
+          const snapshot = await get(ref(rtdb, `users/${user.uid}/tickerText`));
+          if (snapshot.exists()) {
+            const decrypted = await decryptText(snapshot.val());
+            currentTicker = decrypted + " | ";
+            customText.value = decrypted;
+          }
+        } catch {}
+      } else {
+        userInfo.textContent = "";
+        authBtn.textContent = "Sign In";
+        customBox.style.display = "none";
+        customText.value = "";
+        currentTicker = "LATEST EARTH DEBT | Earth Overshoot Day 2026: July 30 | 1.73 Earths required | 73% faster than regeneration | Highest ecological overshoot on record | Accumulated debt ≈ 20.6 planet-years | ";
+      }
+    });
+
+    async function update() {
+      const now = Date.now();
+      const plain = currentTicker + "Date.now()=" + now + " | ";
+      const encrypted = await encryptText(plain);
+      document.getElementById('ticker').textContent = (toBinary(encrypted) + '   ').repeat(3);
+      document.getElementById('now').textContent = "Live timestamp: " + now;
+      modalTimestamp.textContent = "Date.now() = " + now;
+
+      document.getElementById('bin-date').textContent = toBinary("2026-07-30");
+      document.getElementById('bin-earths').textContent = toBinary("1.73");
+      document.getElementById('bin-percent').textContent = toBinary("73%");
+      document.getElementById('bin-debt').textContent = toBinary("20.6");
     }
-  });
 
-  function toBinary(str) {
-    return str.split('').map(c => c.charCodeAt(0).toString(2).padStart(8, '0')).join(' ');
-  }
-
-  async function update() {
-    const now = Date.now();
-    const plain = currentTicker + "Date.now()=" + now + " | ";
-    const encrypted = await encryptText(plain);
-    document.getElementById('ticker').textContent = (toBinary(encrypted) + '   ').repeat(3);
-    document.getElementById('now').textContent = "Live timestamp: " + now;
-    document.getElementById('bin-date').textContent = toBinary("2026-07-30");
-    document.getElementById('bin-earths').textContent = toBinary("1.73");
-    document.getElementById('bin-percent').textContent = toBinary("73%");
-    document.getElementById('bin-debt').textContent = toBinary("20.6");
-  }
-
-  // Start the ticker
-  update();
-  setInterval(update, 1000);
-</script>
+    update();
+    setInterval(update, 1000);
+  </script>
 </body>
 </html>
