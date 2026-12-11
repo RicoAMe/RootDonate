@@ -149,6 +149,13 @@
       margin-bottom: 12px;
       align-items: center;
     }
+    .bg-audio-controls {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      align-items: center;
+      margin-top: 8px;
+    }
     canvas#visualizer {
       width: 100%;
       height: 120px;
@@ -261,6 +268,7 @@
       color: #64748b;
       margin: 8px 0 16px;
     }
+    input[type="file"] { font-size: 0.85rem; }
   </style>
 </head>
 <body>
@@ -282,8 +290,20 @@
           <input type="checkbox" id="reactive-bg" checked> Reactive BG
         </label>
       </div>
+
+      <div class="bg-audio-controls">
+        <input type="file" id="audio-file" accept="audio/*">
+        <button id="play-bg-btn" class="secondary">Play Background</button>
+        <button id="pause-bg-btn" class="secondary">Pause</button>
+        <label style="display:flex;align-items:center;gap:6px;font-size:0.9rem;">
+          Vol <input type="range" id="bg-volume" min="0" max="1" step="0.05" value="0.7">
+        </label>
+      </div>
+      <audio id="bg-audio" loop preload="auto"></audio>
+
       <canvas id="visualizer" width="800" height="120"></canvas>
       <div class="audio-stats">
+        <span>Source: <strong id="source-display">None</strong></span>
         <span>Volume: <strong id="vol-display">0</strong></span>
         <span>Freq: <strong id="freq-display">0</strong> Hz</span>
         <span>Ticker Speed: <strong id="speed-display">50</strong>s</span>
@@ -406,13 +426,17 @@
     }
     tickTicker();
 
-    // ===== AUDIO / MIC =====
+    // ===== AUDIO / MIC / BACKGROUND =====
     let audioCtx, analyser, micStream, dataArray, bufferLength;
     let isMicOn = false;
+    let isBgPlaying = false;
     let volume = 0;
     let dominantFreq = 0;
+    let currentSource = "None";
     const canvas = document.getElementById('visualizer');
     const ctx = canvas.getContext('2d');
+    const bgAudio = document.getElementById('bg-audio');
+    let bgSource = null;
 
     function resizeCanvas() {
       canvas.width = canvas.offsetWidth * window.devicePixelRatio;
@@ -422,17 +446,27 @@
     resizeCanvas();
     window.addEventListener('resize', resizeCanvas);
 
-    async function startMic() {
-      try {
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+    function ensureAudioContext() {
+      if (!audioCtx) {
         audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-        const source = audioCtx.createMediaStreamSource(micStream);
         analyser = audioCtx.createAnalyser();
         analyser.fftSize = 2048;
         bufferLength = analyser.frequencyBinCount;
         dataArray = new Uint8Array(bufferLength);
+      }
+      if (audioCtx.state === 'suspended') audioCtx.resume();
+    }
+
+    async function startMic() {
+      try {
+        ensureAudioContext();
+        if (isBgPlaying) pauseBg();
+        micStream = await navigator.mediaDevices.getUserMedia({ audio: true, video: false });
+        const source = audioCtx.createMediaStreamSource(micStream);
         source.connect(analyser);
         isMicOn = true;
+        currentSource = "Microphone";
+        document.getElementById('source-display').textContent = currentSource;
         document.getElementById('mic-btn').textContent = 'Stop Microphone';
         document.getElementById('mic-btn').classList.add('danger');
         document.body.classList.add('audio-active');
@@ -444,24 +478,85 @@
 
     function stopMic() {
       if (micStream) micStream.getTracks().forEach(t => t.stop());
-      if (audioCtx) audioCtx.close();
       isMicOn = false;
+      currentSource = isBgPlaying ? "Background Audio" : "None";
+      document.getElementById('source-display').textContent = currentSource;
       document.getElementById('mic-btn').textContent = 'Start Microphone';
       document.getElementById('mic-btn').classList.remove('danger');
-      document.body.classList.remove('audio-active');
-      volume = 0;
-      dominantFreq = 0;
-      currentSpeedFactor = 1;
-      document.getElementById('vol-display').textContent = '0';
-      document.getElementById('freq-display').textContent = '0';
-      document.getElementById('speed-display').textContent = '50';
+      if (!isBgPlaying) {
+        document.body.classList.remove('audio-active');
+        volume = 0;
+        dominantFreq = 0;
+        currentSpeedFactor = 1;
+        document.getElementById('vol-display').textContent = '0';
+        document.getElementById('freq-display').textContent = '0';
+        document.getElementById('speed-display').textContent = '50';
+      }
     }
 
     document.getElementById('mic-btn').onclick = () => {
       isMicOn ? stopMic() : startMic();
     };
 
+    // Background audio
+    document.getElementById('audio-file').onchange = (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const url = URL.createObjectURL(file);
+      bgAudio.src = url;
+    };
+
+    document.getElementById('bg-volume').oninput = (e) => {
+      bgAudio.volume = parseFloat(e.target.value);
+    };
+    bgAudio.volume = 0.7;
+
+    function connectBgAudio() {
+      ensureAudioContext();
+      if (bgSource) {
+        try { bgSource.disconnect(); } catch {}
+      }
+      bgSource = audioCtx.createMediaElementSource(bgAudio);
+      bgSource.connect(analyser);
+      analyser.connect(audioCtx.destination); // so we hear it
+    }
+
+    function playBg() {
+      if (!bgAudio.src) {
+        alert('Please choose an audio file first.');
+        return;
+      }
+      if (isMicOn) stopMic();
+      connectBgAudio();
+      bgAudio.play().then(() => {
+        isBgPlaying = true;
+        currentSource = "Background Audio";
+        document.getElementById('source-display').textContent = currentSource;
+        document.body.classList.add('audio-active');
+        animate();
+      }).catch(err => alert('Playback failed: ' + err.message));
+    }
+
+    function pauseBg() {
+      bgAudio.pause();
+      isBgPlaying = false;
+      currentSource = isMicOn ? "Microphone" : "None";
+      document.getElementById('source-display').textContent = currentSource;
+      if (!isMicOn) {
+        document.body.classList.remove('audio-active');
+        volume = 0;
+        dominantFreq = 0;
+        currentSpeedFactor = 1;
+      }
+    }
+
+    document.getElementById('play-bg-btn').onclick = playBg;
+    document.getElementById('pause-bg-btn').onclick = pauseBg;
+
+    bgAudio.onended = () => { isBgPlaying = false; }; // loop is on, but just in case
+
     function getDominantFrequency() {
+      if (!analyser) return 0;
       analyser.getByteFrequencyData(dataArray);
       let max = 0, maxIndex = 0;
       for (let i = 0; i < bufferLength; i++) {
@@ -475,7 +570,7 @@
     }
 
     function drawVisualizer() {
-      if (!isMicOn) return;
+      if (!isMicOn && !isBgPlaying) return;
       analyser.getByteTimeDomainData(dataArray);
       ctx.fillStyle = 'rgba(15, 23, 42, 0.3)';
       ctx.fillRect(0, 0, canvas.offsetWidth, 120);
@@ -494,7 +589,7 @@
       analyser.getByteFrequencyData(dataArray);
       const barWidth = (canvas.offsetWidth / bufferLength) * 2.5;
       let x = 0;
-      for (let i = 0; i < bufferLength; i++) {
+      for (let i = 0; i < Math.min(bufferLength, 200); i++) { // limit bars for performance
         const barHeight = (dataArray[i] / 255) * 100;
         ctx.fillStyle = `hsl(${i * 2}, 70%, 55%)`;
         ctx.fillRect(x, 120 - barHeight, barWidth, barHeight);
@@ -510,13 +605,16 @@
       set(ref(rtdb, `users/${uid}/liveAudio`), {
         volume: Math.round(volume),
         freq: dominantFreq,
+        source: currentSource,
         ts: now
       }).catch(() => {});
     }
 
     function animate() {
-      if (!isMicOn) return;
+      if (!isMicOn && !isBgPlaying) return;
       requestAnimationFrame(animate);
+
+      if (!analyser) return;
 
       analyser.getByteTimeDomainData(dataArray);
       let sum = 0;
@@ -554,7 +652,7 @@
       speechSynthesis.speak(utter);
     };
 
-    // Speech Recognition
+    // Speech Recognition → Ticker
     const SpeechRecognition = window.SpeechRecognition || window.webkitSpeechRecognition;
     let recognition;
     if (SpeechRecognition) {
@@ -774,12 +872,15 @@
 
     async function update() {
       const now = Date.now();
-      const audioInfo = isMicOn ? ` | VOL:${Math.round(volume)} FREQ:${dominantFreq}Hz` : "";
+      const audioInfo = (isMicOn || isBgPlaying)
+        ? ` | SRC:${currentSource} VOL:${Math.round(volume)} FREQ:${dominantFreq}Hz`
+        : "";
       const plain = currentTicker + "Date.now()=" + now + audioInfo + " | ";
       const encrypted = await encryptText(plain);
       lastEncrypted = encrypted;
       document.getElementById("ticker").textContent = (toBinary(encrypted) + "   ").repeat(4);
-      document.getElementById("now").textContent = "Live timestamp: " + now + (isMicOn ? ` | Vol: ${Math.round(volume)} | Freq: ${dominantFreq}Hz` : "");
+      document.getElementById("now").textContent = "Live timestamp: " + now +
+        ((isMicOn || isBgPlaying) ? ` | ${currentSource} | Vol: ${Math.round(volume)} | Freq: ${dominantFreq}Hz` : "");
       modalTimestamp.textContent = "Date.now() = " + now;
 
       document.getElementById("bin-formula").textContent = toBinary("Debt/Equity");
