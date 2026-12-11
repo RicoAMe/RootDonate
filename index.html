@@ -3,89 +3,155 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Background Audio & Mic → Realtime Database</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <title>Debt to Equity Binary Ticker + Encrypted Audio/Mic Sync</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
+      color: #1e293b;
       font-family: 'Inter', system-ui, sans-serif;
-      background: #0f172a;
-      color: #e2e8f0;
       padding: 24px 16px;
+      background:
+        radial-gradient(circle at 15% 20%, rgba(110, 231, 183, 0.18), transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(165, 180, 252, 0.16), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.12), transparent 50%),
+        linear-gradient(160deg, #f8fafc 0%, #eef2ff 50%, #f0fdf4 100%);
+      background-attachment: fixed;
+      transition: background 0.3s;
     }
-    .container { max-width: 800px; margin: 0 auto; }
-    h1 { font-size: 1.6rem; margin: 0 0 24px; }
-    .panel {
-      background: rgba(30, 41, 59, 0.8);
-      border-radius: 16px;
-      padding: 20px;
-      margin-bottom: 20px;
-      border: 1px solid #334155;
+    body.audio-active {
+      background:
+        radial-gradient(circle at 15% 20%, rgba(110, 231, 183, 0.35), transparent 40%),
+        radial-gradient(circle at 85% 30%, rgba(165, 180, 252, 0.3), transparent 45%),
+        radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.25), transparent 50%),
+        linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #064e3b 100%);
+      color: #e2e8f0;
     }
-    .controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 16px; }
+    .container { max-width: 1100px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    h1 {
+      font-size: 1.7rem; font-weight: 700; margin: 0;
+      background: linear-gradient(90deg, #0f172a, #1e40af);
+      -webkit-background-clip: text; background-clip: text; color: transparent;
+    }
+    body.audio-active h1 {
+      background: linear-gradient(90deg, #93c5fd, #6ee7b7);
+      -webkit-background-clip: text; background-clip: text;
+    }
     button {
-      background: #3b82f6;
-      color: white;
-      border: none;
-      padding: 10px 18px;
-      border-radius: 999px;
-      font-weight: 600;
-      cursor: pointer;
+      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
+      color: white; border: none; padding: 10px 18px; border-radius: 999px;
+      font-weight: 600; cursor: pointer; font-family: inherit;
     }
-    button.secondary { background: #475569; }
-    button.danger { background: #ef4444; }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    canvas { width: 100%; height: 120px; background: #020617; border-radius: 12px; display: block; }
-    .stats { display: flex; gap: 20px; flex-wrap: wrap; font-family: monospace; margin-top: 12px; }
-    #user-info { margin-left: auto; }
-    input[type="file"] { color: #94a3b8; }
+    button.secondary { background: #e2e8f0; color: #334155; }
+    button.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    .stat {
+      background: rgba(255,255,255,0.65); backdrop-filter: blur(12px);
+      border-radius: 18px; padding: 18px; text-align: center; border: 1px solid rgba(255,255,255,0.7);
+    }
+    body.audio-active .stat { background: rgba(15,23,42,0.55); border-color: rgba(147,197,253,0.3); }
+    .stat strong { display: block; font-size: 1.4rem; }
+    body.audio-active .stat strong { color: #93c5fd; }
+    .binary-label { font-size: 0.65rem; color: #94a3b8; margin-top: 8px; word-break: break-all; font-family: monospace; }
+    .ticker-wrap { overflow: hidden; background: rgba(15,23,42,0.88); border-radius: 16px; padding: 16px 0; margin-bottom: 16px; }
+    .ticker { display: inline-block; white-space: nowrap; color: #93c5fd; font-family: 'Courier New', monospace; font-size: 0.92rem; }
+    .audio-panel, .custom-box, .unlock-box {
+      background: rgba(255,255,255,0.7); backdrop-filter: blur(10px);
+      border-radius: 18px; padding: 18px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.8);
+    }
+    body.audio-active .audio-panel,
+    body.audio-active .custom-box,
+    body.audio-active .unlock-box { background: rgba(15,23,42,0.55); border-color: rgba(147,197,253,0.25); }
+    .audio-controls, .bg-audio-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
+    canvas { width: 100%; height: 110px; background: rgba(0,0,0,0.25); border-radius: 12px; display: block; }
+    .audio-stats { display: flex; gap: 18px; font-family: monospace; font-size: 0.85rem; margin-top: 8px; flex-wrap: wrap; }
+    textarea { width: 100%; height: 80px; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; font-family: inherit; }
+    .unlock-box pre { display: none; margin-top: 12px; padding: 12px; background: rgba(15,23,42,0.06); border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
+    .unlock-box pre.show { display: block; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(6px); align-items: center; justify-content: center; z-index: 100; }
+    .modal.active { display: flex; }
+    .modal-content { background: white; padding: 28px; border-radius: 20px; max-width: 380px; width: 100%; position: relative; }
+    .form-group input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
+    .error { color: #dc2626; display: none; margin-bottom: 10px; }
+    .error.show { display: block; }
+    footer { text-align: center; font-size: 0.75rem; color: #94a3b8; margin-top: 30px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <header style="display:flex; align-items:center; gap:12px; margin-bottom:24px;">
-      <h1>Background Audio & Mic → Realtime Database</h1>
-      <span id="user-info"></span>
-      <button id="auth-btn">Sign In</button>
+    <header>
+      <h1>Debt to Equity Binary Ticker + Encrypted Audio/Mic</h1>
+      <div>
+        <span id="user-info"></span>
+        <button id="auth-btn">Sign In</button>
+      </div>
     </header>
 
-    <div class="panel">
-      <div class="controls">
+    <div class="audio-panel">
+      <div class="audio-controls">
         <button id="mic-btn">Start Microphone</button>
+        <button id="tts-btn" class="secondary">Speak Ticker</button>
+        <label><input type="checkbox" id="reactive-bg" checked> Reactive BG</label>
+      </div>
+      <div class="bg-audio-controls">
         <input type="file" id="audio-file" accept="audio/*">
-        <button id="play-btn" class="secondary">Play Background</button>
-        <button id="pause-btn" class="secondary">Pause</button>
-        <label>Volume <input type="range" id="volume" min="0" max="1" step="0.05" value="0.7"></label>
+        <button id="play-bg-btn" class="secondary">Play Background</button>
+        <button id="pause-bg-btn" class="secondary">Pause</button>
+        <label>Vol <input type="range" id="bg-volume" min="0" max="1" step="0.05" value="0.7"></label>
       </div>
       <audio id="bg-audio" loop></audio>
-      <canvas id="visualizer" width="800" height="120"></canvas>
-      <div class="stats">
-        <span>Source: <strong id="source">None</strong></span>
-        <span>Volume: <strong id="vol">0</strong></span>
-        <span>Freq: <strong id="freq">0</strong> Hz</span>
-        <span>Last push: <strong id="last-push">—</strong></span>
+      <canvas id="visualizer" width="800" height="110"></canvas>
+      <div class="audio-stats">
+        <span>Source: <strong id="source-display">None</strong></span>
+        <span>Volume: <strong id="vol-display">0</strong></span>
+        <span>Freq: <strong id="freq-display">0</strong> Hz</span>
+        <span>Speed: <strong id="speed-display">50</strong>s</span>
       </div>
     </div>
+
+    <div class="custom-box" id="custom-box" style="display:none;">
+      <textarea id="custom-text" placeholder="Your personal ticker message..."></textarea>
+      <button id="save-btn">Save My Ticker (Encrypted)</button>
+    </div>
+
+    <div class="stats">
+      <div class="stat"><strong>D/E = Debt ÷ Equity</strong><span>core formula</span><div class="binary-label" id="bin-formula"></div></div>
+      <div class="stat"><strong>0.50×</strong><span>example (low leverage)</span><div class="binary-label" id="bin-example"></div></div>
+      <div class="stat"><strong>&lt; 1.0</strong><span>more equity than debt</span><div class="binary-label" id="bin-low"></div></div>
+      <div class="stat"><strong>&gt; 2.0</strong><span>higher financial risk</span><div class="binary-label" id="bin-high"></div></div>
+    </div>
+
+    <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
+
+    <div class="unlock-box">
+      <button id="unlock-btn" class="secondary">Unlock / Decrypt Live Ticker</button>
+      <pre id="unlocked-text"></pre>
+    </div>
+
+    <p id="now" style="text-align:center; font-family:monospace;"></p>
+    <footer>Binary ticker • Closed-end AES-GCM encryption • Debt/Equity + live audio/mic via Realtime Database</footer>
   </div>
 
-  <!-- Simple auth modal -->
-  <div id="modal" style="display:none; position:fixed; inset:0; background:rgba(0,0,0,.6); align-items:center; justify-content:center;">
-    <div style="background:#1e293b; padding:24px; border-radius:16px; width:100%; max-width:360px;">
+  <div class="modal" id="auth-modal">
+    <div class="modal-content">
+      <button class="close" id="close-modal" style="position:absolute;top:10px;right:14px;background:none;border:none;font-size:1.5rem;cursor:pointer;">&times;</button>
       <h2>Sign In</h2>
-      <input id="email" type="email" placeholder="Email" style="width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white;">
-      <input id="password" type="password" placeholder="Password" style="width:100%; padding:10px; margin:8px 0; border-radius:8px; border:1px solid #475569; background:#0f172a; color:white;">
-      <button id="signin-btn" style="width:100%; margin-top:8px;">Sign In</button>
-      <button id="signup-btn" class="secondary" style="width:100%; margin-top:8px;">Create Account</button>
-      <button id="close-modal" class="secondary" style="width:100%; margin-top:12px;">Close</button>
+      <div class="error" id="auth-error"></div>
+      <div class="form-group"><input type="email" id="email" placeholder="Email"></div>
+      <div class="form-group"><input type="password" id="password" placeholder="Password"></div>
+      <button id="email-signin-btn" style="width:100%;margin-bottom:8px;">Sign In</button>
+      <button id="email-signup-btn" class="secondary" style="width:100%;">Create Account</button>
     </div>
   </div>
 
   <script type="module">
     import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
     import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
-    import { getDatabase, ref, set } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
+    import { getFirestore, doc, getDoc, setDoc } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-firestore.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
 
     const firebaseConfig = {
       apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
@@ -99,28 +165,36 @@
 
     const app = initializeApp(firebaseConfig);
     const auth = getAuth(app);
+    const firestore = getFirestore(app);
     const rtdb = getDatabase(app);
 
-    const authBtn = document.getElementById('auth-btn');
-    const userInfo = document.getElementById('user-info');
-    const modal = document.getElementById('modal');
-    const micBtn = document.getElementById('mic-btn');
-    const playBtn = document.getElementById('play-btn');
-    const pauseBtn = document.getElementById('pause-btn');
-    const bgAudio = document.getElementById('bg-audio');
+    const ENCRYPTION_PASSPHRASE = "DebtEquitySync2026";
+    let currentTicker = "DEBT TO EQUITY | D/E = Total Debt ÷ Shareholders’ Equity | 0.50× example (low) | <1.0 more equity | >2.0 higher risk | ";
+    let lastEncrypted = "";
+    let rtdbUnsub = null, audioUnsub = null;
+
+    let volume = 0, dominantFreq = 0, currentSource = "None";
+    let tickerOffset = 0, currentSpeedFactor = 1;
+
+    function tickTicker() {
+      tickerOffset = (tickerOffset + 0.8 * currentSpeedFactor) % 4000;
+      const el = document.getElementById("ticker");
+      if (el) el.style.transform = `translateX(${-tickerOffset}px)`;
+      requestAnimationFrame(tickTicker);
+    }
+    tickTicker();
+
+    // ===== Audio / Mic =====
+    let audioCtx, analyser, micStream, dataArray, bufferLength;
+    let isMicOn = false, isBgPlaying = false;
     const canvas = document.getElementById('visualizer');
     const ctx = canvas.getContext('2d');
-
-    let audioCtx, analyser, micStream, dataArray, bufferLength;
-    let isMicOn = false;
-    let isBgPlaying = false;
-    let volume = 0;
-    let dominantFreq = 0;
-    let currentSource = "None";
+    const bgAudio = document.getElementById('bg-audio');
+    let bgSource = null;
 
     function resizeCanvas() {
       canvas.width = canvas.offsetWidth * devicePixelRatio;
-      canvas.height = 120 * devicePixelRatio;
+      canvas.height = 110 * devicePixelRatio;
       ctx.scale(devicePixelRatio, devicePixelRatio);
     }
     resizeCanvas();
@@ -142,37 +216,29 @@
         ensureAudioContext();
         if (isBgPlaying) pauseBg();
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        const source = audioCtx.createMediaStreamSource(micStream);
-        source.connect(analyser);
+        audioCtx.createMediaStreamSource(micStream).connect(analyser);
         isMicOn = true;
-        currentSource = "Microphone";
-        micBtn.textContent = "Stop Microphone";
-        micBtn.classList.add('danger');
+        document.getElementById('mic-btn').textContent = 'Stop Microphone';
+        document.getElementById('mic-btn').classList.add('danger');
+        document.body.classList.add('audio-active');
         animate();
-      } catch (e) {
-        alert("Mic error: " + e.message);
-      }
+      } catch (e) { alert(e.message); }
     }
-
     function stopMic() {
       if (micStream) micStream.getTracks().forEach(t => t.stop());
       isMicOn = false;
-      currentSource = isBgPlaying ? "Background Audio" : "None";
-      micBtn.textContent = "Start Microphone";
-      micBtn.classList.remove('danger');
+      document.getElementById('mic-btn').textContent = 'Start Microphone';
+      document.getElementById('mic-btn').classList.remove('danger');
+      if (!isBgPlaying) document.body.classList.remove('audio-active');
     }
-
-    micBtn.onclick = () => isMicOn ? stopMic() : startMic();
+    document.getElementById('mic-btn').onclick = () => isMicOn ? stopMic() : startMic();
 
     document.getElementById('audio-file').onchange = e => {
-      const file = e.target.files[0];
-      if (file) bgAudio.src = URL.createObjectURL(file);
+      if (e.target.files[0]) bgAudio.src = URL.createObjectURL(e.target.files[0]);
     };
-
-    document.getElementById('volume').oninput = e => bgAudio.volume = +e.target.value;
+    document.getElementById('bg-volume').oninput = e => bgAudio.volume = +e.target.value;
     bgAudio.volume = 0.7;
 
-    let bgSource;
     function connectBg() {
       ensureAudioContext();
       if (bgSource) try { bgSource.disconnect(); } catch {}
@@ -180,72 +246,66 @@
       bgSource.connect(analyser);
       analyser.connect(audioCtx.destination);
     }
-
     function playBg() {
-      if (!bgAudio.src) return alert("Choose an audio file first");
+      if (!bgAudio.src) return alert('Choose an audio file');
       if (isMicOn) stopMic();
       connectBg();
       bgAudio.play().then(() => {
         isBgPlaying = true;
-        currentSource = "Background Audio";
+        document.body.classList.add('audio-active');
         animate();
       }).catch(e => alert(e.message));
     }
-
     function pauseBg() {
       bgAudio.pause();
       isBgPlaying = false;
-      currentSource = isMicOn ? "Microphone" : "None";
+      if (!isMicOn) document.body.classList.remove('audio-active');
     }
-
-    playBtn.onclick = playBg;
-    pauseBtn.onclick = pauseBg;
+    document.getElementById('play-bg-btn').onclick = playBg;
+    document.getElementById('pause-bg-btn').onclick = pauseBg;
 
     function getDominantFrequency() {
+      if (!analyser) return 0;
       analyser.getByteFrequencyData(dataArray);
       let max = 0, idx = 0;
-      for (let i = 0; i < bufferLength; i++) {
-        if (dataArray[i] > max) { max = dataArray[i]; idx = i; }
-      }
+      for (let i = 0; i < bufferLength; i++) if (dataArray[i] > max) { max = dataArray[i]; idx = i; }
       return Math.round(idx * (audioCtx.sampleRate / 2) / bufferLength);
     }
 
-    function draw() {
+    function drawVisualizer() {
       if (!isMicOn && !isBgPlaying) return;
       analyser.getByteTimeDomainData(dataArray);
-      ctx.fillStyle = '#020617';
-      ctx.fillRect(0, 0, canvas.offsetWidth, 120);
+      ctx.fillStyle = 'rgba(15,23,42,0.3)';
+      ctx.fillRect(0, 0, canvas.offsetWidth, 110);
       ctx.strokeStyle = `hsl(${dominantFreq % 360}, 80%, 60%)`;
       ctx.lineWidth = 2;
       ctx.beginPath();
       const slice = canvas.offsetWidth / bufferLength;
       for (let i = 0; i < bufferLength; i++) {
-        const y = (dataArray[i] / 128) * 60;
+        const y = (dataArray[i] / 128) * 55;
         i === 0 ? ctx.moveTo(0, y) : ctx.lineTo(i * slice, y);
       }
       ctx.stroke();
     }
 
     let lastPush = 0;
-    function pushToRTDB() {
-      if (!auth.currentUser) return;
+    function pushAudio(uid) {
       const now = Date.now();
       if (now - lastPush < 500) return;
       lastPush = now;
-      set(ref(rtdb, `users/${auth.currentUser.uid}/liveAudio`), {
+      const src = isMicOn ? "Microphone" : isBgPlaying ? "Background Audio" : "None";
+      set(ref(rtdb, `users/${uid}/liveAudio`), {
         volume: Math.round(volume),
         freq: dominantFreq,
-        source: currentSource,
+        source: src,
         ts: now
-      });
-      document.getElementById('last-push').textContent = new Date(now).toLocaleTimeString();
+      }).catch(() => {});
     }
 
     function animate() {
       if (!isMicOn && !isBgPlaying) return;
       requestAnimationFrame(animate);
       if (!analyser) return;
-
       analyser.getByteTimeDomainData(dataArray);
       let sum = 0;
       for (let i = 0; i < bufferLength; i++) {
@@ -254,45 +314,162 @@
       }
       volume = Math.min(100, Math.sqrt(sum / bufferLength) * 400);
       dominantFreq = getDominantFrequency();
-
-      document.getElementById('source').textContent = currentSource;
-      document.getElementById('vol').textContent = Math.round(volume);
-      document.getElementById('freq').textContent = dominantFreq;
-
-      pushToRTDB();
-      draw();
+      if (auth.currentUser) pushAudio(auth.currentUser.uid);
+      drawVisualizer();
     }
 
-    // Auth
-    authBtn.onclick = () => {
-      if (auth.currentUser) signOut(auth);
-      else modal.style.display = 'flex';
+    document.getElementById('tts-btn').onclick = () => {
+      const u = new SpeechSynthesisUtterance(currentTicker);
+      u.rate = 1.1;
+      speechSynthesis.speak(u);
     };
-    document.getElementById('close-modal').onclick = () => modal.style.display = 'none';
 
-    document.getElementById('signin-btn').onclick = async () => {
+    // ===== Encryption =====
+    async function getKey() {
+      const enc = new TextEncoder();
+      const km = await crypto.subtle.importKey("raw", enc.encode(ENCRYPTION_PASSPHRASE), "PBKDF2", false, ["deriveKey"]);
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt: enc.encode("debt-equity-salt-v1"), iterations: 100000, hash: "SHA-256" },
+        km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
+      );
+    }
+    function ab2b64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+    function b642ab(b64) {
+      const bin = atob(b64);
+      const bytes = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) bytes[i] = bin.charCodeAt(i);
+      return bytes.buffer;
+    }
+    async function encryptText(text) {
+      const key = await getKey();
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const ct = await crypto.subtle.encrypt({ name: "AES-GCM", iv }, key, new TextEncoder().encode(text));
+      const combined = new Uint8Array(iv.length + ct.byteLength);
+      combined.set(iv); combined.set(new Uint8Array(ct), iv.length);
+      return ab2b64(combined);
+    }
+    async function decryptText(b64) {
+      try {
+        const key = await getKey();
+        const comb = new Uint8Array(b642ab(b64));
+        const iv = comb.slice(0, 12), data = comb.slice(12);
+        const dec = await crypto.subtle.decrypt({ name: "AES-GCM", iv }, key, data);
+        return new TextDecoder().decode(dec);
+      } catch { return null; }
+    }
+    function toBinary(str) {
+      return [...str].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
+    }
+
+    // ===== Auth & Save =====
+    const modal = document.getElementById('auth-modal');
+    document.getElementById('auth-btn').onclick = () => auth.currentUser ? signOut(auth) : modal.classList.add('active');
+    document.getElementById('close-modal').onclick = () => modal.classList.remove('active');
+    document.getElementById('email-signin-btn').onclick = async () => {
       try {
         await signInWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value);
-        modal.style.display = 'none';
-      } catch (e) { alert(e.message); }
+        modal.classList.remove('active');
+      } catch (e) { document.getElementById('auth-error').textContent = e.message; document.getElementById('auth-error').classList.add('show'); }
     };
-
-    document.getElementById('signup-btn').onclick = async () => {
+    document.getElementById('email-signup-btn').onclick = async () => {
       try {
         await createUserWithEmailAndPassword(auth, document.getElementById('email').value, document.getElementById('password').value);
-        modal.style.display = 'none';
-      } catch (e) { alert(e.message); }
+        modal.classList.remove('active');
+      } catch (e) { document.getElementById('auth-error').textContent = e.message; document.getElementById('auth-error').classList.add('show'); }
     };
 
-    onAuthStateChanged(auth, user => {
+    document.getElementById('save-btn').onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const text = document.getElementById('custom-text').value.trim();
+      if (!text) return;
+      const enc = await encryptText(text);
+      await setDoc(doc(firestore, "users", user.uid), { tickerText: enc }, { merge: true });
+      await set(ref(rtdb, `users/${user.uid}/tickerText`), enc);
+      currentTicker = text + " | ";
+      alert("Saved (encrypted)");
+    };
+
+    document.getElementById('unlock-btn').onclick = async () => {
+      if (!lastEncrypted) return;
+      const dec = await decryptText(lastEncrypted);
+      const pre = document.getElementById('unlocked-text');
+      pre.textContent = dec || "Decrypt failed";
+      pre.classList.add('show');
+    };
+
+    function subscribeTicker(uid) {
+      if (rtdbUnsub) rtdbUnsub();
+      rtdbUnsub = onValue(ref(rtdb, `users/${uid}/tickerText`), async snap => {
+        if (!snap.exists()) return;
+        const dec = await decryptText(snap.val());
+        if (dec) {
+          currentTicker = dec + " | ";
+          document.getElementById('custom-text').value = dec;
+        }
+      });
+    }
+    function subscribeAudio(uid) {
+      if (audioUnsub) audioUnsub();
+      audioUnsub = onValue(ref(rtdb, `users/${uid}/liveAudio`), snap => {
+        if (!snap.exists()) { volume = 0; dominantFreq = 0; currentSource = "None"; }
+        else {
+          const d = snap.val();
+          volume = d.volume || 0;
+          dominantFreq = d.freq || 0;
+          currentSource = d.source || "None";
+        }
+        document.getElementById('source-display').textContent = currentSource;
+        document.getElementById('vol-display').textContent = Math.round(volume);
+        document.getElementById('freq-display').textContent = dominantFreq;
+        currentSpeedFactor = 0.4 + (volume / 100) * 2.5;
+        document.getElementById('speed-display').textContent = (50 / currentSpeedFactor).toFixed(1);
+        if (document.getElementById('reactive-bg').checked && volume > 5) {
+          document.body.classList.add('audio-active');
+        }
+      });
+    }
+
+    onAuthStateChanged(auth, async user => {
       if (user) {
-        userInfo.textContent = user.email;
-        authBtn.textContent = "Sign Out";
+        document.getElementById('user-info').textContent = user.email;
+        document.getElementById('auth-btn').textContent = "Sign Out";
+        document.getElementById('custom-box').style.display = "block";
+        subscribeTicker(user.uid);
+        subscribeAudio(user.uid);
+        try {
+          const snap = await getDoc(doc(firestore, "users", user.uid));
+          if (snap.exists() && snap.data().tickerText) {
+            const dec = await decryptText(snap.data().tickerText);
+            if (dec) { currentTicker = dec + " | "; document.getElementById('custom-text').value = dec; }
+          }
+        } catch {}
       } else {
-        userInfo.textContent = "";
-        authBtn.textContent = "Sign In";
+        if (rtdbUnsub) rtdbUnsub();
+        if (audioUnsub) audioUnsub();
+        document.getElementById('user-info').textContent = "";
+        document.getElementById('auth-btn').textContent = "Sign In";
+        document.getElementById('custom-box').style.display = "none";
+        currentTicker = "DEBT TO EQUITY | D/E = Total Debt ÷ Shareholders’ Equity | 0.50× example (low) | <1.0 more equity | >2.0 higher risk | ";
       }
     });
+
+    async function update() {
+      const now = Date.now();
+      const audioInfo = currentSource !== "None" ? ` | SRC:${currentSource} VOL:${Math.round(volume)} FREQ:${dominantFreq}Hz` : "";
+      const plain = currentTicker + "Date.now()=" + now + audioInfo + " | ";
+      lastEncrypted = await encryptText(plain);
+      document.getElementById("ticker").textContent = (toBinary(lastEncrypted) + "   ").repeat(4);
+      document.getElementById("now").textContent = "Live: " + now + (currentSource !== "None" ? ` | ${currentSource} Vol:${Math.round(volume)} Freq:${dominantFreq}Hz` : "");
+      document.getElementById("bin-formula").textContent = toBinary("Debt/Equity");
+      document.getElementById("bin-example").textContent = toBinary("0.50");
+      document.getElementById("bin-low").textContent = toBinary("<1.0");
+      document.getElementById("bin-high").textContent = toBinary(">2.0");
+    }
+    update();
+    setInterval(update, 1000);
   </script>
 </body>
 </html>
