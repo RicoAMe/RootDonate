@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Debt to Equity Binary Ticker + Encrypted Audio/Mic Sync</title>
+  <title>Debt to Equity Binary Ticker</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
@@ -19,15 +19,6 @@
         radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.12), transparent 50%),
         linear-gradient(160deg, #f8fafc 0%, #eef2ff 50%, #f0fdf4 100%);
       background-attachment: fixed;
-      transition: background 0.3s;
-    }
-    body.audio-active {
-      background:
-        radial-gradient(circle at 15% 20%, rgba(110, 231, 183, 0.35), transparent 40%),
-        radial-gradient(circle at 85% 30%, rgba(165, 180, 252, 0.3), transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.25), transparent 50%),
-        linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #064e3b 100%);
-      color: #e2e8f0;
     }
     .container { max-width: 1100px; margin: 0 auto; }
     header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
@@ -36,38 +27,25 @@
       background: linear-gradient(90deg, #0f172a, #1e40af);
       -webkit-background-clip: text; background-clip: text; color: transparent;
     }
-    body.audio-active h1 {
-      background: linear-gradient(90deg, #93c5fd, #6ee7b7);
-      -webkit-background-clip: text; background-clip: text;
-    }
     button {
       background: linear-gradient(135deg, #3b82f6, #1d4ed8);
       color: white; border: none; padding: 10px 18px; border-radius: 999px;
       font-weight: 600; cursor: pointer; font-family: inherit;
     }
     button.secondary { background: #e2e8f0; color: #334155; }
-    button.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
     .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 28px; }
     .stat {
       background: rgba(255,255,255,0.65); backdrop-filter: blur(12px);
       border-radius: 18px; padding: 18px; text-align: center; border: 1px solid rgba(255,255,255,0.7);
     }
-    body.audio-active .stat { background: rgba(15,23,42,0.55); border-color: rgba(147,197,253,0.3); }
     .stat strong { display: block; font-size: 1.4rem; }
-    body.audio-active .stat strong { color: #93c5fd; }
     .binary-label { font-size: 0.65rem; color: #94a3b8; margin-top: 8px; word-break: break-all; font-family: monospace; }
     .ticker-wrap { overflow: hidden; background: rgba(15,23,42,0.88); border-radius: 16px; padding: 16px 0; margin-bottom: 16px; }
     .ticker { display: inline-block; white-space: nowrap; color: #93c5fd; font-family: 'Courier New', monospace; font-size: 0.92rem; }
-    .audio-panel, .custom-box, .unlock-box {
+    .custom-box, .unlock-box {
       background: rgba(255,255,255,0.7); backdrop-filter: blur(10px);
       border-radius: 18px; padding: 18px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.8);
     }
-    body.audio-active .audio-panel,
-    body.audio-active .custom-box,
-    body.audio-active .unlock-box { background: rgba(15,23,42,0.55); border-color: rgba(147,197,253,0.25); }
-    .audio-controls, .bg-audio-controls { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; margin-bottom: 12px; }
-    canvas { width: 100%; height: 110px; background: rgba(0,0,0,0.25); border-radius: 12px; display: block; }
-    .audio-stats { display: flex; gap: 18px; font-family: monospace; font-size: 0.85rem; margin-top: 8px; flex-wrap: wrap; }
     textarea { width: 100%; height: 80px; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; font-family: inherit; }
     .unlock-box pre { display: none; margin-top: 12px; padding: 12px; background: rgba(15,23,42,0.06); border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
     .unlock-box pre.show { display: block; }
@@ -83,34 +61,12 @@
 <body>
   <div class="container">
     <header>
-      <h1>Debt to Equity Binary Ticker + Encrypted Audio/Mic</h1>
+      <h1>Debt to Equity Binary Ticker</h1>
       <div>
         <span id="user-info"></span>
         <button id="auth-btn">Sign In</button>
       </div>
     </header>
-
-    <div class="audio-panel">
-      <div class="audio-controls">
-        <button id="mic-btn">Start Microphone</button>
-        <button id="tts-btn" class="secondary">Speak Ticker</button>
-        <label><input type="checkbox" id="reactive-bg" checked> Reactive BG</label>
-      </div>
-      <div class="bg-audio-controls">
-        <input type="file" id="audio-file" accept="audio/*">
-        <button id="play-bg-btn" class="secondary">Play Background</button>
-        <button id="pause-bg-btn" class="secondary">Pause</button>
-        <label>Vol <input type="range" id="bg-volume" min="0" max="1" step="0.05" value="0.7"></label>
-      </div>
-      <audio id="bg-audio" loop></audio>
-      <canvas id="visualizer" width="800" height="110"></canvas>
-      <div class="audio-stats">
-        <span>Source: <strong id="source-display">None</strong></span>
-        <span>Volume: <strong id="vol-display">0</strong></span>
-        <span>Freq: <strong id="freq-display">0</strong> Hz</span>
-        <span>Speed: <strong id="speed-display">50</strong>s</span>
-      </div>
-    </div>
 
     <div class="custom-box" id="custom-box" style="display:none;">
       <textarea id="custom-text" placeholder="Your personal ticker message..."></textarea>
@@ -132,7 +88,7 @@
     </div>
 
     <p id="now" style="text-align:center; font-family:monospace;"></p>
-    <footer>Binary ticker • Closed-end AES-GCM encryption • Debt/Equity + live audio/mic via Realtime Database</footer>
+    <footer>Binary ticker • Closed-end AES-GCM encryption • Debt/Equity via Realtime Database</footer>
   </div>
 
   <div class="modal" id="auth-modal">
@@ -171,158 +127,17 @@
     const ENCRYPTION_PASSPHRASE = "DebtEquitySync2026";
     let currentTicker = "DEBT TO EQUITY | D/E = Total Debt ÷ Shareholders’ Equity | 0.50× example (low) | <1.0 more equity | >2.0 higher risk | ";
     let lastEncrypted = "";
-    let rtdbUnsub = null, audioUnsub = null;
+    let rtdbUnsub = null;
 
-    let volume = 0, dominantFreq = 0, currentSource = "None";
-    let tickerOffset = 0, currentSpeedFactor = 1;
+    let tickerOffset = 0;
 
     function tickTicker() {
-      tickerOffset = (tickerOffset + 0.8 * currentSpeedFactor) % 4000;
+      tickerOffset = (tickerOffset + 0.8) % 4000;
       const el = document.getElementById("ticker");
       if (el) el.style.transform = `translateX(${-tickerOffset}px)`;
       requestAnimationFrame(tickTicker);
     }
     tickTicker();
-
-    // ===== Audio / Mic =====
-    let audioCtx, analyser, micStream, dataArray, bufferLength;
-    let isMicOn = false, isBgPlaying = false;
-    const canvas = document.getElementById('visualizer');
-    const ctx = canvas.getContext('2d');
-    const bgAudio = document.getElementById('bg-audio');
-    let bgSource = null;
-
-    function resizeCanvas() {
-      canvas.width = canvas.offsetWidth * devicePixelRatio;
-      canvas.height = 110 * devicePixelRatio;
-      ctx.scale(devicePixelRatio, devicePixelRatio);
-    }
-    resizeCanvas();
-    window.addEventListener('resize', resizeCanvas);
-
-    function ensureAudioContext() {
-      if (!audioCtx) {
-        audioCtx = new AudioContext();
-        analyser = audioCtx.createAnalyser();
-        analyser.fftSize = 2048;
-        bufferLength = analyser.frequencyBinCount;
-        dataArray = new Uint8Array(bufferLength);
-      }
-      if (audioCtx.state === 'suspended') audioCtx.resume();
-    }
-
-    async function startMic() {
-      try {
-        ensureAudioContext();
-        if (isBgPlaying) pauseBg();
-        micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
-        audioCtx.createMediaStreamSource(micStream).connect(analyser);
-        isMicOn = true;
-        document.getElementById('mic-btn').textContent = 'Stop Microphone';
-        document.getElementById('mic-btn').classList.add('danger');
-        document.body.classList.add('audio-active');
-        animate();
-      } catch (e) { alert(e.message); }
-    }
-    function stopMic() {
-      if (micStream) micStream.getTracks().forEach(t => t.stop());
-      isMicOn = false;
-      document.getElementById('mic-btn').textContent = 'Start Microphone';
-      document.getElementById('mic-btn').classList.remove('danger');
-      if (!isBgPlaying) document.body.classList.remove('audio-active');
-    }
-    document.getElementById('mic-btn').onclick = () => isMicOn ? stopMic() : startMic();
-
-    document.getElementById('audio-file').onchange = e => {
-      if (e.target.files[0]) bgAudio.src = URL.createObjectURL(e.target.files[0]);
-    };
-    document.getElementById('bg-volume').oninput = e => bgAudio.volume = +e.target.value;
-    bgAudio.volume = 0.7;
-
-    function connectBg() {
-      ensureAudioContext();
-      if (bgSource) try { bgSource.disconnect(); } catch {}
-      bgSource = audioCtx.createMediaElementSource(bgAudio);
-      bgSource.connect(analyser);
-      analyser.connect(audioCtx.destination);
-    }
-    function playBg() {
-      if (!bgAudio.src) return alert('Choose an audio file');
-      if (isMicOn) stopMic();
-      connectBg();
-      bgAudio.play().then(() => {
-        isBgPlaying = true;
-        document.body.classList.add('audio-active');
-        animate();
-      }).catch(e => alert(e.message));
-    }
-    function pauseBg() {
-      bgAudio.pause();
-      isBgPlaying = false;
-      if (!isMicOn) document.body.classList.remove('audio-active');
-    }
-    document.getElementById('play-bg-btn').onclick = playBg;
-    document.getElementById('pause-bg-btn').onclick = pauseBg;
-
-    function getDominantFrequency() {
-      if (!analyser) return 0;
-      analyser.getByteFrequencyData(dataArray);
-      let max = 0, idx = 0;
-      for (let i = 0; i < bufferLength; i++) if (dataArray[i] > max) { max = dataArray[i]; idx = i; }
-      return Math.round(idx * (audioCtx.sampleRate / 2) / bufferLength);
-    }
-
-    function drawVisualizer() {
-      if (!isMicOn && !isBgPlaying) return;
-      analyser.getByteTimeDomainData(dataArray);
-      ctx.fillStyle = 'rgba(15,23,42,0.3)';
-      ctx.fillRect(0, 0, canvas.offsetWidth, 110);
-      ctx.strokeStyle = `hsl(${dominantFreq % 360}, 80%, 60%)`;
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      const slice = canvas.offsetWidth / bufferLength;
-      for (let i = 0; i < bufferLength; i++) {
-        const y = (dataArray[i] / 128) * 55;
-        i === 0 ? ctx.moveTo(0, y) : ctx.lineTo(i * slice, y);
-      }
-      ctx.stroke();
-    }
-
-    let lastPush = 0;
-    function pushAudio(uid) {
-      const now = Date.now();
-      if (now - lastPush < 500) return;
-      lastPush = now;
-      const src = isMicOn ? "Microphone" : isBgPlaying ? "Background Audio" : "None";
-      set(ref(rtdb, `users/${uid}/liveAudio`), {
-        volume: Math.round(volume),
-        freq: dominantFreq,
-        source: src,
-        ts: now
-      }).catch(() => {});
-    }
-
-    function animate() {
-      if (!isMicOn && !isBgPlaying) return;
-      requestAnimationFrame(animate);
-      if (!analyser) return;
-      analyser.getByteTimeDomainData(dataArray);
-      let sum = 0;
-      for (let i = 0; i < bufferLength; i++) {
-        const v = (dataArray[i] - 128) / 128;
-        sum += v * v;
-      }
-      volume = Math.min(100, Math.sqrt(sum / bufferLength) * 400);
-      dominantFreq = getDominantFrequency();
-      if (auth.currentUser) pushAudio(auth.currentUser.uid);
-      drawVisualizer();
-    }
-
-    document.getElementById('tts-btn').onclick = () => {
-      const u = new SpeechSynthesisUtterance(currentTicker);
-      u.rate = 1.1;
-      speechSynthesis.speak(u);
-    };
 
     // ===== Encryption =====
     async function getKey() {
@@ -411,26 +226,6 @@
         }
       });
     }
-    function subscribeAudio(uid) {
-      if (audioUnsub) audioUnsub();
-      audioUnsub = onValue(ref(rtdb, `users/${uid}/liveAudio`), snap => {
-        if (!snap.exists()) { volume = 0; dominantFreq = 0; currentSource = "None"; }
-        else {
-          const d = snap.val();
-          volume = d.volume || 0;
-          dominantFreq = d.freq || 0;
-          currentSource = d.source || "None";
-        }
-        document.getElementById('source-display').textContent = currentSource;
-        document.getElementById('vol-display').textContent = Math.round(volume);
-        document.getElementById('freq-display').textContent = dominantFreq;
-        currentSpeedFactor = 0.4 + (volume / 100) * 2.5;
-        document.getElementById('speed-display').textContent = (50 / currentSpeedFactor).toFixed(1);
-        if (document.getElementById('reactive-bg').checked && volume > 5) {
-          document.body.classList.add('audio-active');
-        }
-      });
-    }
 
     onAuthStateChanged(auth, async user => {
       if (user) {
@@ -438,7 +233,6 @@
         document.getElementById('auth-btn').textContent = "Sign Out";
         document.getElementById('custom-box').style.display = "block";
         subscribeTicker(user.uid);
-        subscribeAudio(user.uid);
         try {
           const snap = await getDoc(doc(firestore, "users", user.uid));
           if (snap.exists() && snap.data().tickerText) {
@@ -448,7 +242,6 @@
         } catch {}
       } else {
         if (rtdbUnsub) rtdbUnsub();
-        if (audioUnsub) audioUnsub();
         document.getElementById('user-info').textContent = "";
         document.getElementById('auth-btn').textContent = "Sign In";
         document.getElementById('custom-box').style.display = "none";
@@ -458,11 +251,10 @@
 
     async function update() {
       const now = Date.now();
-      const audioInfo = currentSource !== "None" ? ` | SRC:${currentSource} VOL:${Math.round(volume)} FREQ:${dominantFreq}Hz` : "";
-      const plain = currentTicker + "Date.now()=" + now + audioInfo + " | ";
+      const plain = currentTicker + "Date.now()=" + now + " | ";
       lastEncrypted = await encryptText(plain);
       document.getElementById("ticker").textContent = (toBinary(lastEncrypted) + "   ").repeat(4);
-      document.getElementById("now").textContent = "Live: " + now + (currentSource !== "None" ? ` | ${currentSource} Vol:${Math.round(volume)} Freq:${dominantFreq}Hz` : "");
+      document.getElementById("now").textContent = "Live: " + now;
       document.getElementById("bin-formula").textContent = toBinary("Debt/Equity");
       document.getElementById("bin-example").textContent = toBinary("0.50");
       document.getElementById("bin-low").textContent = toBinary("<1.0");
