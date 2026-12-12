@@ -3,82 +3,122 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Automatic Universal Credit Report → Binary</title>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
+  <title>Universal RootDonate</title>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0; min-height: 100vh; color: #e0e7ff;
-      font-family: 'Share Tech Mono', 'Courier New', monospace;
-      padding: 18px 12px;
-      background: linear-gradient(160deg, #05070c 0%, #0f172a 50%, #1e1b4b 100%);
+      margin: 0; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif;
+      color: #1e2937; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 40%, #f8fafc 100%);
+      padding: 24px 14px;
     }
-    .container { max-width: 1000px; margin: 0 auto; }
-    h1 { font-size: 1.5rem; margin: 0 0 6px; color: #93c5fd; }
-    .sub { color: #4ade80; font-size: 0.74rem; letter-spacing: 1px; margin-bottom: 16px; }
-    .box {
-      background: rgba(15, 23, 42, 0.75);
-      border: 1px solid rgba(59, 130, 246, 0.3);
-      border-radius: 8px; padding: 14px; margin-bottom: 14px;
+    .container { max-width: 880px; margin: 0 auto; }
+    h1 { font-size: 1.65rem; font-weight: 600; margin: 0 0 6px; color: #0f172a; }
+    .subtitle { font-size: 0.86rem; color: #64748b; margin-bottom: 18px; }
+    .card {
+      background: rgba(255,255,255,0.88); backdrop-filter: blur(12px);
+      border-radius: 16px; padding: 18px; margin-bottom: 16px;
+      box-shadow: 0 4px 18px rgba(15,23,42,0.05); border: 1px solid rgba(255,255,255,0.7);
     }
-    label { display: block; margin-bottom: 6px; color: #93c5fd; font-size: 0.8rem; }
-    textarea {
-      width: 100%; height: 200px; padding: 10px; border-radius: 6px;
-      border: 1px solid #374151; background: #0f172a; color: #e2e8f0;
-      font-family: inherit; font-size: 0.8rem; resize: vertical;
+    label { display: block; font-size: 0.84rem; font-weight: 500; color: #334155; margin-bottom: 6px; }
+    input, textarea {
+      width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0;
+      background: #f8fafc; color: #1e2937; font-family: inherit; font-size: 0.88rem; outline: none;
     }
-    pre {
-      margin: 0; padding: 10px; background: rgba(0,0,0,0.5); border-radius: 6px;
-      color: #6ee7b7; font-size: 0.66rem; white-space: pre-wrap; word-break: break-word;
-      max-height: 320px; overflow: auto;
+    textarea { height: 160px; resize: vertical; font-family: 'Inter', sans-serif; }
+    input:focus, textarea:focus { border-color: #38bdf8; }
+    .binary {
+      font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; line-height: 1.5;
+      color: #334155; background: #f1f5f9; border-radius: 12px; padding: 14px;
+      max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word;
     }
-    .ticker-wrap {
-      overflow: hidden; background: rgba(0,0,0,0.8);
-      border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 6px;
-      padding: 10px 0; margin-bottom: 14px;
-    }
-    .ticker { display: inline-block; white-space: nowrap; color: #4ade80; font-size: 0.76rem; }
-    .btns { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
+    .status { text-align: center; font-size: 0.78rem; color: #94a3b8; margin-top: 6px; }
     button {
-      background: #1e40af; color: #e0e7ff; border: 1px solid #3b82f6;
-      padding: 7px 14px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 0.78rem;
+      background: #1e40af; color: white; border: none; padding: 9px 16px; border-radius: 8px;
+      cursor: pointer; font-family: inherit; font-size: 0.84rem; margin-right: 8px; margin-top: 8px;
     }
-    button.sec { background: #1f2937; border-color: #4b5563; color: #9ca3af; }
-    .status { text-align: center; color: #64748b; font-size: 0.7rem; margin: 8px 0; }
-    footer { text-align: center; font-size: 0.62rem; color: #64748b; }
-    a { color: #4ade80; }
+    button.secondary { background: #64748b; }
+    button:disabled { opacity: 0.6; cursor: not-allowed; }
+    .auth-box { display: none; }
+    .auth-box.active { display: block; }
+    .user-info { font-size: 0.82rem; color: #0f172a; margin-bottom: 10px; }
+    .error { color: #dc2626; font-size: 0.8rem; margin-top: 6px; }
+    .bg {
+      position: fixed; inset: 0; pointer-events: none; z-index: -1;
+      background: radial-gradient(circle at 18% 22%, rgba(56,189,248,0.16), transparent 42%),
+                  radial-gradient(circle at 82% 68%, rgba(167,139,250,0.14), transparent 46%);
+    }
   </style>
 </head>
 <body>
+  <div class="bg"></div>
   <div class="container">
-    <h1>UNIVERSAL CREDIT REPORT</h1>
-    <div class="sub">AUTOMATIC BINARY CONVERSION • NO PASTE NEEDED</div>
+    <h1>Universal Credit Report</h1>
+    <div class="subtitle">Automatic binary + Firebase Auth & Realtime Database</div>
 
-    <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
-
-    <div class="box">
-      <label>Report Text (editable – updates automatically)</label>
-      <textarea id="report"></textarea>
-      <div class="btns">
-        <button id="copy">COPY BINARY</button>
-        <button id="download" class="sec">DOWNLOAD .TXT</button>
-        <button id="reset" class="sec">RESET SAMPLE</button>
+    <div class="card" id="auth-section">
+      <div id="signed-out" class="auth-box active">
+        <button id="show-signin">Sign In</button>
+        <button id="show-signup" class="secondary">Sign Up</button>
+      </div>
+      <div id="signin-form" class="auth-box">
+        <label>Email</label>
+        <input type="email" id="signin-email" placeholder="Email">
+        <label>Password</label>
+        <input type="password" id="signin-password" placeholder="Password">
+        <button id="do-signin">Sign In</button>
+        <button id="cancel-signin" class="secondary">Cancel</button>
+        <div class="error" id="signin-error"></div>
+      </div>
+      <div id="signup-form" class="auth-box">
+        <label>Email</label>
+        <input type="email" id="signup-email" placeholder="Email">
+        <label>Password</label>
+        <input type="password" id="signup-password" placeholder="Password (6+ characters)">
+        <button id="do-signup">Create Account</button>
+        <button id="cancel-signup" class="secondary">Cancel</button>
+        <div class="error" id="signup-error"></div>
+      </div>
+      <div id="signed-in" class="auth-box">
+        <div class="user-info" id="user-email"></div>
+        <button id="signout">Sign Out</button>
+        <button id="save-report">Save Report</button>
       </div>
     </div>
 
-    <div class="box">
-      <label>Binary Output</label>
-      <pre id="binary"></pre>
+    <div class="card">
+      <label for="report">Report (editable – updates binary automatically)</label>
+      <textarea id="report"></textarea>
     </div>
 
-    <div class="status" id="status"></div>
-    <p style="text-align:center;font-size:0.72rem;color:#94a3b8;">
-      Official site: <a href="https://www.gov.uk/universal-credit" target="_blank">gov.uk/universal-credit</a>
-    </p>
-    <footer>Automatic local converter • Sample report loaded on open</footer>
+    <div class="card">
+      <label>Binary</label>
+      <div class="binary" id="binary"></div>
+      <div class="status" id="status"></div>
+    </div>
   </div>
 
-  <script>
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-app.js";
+    import { getAuth, onAuthStateChanged, signOut, createUserWithEmailAndPassword, signInWithEmailAndPassword } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-auth.js";
+    import { getDatabase, ref, set, onValue } from "https://www.gstatic.com/firebasejs/10.13.2/firebase-database.js";
+
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
+  authDomain: "rootdonate-61e61.firebaseapp.com",
+  databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
+  projectId: "rootdonate-61e61",
+  storageBucket: "rootdonate-61e61.firebasestorage.app",
+  messagingSenderId: "754240963907",
+  appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
+  measurementId: "G-0SC5R5ELT1"
+};
+
+    const app = initializeApp(firebaseConfig);
+    const auth = getAuth(app);
+    const db = getDatabase(app);
+
     const sample = `UNIVERSAL CREDIT STATEMENT
 Claimant: A. SMITH
 National Insurance: QQ 12 34 56 C
@@ -93,67 +133,92 @@ Total Payment               £1,336.26
 Status: Payment issued
 Next Assessment Period: 12 December 2026 to 11 January 2027`;
 
-    const report = document.getElementById("report");
-    const binary = document.getElementById("binary");
-    const ticker = document.getElementById("ticker");
-    const status = document.getElementById("status");
+    const reportEl = document.getElementById("report");
+    const binaryEl = document.getElementById("binary");
+    const statusEl = document.getElementById("status");
 
-    function toBinary(s) {
-      return [...s].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
+    function toBinary(str) {
+      return [...str].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
     }
 
-    function update() {
-      const text = report.value.trim();
+    function updateBinary() {
+      const text = reportEl.value.trim();
       if (!text) {
-        binary.textContent = "";
-        ticker.textContent = "";
-        status.textContent = "No text";
+        binaryEl.textContent = "";
+        statusEl.textContent = "";
         return;
       }
       const bin = toBinary(text);
-      binary.textContent = bin;
-      ticker.textContent = (bin + "    ").repeat(4);
-      status.textContent = `${text.length} characters → ${bin.replace(/\s/g, "").length} bits`;
+      binaryEl.textContent = bin;
+      statusEl.textContent = `${text.length} characters · ${bin.replace(/\s/g, "").length} bits`;
     }
 
-    report.value = sample;
-    report.addEventListener("input", update);
+    reportEl.value = sample;
+    reportEl.addEventListener("input", updateBinary);
+    updateBinary();
 
-    document.getElementById("reset").onclick = () => {
-      report.value = sample;
-      update();
-    };
+    // Auth UI
+    function show(id) {
+      document.querySelectorAll(".auth-box").forEach(el => el.classList.remove("active"));
+      document.getElementById(id).classList.add("active");
+    }
 
-    document.getElementById("copy").onclick = async () => {
-      const t = binary.textContent;
-      if (!t) return;
+    document.getElementById("show-signin").onclick = () => show("signin-form");
+    document.getElementById("show-signup").onclick = () => show("signup-form");
+    document.getElementById("cancel-signin").onclick = () => show("signed-out");
+    document.getElementById("cancel-signup").onclick = () => show("signed-out");
+
+    document.getElementById("do-signin").onclick = async () => {
+      const email = document.getElementById("signin-email").value;
+      const password = document.getElementById("signin-password").value;
       try {
-        await navigator.clipboard.writeText(t);
-        status.textContent = "Binary copied to clipboard";
-        setTimeout(update, 1500);
-      } catch {
-        status.textContent = "Copy failed";
+        await signInWithEmailAndPassword(auth, email, password);
+        document.getElementById("signin-error").textContent = "";
+      } catch (e) {
+        document.getElementById("signin-error").textContent = e.message;
       }
     };
 
-    document.getElementById("download").onclick = () => {
-      const t = binary.textContent;
-      if (!t) return;
-      const a = document.createElement("a");
-      a.href = URL.createObjectURL(new Blob([t], { type: "text/plain" }));
-      a.download = "universal-credit-binary.txt";
-      a.click();
-      URL.revokeObjectURL(a.href);
+    document.getElementById("do-signup").onclick = async () => {
+      const email = document.getElementById("signup-email").value;
+      const password = document.getElementById("signup-password").value;
+      try {
+        await createUserWithEmailAndPassword(auth, email, password);
+        document.getElementById("signup-error").textContent = "";
+      } catch (e) {
+        document.getElementById("signup-error").textContent = e.message;
+      }
     };
 
-    let offset = 0;
-    function animate() {
-      offset = (offset + 0.85) % 12000;
-      ticker.style.transform = `translateX(${-offset}px)`;
-      requestAnimationFrame(animate);
-    }
-    animate();
-    update();
+    document.getElementById("signout").onclick = () => signOut(auth);
+
+    document.getElementById("save-report").onclick = async () => {
+      const user = auth.currentUser;
+      if (!user) return;
+      const text = reportEl.value.trim();
+      await set(ref(db, `users/${user.uid}/report`), text);
+      statusEl.textContent = "Report saved";
+      setTimeout(updateBinary, 1500);
+    };
+
+    let reportListener = null;
+    onAuthStateChanged(auth, user => {
+      if (reportListener) reportListener();
+      if (user) {
+        show("signed-in");
+        document.getElementById("user-email").textContent = user.email;
+        reportListener = onValue(ref(db, `users/${user.uid}/report`), snap => {
+          if (snap.exists()) {
+            reportEl.value = snap.val();
+            updateBinary();
+          }
+        });
+      } else {
+        show("signed-out");
+        reportEl.value = sample;
+        updateBinary();
+      }
+    });
   </script>
 </body>
 </html>
