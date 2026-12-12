@@ -3,123 +3,135 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Debt to Equity Binary Ticker</title>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet">
+  <title>GTAVI Cop Scanner v3.1.9 + GTA+ Money D/E</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@500;600;700&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0;
       min-height: 100vh;
-      color: #1e293b;
-      font-family: 'Inter', system-ui, sans-serif;
-      padding: 24px 16px;
+      color: #e0e7ff;
+      font-family: 'Share Tech Mono', 'Courier New', monospace;
+      padding: 20px 14px;
       background:
-        radial-gradient(circle at 15% 20%, rgba(110, 231, 183, 0.18), transparent 40%),
-        radial-gradient(circle at 85% 30%, rgba(165, 180, 252, 0.16), transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.12), transparent 50%),
-        linear-gradient(160deg, #f8fafc 0%, #eef2ff 50%, #f0fdf4 100%);
+        radial-gradient(circle at 18% 22%, rgba(59, 130, 246, 0.16), transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(239, 68, 68, 0.12), transparent 40%),
+        radial-gradient(circle at 50% 78%, rgba(34, 197, 94, 0.14), transparent 48%),
+        linear-gradient(160deg, #0a0e17 0%, #111827 50%, #1e1b4b 100%);
       background-attachment: fixed;
-      transition: background 0.3s;
+      transition: background 0.4s;
     }
     body.audio-active {
       background:
-        radial-gradient(circle at 15% 20%, rgba(110, 231, 183, 0.35), transparent 40%),
-        radial-gradient(circle at 85% 30%, rgba(165, 180, 252, 0.3), transparent 45%),
-        radial-gradient(circle at 50% 80%, rgba(253, 224, 71, 0.25), transparent 50%),
-        linear-gradient(160deg, #0f172a 0%, #1e1b4b 50%, #064e3b 100%);
-      color: #e2e8f0;
+        radial-gradient(circle at 18% 22%, rgba(59, 130, 246, 0.32), transparent 42%),
+        radial-gradient(circle at 82% 28%, rgba(239, 68, 68, 0.26), transparent 40%),
+        radial-gradient(circle at 50% 78%, rgba(34, 197, 94, 0.28), transparent 48%),
+        linear-gradient(160deg, #05070c 0%, #0f172a 50%, #064e3b 100%);
+      color: #f0fdf4;
     }
-    .container { max-width: 1100px; margin: 0 auto; }
-    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 28px; flex-wrap: wrap; gap: 12px; }
+    .container { max-width: 1120px; margin: 0 auto; }
+    header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 22px; flex-wrap: wrap; gap: 12px; }
     h1 {
-      font-size: 1.7rem; font-weight: 700; margin: 0;
-      background: linear-gradient(90deg, #0f172a, #1e40af);
-      -webkit-background-clip: text; background-clip: text; color: transparent;
+      font-size: 1.55rem; font-weight: 700; margin: 0;
+      letter-spacing: 0.5px;
+      color: #93c5fd;
+      text-shadow: 0 0 12px rgba(59, 130, 246, 0.4);
     }
-    body.audio-active h1 {
-      background: linear-gradient(90deg, #93c5fd, #6ee7b7);
-      -webkit-background-clip: text; background-clip: text;
-    }
+    body.audio-active h1 { color: #fca5a5; text-shadow: 0 0 14px rgba(239, 68, 68, 0.5); }
+    .subtitle { font-size: 0.75rem; color: #4ade80; margin-top: 4px; letter-spacing: 1px; }
     button {
-      background: linear-gradient(135deg, #3b82f6, #1d4ed8);
-      color: white; border: none; padding: 10px 18px; border-radius: 999px;
-      font-weight: 600; cursor: pointer; font-family: inherit;
+      background: linear-gradient(135deg, #1e40af, #1e3a8a);
+      color: #e0e7ff; border: 1px solid #3b82f6; padding: 9px 16px; border-radius: 6px;
+      font-weight: 600; cursor: pointer; font-family: inherit; font-size: 0.85rem;
     }
-    button.secondary { background: #e2e8f0; color: #334155; }
-    button.danger { background: linear-gradient(135deg, #ef4444, #b91c1c); }
-    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 14px; margin-bottom: 28px; }
+    button.secondary { background: #1f2937; color: #9ca3af; border-color: #4b5563; }
+    button.danger { background: linear-gradient(135deg, #dc2626, #991b1b); border-color: #ef4444; }
+    button.money { background: linear-gradient(135deg, #16a34a, #15803d); border-color: #22c55e; }
+    .stats { display: grid; grid-template-columns: repeat(auto-fit, minmax(190px, 1fr)); gap: 12px; margin-bottom: 22px; }
     .stat {
-      background: rgba(255,255,255,0.65); backdrop-filter: blur(12px);
-      border-radius: 18px; padding: 18px; text-align: center; border: 1px solid rgba(255,255,255,0.7);
+      background: rgba(15, 23, 42, 0.7); backdrop-filter: blur(8px);
+      border-radius: 8px; padding: 15px; text-align: center; border: 1px solid rgba(59, 130, 246, 0.28);
     }
-    body.audio-active .stat { background: rgba(15,23,42,0.55); border-color: rgba(147,197,253,0.3); }
-    .stat strong { display: block; font-size: 1.4rem; }
-    body.audio-active .stat strong { color: #93c5fd; }
-    .binary-label { font-size: 0.65rem; color: #94a3b8; margin-top: 8px; word-break: break-all; font-family: monospace; }
-    .ticker-wrap { overflow: hidden; background: rgba(15,23,42,0.88); border-radius: 16px; padding: 16px 0; margin-bottom: 16px; }
-    .ticker { display: inline-block; white-space: nowrap; color: #93c5fd; font-family: 'Courier New', monospace; font-size: 0.92rem; }
+    body.audio-active .stat { border-color: rgba(239, 68, 68, 0.35); background: rgba(15, 23, 42, 0.85); }
+    .stat strong { display: block; font-size: 1.2rem; color: #93c5fd; }
+    body.audio-active .stat strong { color: #fca5a5; }
+    .stat.money strong { color: #4ade80; }
+    body.audio-active .stat.money strong { color: #fde047; }
+    .binary-label { font-size: 0.6rem; color: #64748b; margin-top: 6px; word-break: break-all; }
+    .ticker-wrap {
+      overflow: hidden; background: rgba(0, 0, 0, 0.75); border-radius: 6px;
+      padding: 14px 0; margin-bottom: 14px; border: 1px solid rgba(59, 130, 246, 0.35);
+    }
+    body.audio-active .ticker-wrap { border-color: rgba(239, 68, 68, 0.45); }
+    .ticker { display: inline-block; white-space: nowrap; color: #6ee7b7; font-size: 0.86rem; letter-spacing: 0.5px; }
+    body.audio-active .ticker { color: #fca5a5; }
     .custom-box, .unlock-box {
-      background: rgba(255,255,255,0.7); backdrop-filter: blur(10px);
-      border-radius: 18px; padding: 18px; margin-bottom: 20px; border: 1px solid rgba(255,255,255,0.8);
+      background: rgba(15, 23, 42, 0.65); backdrop-filter: blur(8px);
+      border-radius: 8px; padding: 16px; margin-bottom: 16px; border: 1px solid rgba(59, 130, 246, 0.22);
     }
-    body.audio-active .custom-box,
-    body.audio-active .unlock-box { background: rgba(15,23,42,0.55); border-color: rgba(147,197,253,0.25); }
-    textarea { width: 100%; height: 80px; padding: 12px; border-radius: 12px; border: 1px solid #e2e8f0; font-family: inherit; }
-    .unlock-box pre { display: none; margin-top: 12px; padding: 12px; background: rgba(15,23,42,0.06); border-radius: 10px; white-space: pre-wrap; word-break: break-word; }
+    body.audio-active .custom-box, body.audio-active .unlock-box { border-color: rgba(239, 68, 68, 0.28); }
+    textarea { width: 100%; height: 68px; padding: 10px; border-radius: 6px; border: 1px solid #374151; background: #0f172a; color: #e2e8f0; font-family: inherit; }
+    .unlock-box pre { display: none; margin-top: 10px; padding: 10px; background: rgba(0,0,0,0.4); border-radius: 6px; white-space: pre-wrap; word-break: break-word; color: #a5f3fc; }
     .unlock-box pre.show { display: block; }
-    .modal { display: none; position: fixed; inset: 0; background: rgba(15,23,42,0.5); backdrop-filter: blur(6px); align-items: center; justify-content: center; z-index: 100; }
+    .modal { display: none; position: fixed; inset: 0; background: rgba(0,0,0,0.7); backdrop-filter: blur(4px); align-items: center; justify-content: center; z-index: 100; }
     .modal.active { display: flex; }
-    .modal-content { background: white; padding: 28px; border-radius: 20px; max-width: 380px; width: 100%; position: relative; }
-    .form-group input { width: 100%; padding: 12px; border-radius: 10px; border: 1px solid #e2e8f0; margin-bottom: 10px; }
-    .error { color: #dc2626; display: none; margin-bottom: 10px; }
+    .modal-content { background: #111827; padding: 24px; border-radius: 8px; max-width: 360px; width: 100%; position: relative; border: 1px solid #3b82f6; }
+    .form-group input { width: 100%; padding: 10px; border-radius: 6px; border: 1px solid #374151; background: #0f172a; color: #e2e8f0; margin-bottom: 8px; }
+    .error { color: #f87171; display: none; margin-bottom: 8px; }
     .error.show { display: block; }
-    footer { text-align: center; font-size: 0.75rem; color: #94a3b8; margin-top: 30px; }
+    footer { text-align: center; font-size: 0.68rem; color: #64748b; margin-top: 22px; }
     .header-controls { display: flex; gap: 8px; align-items: center; flex-wrap: wrap; }
+    #user-info { font-size: 0.78rem; color: #94a3b8; }
   </style>
 </head>
 <body>
   <div class="container">
     <header>
-      <h1>Debt to Equity Binary Ticker</h1>
+      <div>
+        <h1>GTAVI COP SCANNER v3.1.9</h1>
+        <div class="subtitle">+ GTA+ MONEY → DEBT/EQUITY BINARY</div>
+      </div>
       <div class="header-controls">
-        <button id="mic-btn" class="secondary">Start Mic</button>
+        <button id="mic-btn" class="secondary">START MIC</button>
         <span id="user-info"></span>
-        <button id="auth-btn">Sign In</button>
+        <button id="auth-btn">SIGN IN</button>
       </div>
     </header>
 
     <div class="custom-box" id="custom-box" style="display:none;">
-      <textarea id="custom-text" placeholder="Your personal ticker message..."></textarea>
-      <button id="save-btn">Save My Ticker (Encrypted)</button>
+      <textarea id="custom-text" placeholder="Custom scanner / GTA+ ledger message..."></textarea>
+      <button id="save-btn" class="money">SAVE ENCRYPTED CHANNEL + LEDGER</button>
     </div>
 
     <div class="stats">
-      <div class="stat"><strong>D/E = Debt ÷ Equity</strong><span>core formula</span><div class="binary-label" id="bin-formula"></div></div>
-      <div class="stat"><strong>0.50×</strong><span>example (low leverage)</span><div class="binary-label" id="bin-example"></div></div>
-      <div class="stat"><strong>&lt; 1.0</strong><span>more equity than debt</span><div class="binary-label" id="bin-low"></div></div>
-      <div class="stat"><strong>&gt; 2.0</strong><span>higher financial risk</span><div class="binary-label" id="bin-high"></div></div>
+      <div class="stat"><strong>10-31</strong><span>CRIME IN PROGRESS</span><div class="binary-label" id="bin-code1"></div></div>
+      <div class="stat"><strong>5★</strong><span>MAX WANTED</span><div class="binary-label" id="bin-code2"></div></div>
+      <div class="stat money"><strong>D/E = Debt ÷ Equity</strong><span>GTA+ formula</span><div class="binary-label" id="bin-formula"></div></div>
+      <div class="stat money"><strong>0.50× / &lt;1.0</strong><span>low leverage safe</span><div class="binary-label" id="bin-example"></div></div>
+      <div class="stat"><strong>10-4</strong><span>ACKNOWLEDGED</span><div class="binary-label" id="bin-code3"></div></div>
+      <div class="stat money"><strong>&gt;2.0</strong><span>high risk heat</span><div class="binary-label" id="bin-high"></div></div>
     </div>
 
     <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
 
     <div class="unlock-box">
-      <button id="unlock-btn" class="secondary">Unlock / Decrypt Live Ticker</button>
+      <button id="unlock-btn" class="secondary">DECRYPT LIVE TRANSMISSION</button>
       <pre id="unlocked-text"></pre>
     </div>
 
-    <p id="now" style="text-align:center; font-family:monospace;"></p>
-    <footer>Binary ticker • Closed-end AES-GCM encryption • Debt/Equity + live audio/mic via Realtime Database</footer>
+    <p id="now" style="text-align:center; font-family:monospace; color:#64748b;"></p>
+    <footer>GTAVI INTERNET AI • COP SCANNER v3.1.9 + GTA+ MONEY D/E BINARY • AES-GCM • LIVE MIC • VCPD / LEONIDA FINANCE NET</footer>
   </div>
 
   <div class="modal" id="auth-modal">
     <div class="modal-content">
-      <button class="close" id="close-modal" style="position:absolute;top:10px;right:14px;background:none;border:none;font-size:1.5rem;cursor:pointer;">&times;</button>
-      <h2>Sign In</h2>
+      <button class="close" id="close-modal" style="position:absolute;top:8px;right:12px;background:none;border:none;font-size:1.4rem;cursor:pointer;color:#9ca3af;">&times;</button>
+      <h2 style="margin-top:0;color:#93c5fd;">OPERATOR LOGIN</h2>
       <div class="error" id="auth-error"></div>
-      <div class="form-group"><input type="email" id="email" placeholder="Email"></div>
-      <div class="form-group"><input type="password" id="password" placeholder="Password"></div>
-      <button id="email-signin-btn" style="width:100%;margin-bottom:8px;">Sign In</button>
-      <button id="email-signup-btn" class="secondary" style="width:100%;">Create Account</button>
+      <div class="form-group"><input type="email" id="email" placeholder="Callsign / GTA+ Email"></div>
+      <div class="form-group"><input type="password" id="password" placeholder="Access Code"></div>
+      <button id="email-signin-btn" style="width:100%;margin-bottom:6px;">SIGN IN</button>
+      <button id="email-signup-btn" class="secondary" style="width:100%;">REGISTER UNIT</button>
     </div>
   </div>
 
@@ -144,8 +156,8 @@
     const firestore = getFirestore(app);
     const rtdb = getDatabase(app);
 
-    const ENCRYPTION_PASSPHRASE = "DebtEquitySync2026";
-    let currentTicker = "DEBT TO EQUITY | D/E = Total Debt ÷ Shareholders’ Equity | 0.50× example (low) | <1.0 more equity | >2.0 higher risk | ";
+    const ENCRYPTION_PASSPHRASE = "GTAViCopMoney2026";
+    let currentTicker = "VCPD DISPATCH | 10-31 VICE CITY BEACH | GTA+ MONEY D/E | D/E = Debt ÷ Equity | 0.50× low | <1.0 safer | >2.0 heat | CODE 3 | ";
     let lastEncrypted = "";
     let rtdbUnsub = null, audioUnsub = null;
 
@@ -153,14 +165,14 @@
     let tickerOffset = 0, currentSpeedFactor = 1;
 
     function tickTicker() {
-      tickerOffset = (tickerOffset + 0.8 * currentSpeedFactor) % 4000;
+      tickerOffset = (tickerOffset + 0.88 * currentSpeedFactor) % 4800;
       const el = document.getElementById("ticker");
       if (el) el.style.transform = `translateX(${-tickerOffset}px)`;
       requestAnimationFrame(tickTicker);
     }
     tickTicker();
 
-    // ===== Audio / Mic (background, no panel) =====
+    // ===== Audio / Mic =====
     let audioCtx, analyser, micStream, dataArray, bufferLength;
     let isMicOn = false;
 
@@ -181,7 +193,7 @@
         micStream = await navigator.mediaDevices.getUserMedia({ audio: true });
         audioCtx.createMediaStreamSource(micStream).connect(analyser);
         isMicOn = true;
-        document.getElementById('mic-btn').textContent = 'Stop Mic';
+        document.getElementById('mic-btn').textContent = 'STOP MIC';
         document.getElementById('mic-btn').classList.add('danger');
         document.body.classList.add('audio-active');
         animate();
@@ -190,7 +202,7 @@
     function stopMic() {
       if (micStream) micStream.getTracks().forEach(t => t.stop());
       isMicOn = false;
-      document.getElementById('mic-btn').textContent = 'Start Mic';
+      document.getElementById('mic-btn').textContent = 'START MIC';
       document.getElementById('mic-btn').classList.remove('danger');
       document.body.classList.remove('audio-active');
     }
@@ -238,7 +250,7 @@
       const enc = new TextEncoder();
       const km = await crypto.subtle.importKey("raw", enc.encode(ENCRYPTION_PASSPHRASE), "PBKDF2", false, ["deriveKey"]);
       return crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt: enc.encode("debt-equity-salt-v1"), iterations: 100000, hash: "SHA-256" },
+        { name: "PBKDF2", salt: enc.encode("gtavi-cop-money-salt-v3"), iterations: 100000, hash: "SHA-256" },
         km, { name: "AES-GCM", length: 256 }, false, ["encrypt", "decrypt"]
       );
     }
@@ -298,14 +310,14 @@
       await setDoc(doc(firestore, "users", user.uid), { tickerText: enc }, { merge: true });
       await set(ref(rtdb, `users/${user.uid}/tickerText`), enc);
       currentTicker = text + " | ";
-      alert("Saved (encrypted)");
+      alert("CHANNEL + LEDGER SAVED (ENCRYPTED)");
     };
 
     document.getElementById('unlock-btn').onclick = async () => {
       if (!lastEncrypted) return;
       const dec = await decryptText(lastEncrypted);
       const pre = document.getElementById('unlocked-text');
-      pre.textContent = dec || "Decrypt failed";
+      pre.textContent = dec || "DECRYPT FAILED — SIGNAL/LEDGER CORRUPTED";
       pre.classList.add('show');
     };
 
@@ -330,7 +342,7 @@
           dominantFreq = d.freq || 0;
           currentSource = d.source || "None";
         }
-        currentSpeedFactor = 0.4 + (volume / 100) * 2.5;
+        currentSpeedFactor = 0.48 + (volume / 100) * 2.9;
         if (volume > 5) {
           document.body.classList.add('audio-active');
         } else if (!isMicOn) {
@@ -341,8 +353,8 @@
 
     onAuthStateChanged(auth, async user => {
       if (user) {
-        document.getElementById('user-info').textContent = user.email;
-        document.getElementById('auth-btn').textContent = "Sign Out";
+        document.getElementById('user-info').textContent = user.email.split('@')[0].toUpperCase();
+        document.getElementById('auth-btn').textContent = "SIGN OUT";
         document.getElementById('custom-box').style.display = "block";
         subscribeTicker(user.uid);
         subscribeAudio(user.uid);
@@ -357,22 +369,24 @@
         if (rtdbUnsub) rtdbUnsub();
         if (audioUnsub) audioUnsub();
         document.getElementById('user-info').textContent = "";
-        document.getElementById('auth-btn').textContent = "Sign In";
+        document.getElementById('auth-btn').textContent = "SIGN IN";
         document.getElementById('custom-box').style.display = "none";
-        currentTicker = "DEBT TO EQUITY | D/E = Total Debt ÷ Shareholders’ Equity | 0.50× example (low) | <1.0 more equity | >2.0 higher risk | ";
+        currentTicker = "VCPD DISPATCH | 10-31 VICE CITY BEACH | GTA+ MONEY D/E | D/E = Debt ÷ Equity | 0.50× low | <1.0 safer | >2.0 heat | CODE 3 | ";
       }
     });
 
     async function update() {
       const now = Date.now();
       const audioInfo = currentSource !== "None" ? ` | SRC:${currentSource} VOL:${Math.round(volume)} FREQ:${dominantFreq}Hz` : "";
-      const plain = currentTicker + "Date.now()=" + now + audioInfo + " | ";
+      const plain = currentTicker + "TS:" + now + audioInfo + " | ";
       lastEncrypted = await encryptText(plain);
-      document.getElementById("ticker").textContent = (toBinary(lastEncrypted) + "   ").repeat(4);
-      document.getElementById("now").textContent = "Live: " + now + (currentSource !== "None" ? ` | ${currentSource} Vol:${Math.round(volume)} Freq:${dominantFreq}Hz` : "");
+      document.getElementById("ticker").textContent = (toBinary(lastEncrypted) + "   ").repeat(3);
+      document.getElementById("now").textContent = "LIVE: " + now + (currentSource !== "None" ? ` | ${currentSource} VOL:${Math.round(volume)} FREQ:${dominantFreq}Hz` : "");
+      document.getElementById("bin-code1").textContent = toBinary("10-31");
+      document.getElementById("bin-code2").textContent = toBinary("5STAR");
+      document.getElementById("bin-code3").textContent = toBinary("10-4");
       document.getElementById("bin-formula").textContent = toBinary("Debt/Equity");
       document.getElementById("bin-example").textContent = toBinary("0.50");
-      document.getElementById("bin-low").textContent = toBinary("<1.0");
       document.getElementById("bin-high").textContent = toBinary(">2.0");
     }
     update();
