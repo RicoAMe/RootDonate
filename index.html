@@ -3,189 +3,156 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Real Universal Credit Report → Binary (Automatic)</title>
-  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&family=Inter:wght@500;600&display=swap" rel="stylesheet">
+  <title>Automatic Universal Credit Report → Binary</title>
+  <link href="https://fonts.googleapis.com/css2?family=Share+Tech+Mono&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
-      margin: 0;
-      min-height: 100vh;
-      color: #e0e7ff;
+      margin: 0; min-height: 100vh; color: #e0e7ff;
       font-family: 'Share Tech Mono', 'Courier New', monospace;
-      padding: 20px 14px;
-      background:
-        radial-gradient(circle at 20% 20%, rgba(59, 130, 246, 0.18), transparent 40%),
-        radial-gradient(circle at 80% 30%, rgba(34, 197, 94, 0.12), transparent 40%),
-        linear-gradient(160deg, #0a0e17 0%, #111827 55%, #1e1b4b 100%);
-      background-attachment: fixed;
+      padding: 18px 12px;
+      background: linear-gradient(160deg, #05070c 0%, #0f172a 50%, #1e1b4b 100%);
     }
-    .container { max-width: 1100px; margin: 0 auto; }
-    h1 {
-      font-size: 1.55rem;
-      margin: 0 0 6px 0;
-      color: #93c5fd;
-      text-shadow: 0 0 12px rgba(59, 130, 246, 0.45);
-    }
-    .subtitle { color: #4ade80; font-size: 0.78rem; letter-spacing: 1px; margin-bottom: 8px; }
-    .note {
-      background: rgba(30, 41, 59, 0.6);
-      border-left: 3px solid #4ade80;
-      padding: 10px 14px;
-      margin-bottom: 16px;
-      font-size: 0.78rem;
-      color: #cbd5e1;
-      border-radius: 4px;
-    }
+    .container { max-width: 1000px; margin: 0 auto; }
+    h1 { font-size: 1.5rem; margin: 0 0 6px; color: #93c5fd; }
+    .sub { color: #4ade80; font-size: 0.74rem; letter-spacing: 1px; margin-bottom: 16px; }
     .box {
-      background: rgba(15, 23, 42, 0.7);
-      backdrop-filter: blur(8px);
-      border: 1px solid rgba(59, 130, 246, 0.28);
-      border-radius: 8px;
-      padding: 16px;
-      margin-bottom: 16px;
+      background: rgba(15, 23, 42, 0.75);
+      border: 1px solid rgba(59, 130, 246, 0.3);
+      border-radius: 8px; padding: 14px; margin-bottom: 14px;
     }
-    label { display: block; margin-bottom: 8px; color: #93c5fd; font-size: 0.85rem; }
+    label { display: block; margin-bottom: 6px; color: #93c5fd; font-size: 0.8rem; }
     textarea {
-      width: 100%;
-      height: 240px;
-      padding: 12px;
-      border-radius: 6px;
-      border: 1px solid #374151;
-      background: #0f172a;
-      color: #e2e8f0;
-      font-family: inherit;
-      font-size: 0.85rem;
-      resize: vertical;
+      width: 100%; height: 200px; padding: 10px; border-radius: 6px;
+      border: 1px solid #374151; background: #0f172a; color: #e2e8f0;
+      font-family: inherit; font-size: 0.8rem; resize: vertical;
     }
     pre {
-      margin: 0;
-      padding: 12px;
-      background: rgba(0, 0, 0, 0.45);
-      border-radius: 6px;
-      color: #a5f3fc;
-      font-size: 0.72rem;
-      white-space: pre-wrap;
-      word-break: break-word;
-      max-height: 380px;
-      overflow: auto;
+      margin: 0; padding: 10px; background: rgba(0,0,0,0.5); border-radius: 6px;
+      color: #6ee7b7; font-size: 0.66rem; white-space: pre-wrap; word-break: break-word;
+      max-height: 320px; overflow: auto;
     }
     .ticker-wrap {
-      overflow: hidden;
-      background: rgba(0, 0, 0, 0.75);
-      border: 1px solid rgba(59, 130, 246, 0.35);
-      border-radius: 6px;
-      padding: 12px 0;
-      margin-bottom: 16px;
+      overflow: hidden; background: rgba(0,0,0,0.8);
+      border: 1px solid rgba(59, 130, 246, 0.35); border-radius: 6px;
+      padding: 10px 0; margin-bottom: 14px;
     }
-    .ticker {
-      display: inline-block;
-      white-space: nowrap;
-      color: #6ee7b7;
-      font-size: 0.82rem;
-    }
-    .status { text-align: center; color: #64748b; font-size: 0.75rem; margin: 10px 0; }
-    footer { text-align: center; font-size: 0.68rem; color: #64748b; margin-top: 20px; }
+    .ticker { display: inline-block; white-space: nowrap; color: #4ade80; font-size: 0.76rem; }
+    .btns { margin-top: 8px; display: flex; gap: 8px; flex-wrap: wrap; }
     button {
-      background: #1e40af;
-      color: #e0e7ff;
-      border: 1px solid #3b82f6;
-      padding: 8px 14px;
-      border-radius: 6px;
-      cursor: pointer;
-      font-family: inherit;
-      margin-right: 8px;
-      margin-top: 8px;
+      background: #1e40af; color: #e0e7ff; border: 1px solid #3b82f6;
+      padding: 7px 14px; border-radius: 6px; cursor: pointer; font-family: inherit; font-size: 0.78rem;
     }
-    button.secondary { background: #1f2937; border-color: #4b5563; color: #9ca3af; }
+    button.sec { background: #1f2937; border-color: #4b5563; color: #9ca3af; }
+    .status { text-align: center; color: #64748b; font-size: 0.7rem; margin: 8px 0; }
+    footer { text-align: center; font-size: 0.62rem; color: #64748b; }
+    a { color: #4ade80; }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>UNIVERSAL CREDIT REPORT</h1>
-    <div class="subtitle">AUTOMATIC BINARY CONVERSION • YOUR REAL STATEMENT</div>
+    <div class="sub">AUTOMATIC BINARY CONVERSION • NO PASTE NEEDED</div>
 
-    <div class="note">
-      <strong>How to use with a real report:</strong><br>
-      1. Log in at <a href="https://www.gov.uk/sign-in-universal-credit" target="_blank" style="color:#4ade80;">gov.uk/sign-in-universal-credit</a><br>
-      2. Open your latest statement / payment summary<br>
-      3. Select and copy the text, then paste it into the box below<br>
-      Binary appears automatically. Everything stays on your device.
-    </div>
-
-    <div class="ticker-wrap">
-      <div class="ticker" id="ticker"></div>
-    </div>
+    <div class="ticker-wrap"><div class="ticker" id="ticker"></div></div>
 
     <div class="box">
-      <label for="report">Paste your real Universal Credit report text here</label>
-      <textarea id="report" placeholder="Paste the text from your official UC statement..."></textarea>
-      <div>
-        <button id="clear-btn" class="secondary">CLEAR</button>
-        <button id="copy-btn">COPY BINARY</button>
+      <label>Report Text (editable – updates automatically)</label>
+      <textarea id="report"></textarea>
+      <div class="btns">
+        <button id="copy">COPY BINARY</button>
+        <button id="download" class="sec">DOWNLOAD .TXT</button>
+        <button id="reset" class="sec">RESET SAMPLE</button>
       </div>
     </div>
 
     <div class="box">
-      <label>Binary Output (updates automatically)</label>
-      <pre id="binary">Paste your report above to generate binary...</pre>
+      <label>Binary Output</label>
+      <pre id="binary"></pre>
     </div>
 
     <div class="status" id="status"></div>
-    <footer>Local Universal Credit Report → Binary Converter • No data leaves your browser</footer>
+    <p style="text-align:center;font-size:0.72rem;color:#94a3b8;">
+      Official site: <a href="https://www.gov.uk/universal-credit" target="_blank">gov.uk/universal-credit</a>
+    </p>
+    <footer>Automatic local converter • Sample report loaded on open</footer>
   </div>
 
   <script>
-    const reportEl = document.getElementById("report");
-    const binaryEl = document.getElementById("binary");
-    const tickerEl = document.getElementById("ticker");
-    const statusEl = document.getElementById("status");
+    const sample = `UNIVERSAL CREDIT STATEMENT
+Claimant: A. SMITH
+National Insurance: QQ 12 34 56 C
+Assessment Period: 12 November 2026 to 11 December 2026
+Payment Date: 18 December 2026
 
-    function toBinary(str) {
-      return [...str].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
+Standard Allowance          £393.45
+Housing Element             £650.00
+Child Element               £292.81
+Total Payment               £1,336.26
+
+Status: Payment issued
+Next Assessment Period: 12 December 2026 to 11 January 2027`;
+
+    const report = document.getElementById("report");
+    const binary = document.getElementById("binary");
+    const ticker = document.getElementById("ticker");
+    const status = document.getElementById("status");
+
+    function toBinary(s) {
+      return [...s].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
     }
 
     function update() {
-      const text = reportEl.value;
-      if (!text.trim()) {
-        binaryEl.textContent = "Paste your report above to generate binary...";
-        tickerEl.textContent = "";
-        statusEl.textContent = "Waiting for report text";
+      const text = report.value.trim();
+      if (!text) {
+        binary.textContent = "";
+        ticker.textContent = "";
+        status.textContent = "No text";
         return;
       }
-      const binary = toBinary(text);
-      binaryEl.textContent = binary;
-      tickerEl.textContent = (binary + "    ").repeat(3);
-      const bits = binary.replace(/\s/g, "").length;
-      statusEl.textContent = `${text.length} characters → ${bits} bits • Ready`;
+      const bin = toBinary(text);
+      binary.textContent = bin;
+      ticker.textContent = (bin + "    ").repeat(4);
+      status.textContent = `${text.length} characters → ${bin.replace(/\s/g, "").length} bits`;
     }
 
-    // Automatic live conversion
-    reportEl.addEventListener("input", update);
-    reportEl.addEventListener("paste", () => setTimeout(update, 10));
+    report.value = sample;
+    report.addEventListener("input", update);
 
-    document.getElementById("clear-btn").onclick = () => {
-      reportEl.value = "";
+    document.getElementById("reset").onclick = () => {
+      report.value = sample;
       update();
     };
 
-    document.getElementById("copy-btn").onclick = () => {
-      const text = binaryEl.textContent;
-      if (!text || text.includes("Paste your report")) return;
-      navigator.clipboard.writeText(text).then(() => {
-        statusEl.textContent = "Binary copied to clipboard";
-        setTimeout(update, 1800);
-      });
+    document.getElementById("copy").onclick = async () => {
+      const t = binary.textContent;
+      if (!t) return;
+      try {
+        await navigator.clipboard.writeText(t);
+        status.textContent = "Binary copied to clipboard";
+        setTimeout(update, 1500);
+      } catch {
+        status.textContent = "Copy failed";
+      }
     };
 
-    // Smooth ticker
-    let offset = 0;
-    function animateTicker() {
-      offset = (offset + 0.85) % 9000;
-      tickerEl.style.transform = `translateX(${-offset}px)`;
-      requestAnimationFrame(animateTicker);
-    }
-    animateTicker();
+    document.getElementById("download").onclick = () => {
+      const t = binary.textContent;
+      if (!t) return;
+      const a = document.createElement("a");
+      a.href = URL.createObjectURL(new Blob([t], { type: "text/plain" }));
+      a.download = "universal-credit-binary.txt";
+      a.click();
+      URL.revokeObjectURL(a.href);
+    };
 
+    let offset = 0;
+    function animate() {
+      offset = (offset + 0.85) % 12000;
+      ticker.style.transform = `translateX(${-offset}px)`;
+      requestAnimationFrame(animate);
+    }
+    animate();
     update();
   </script>
 </body>
