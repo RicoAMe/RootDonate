@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Universal RootDonate</title>
+  <title>Internet AI • Universal Credit Report Binary + Firebase</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
@@ -12,9 +12,13 @@
       color: #1e2937; background: linear-gradient(135deg, #f0f9ff 0%, #e0f2fe 40%, #f8fafc 100%);
       padding: 24px 14px;
     }
-    .container { max-width: 880px; margin: 0 auto; }
-    h1 { font-size: 1.65rem; font-weight: 600; margin: 0 0 6px; color: #0f172a; }
-    .subtitle { font-size: 0.86rem; color: #64748b; margin-bottom: 18px; }
+    .container { max-width: 860px; margin: 0 auto; }
+    h1 { font-size: 1.65rem; font-weight: 600; margin: 0 0 4px; color: #0f172a; }
+    .subtitle { font-size: 0.86rem; color: #64748b; margin-bottom: 16px; }
+    .ai-status {
+      background: rgba(255,255,255,0.7); border-radius: 12px; padding: 10px 14px;
+      margin-bottom: 16px; font-size: 0.82rem; color: #0ea5e9; border: 1px solid rgba(14,165,233,0.2);
+    }
     .card {
       background: rgba(255,255,255,0.88); backdrop-filter: blur(12px);
       border-radius: 16px; padding: 18px; margin-bottom: 16px;
@@ -25,12 +29,12 @@
       width: 100%; padding: 10px 12px; border-radius: 10px; border: 1px solid #e2e8f0;
       background: #f8fafc; color: #1e2937; font-family: inherit; font-size: 0.88rem; outline: none;
     }
-    textarea { height: 160px; resize: vertical; font-family: 'Inter', sans-serif; }
+    textarea { height: 150px; resize: vertical; }
     input:focus, textarea:focus { border-color: #38bdf8; }
     .binary {
       font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; line-height: 1.5;
       color: #334155; background: #f1f5f9; border-radius: 12px; padding: 14px;
-      max-height: 240px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+      max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word;
     }
     .status { text-align: center; font-size: 0.78rem; color: #94a3b8; margin-top: 6px; }
     button {
@@ -38,10 +42,9 @@
       cursor: pointer; font-family: inherit; font-size: 0.84rem; margin-right: 8px; margin-top: 8px;
     }
     button.secondary { background: #64748b; }
-    button:disabled { opacity: 0.6; cursor: not-allowed; }
     .auth-box { display: none; }
     .auth-box.active { display: block; }
-    .user-info { font-size: 0.82rem; color: #0f172a; margin-bottom: 10px; }
+    .user-info { font-size: 0.82rem; color: #0f172a; margin-bottom: 8px; }
     .error { color: #dc2626; font-size: 0.8rem; margin-top: 6px; }
     .bg {
       position: fixed; inset: 0; pointer-events: none; z-index: -1;
@@ -53,10 +56,12 @@
 <body>
   <div class="bg"></div>
   <div class="container">
-    <h1>Universal Credit Report</h1>
-    <div class="subtitle">Automatic binary + Firebase Auth & Realtime Database</div>
+    <h1>Internet AI</h1>
+    <div class="subtitle">Universal Credit Report → Binary · Firebase Auth & Database</div>
 
-    <div class="card" id="auth-section">
+    <div class="ai-status" id="ai-status">Internet AI online.</div>
+
+    <div class="card">
       <div id="signed-out" class="auth-box active">
         <button id="show-signin">Sign In</button>
         <button id="show-signup" class="secondary">Sign Up</button>
@@ -87,7 +92,7 @@
     </div>
 
     <div class="card">
-      <label for="report">Report (editable – updates binary automatically)</label>
+      <label for="report">Report</label>
       <textarea id="report"></textarea>
     </div>
 
@@ -130,12 +135,12 @@ Housing Element             £650.00
 Child Element               £292.81
 Total Payment               £1,336.26
 
-Status: Payment issued
-Next Assessment Period: 12 December 2026 to 11 January 2027`;
+Status: Payment issued`;
 
     const reportEl = document.getElementById("report");
     const binaryEl = document.getElementById("binary");
     const statusEl = document.getElementById("status");
+    const aiStatus = document.getElementById("ai-status");
 
     function toBinary(str) {
       return [...str].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
@@ -146,18 +151,20 @@ Next Assessment Period: 12 December 2026 to 11 January 2027`;
       if (!text) {
         binaryEl.textContent = "";
         statusEl.textContent = "";
+        aiStatus.textContent = "Internet AI ready.";
         return;
       }
+      aiStatus.textContent = "Internet AI converting to binary...";
       const bin = toBinary(text);
       binaryEl.textContent = bin;
       statusEl.textContent = `${text.length} characters · ${bin.replace(/\s/g, "").length} bits`;
+      aiStatus.textContent = "Internet AI conversion complete.";
     }
 
     reportEl.value = sample;
     reportEl.addEventListener("input", updateBinary);
     updateBinary();
 
-    // Auth UI
     function show(id) {
       document.querySelectorAll(".auth-box").forEach(el => el.classList.remove("active"));
       document.getElementById(id).classList.add("active");
@@ -169,10 +176,10 @@ Next Assessment Period: 12 December 2026 to 11 January 2027`;
     document.getElementById("cancel-signup").onclick = () => show("signed-out");
 
     document.getElementById("do-signin").onclick = async () => {
-      const email = document.getElementById("signin-email").value;
-      const password = document.getElementById("signin-password").value;
       try {
-        await signInWithEmailAndPassword(auth, email, password);
+        await signInWithEmailAndPassword(auth,
+          document.getElementById("signin-email").value,
+          document.getElementById("signin-password").value);
         document.getElementById("signin-error").textContent = "";
       } catch (e) {
         document.getElementById("signin-error").textContent = e.message;
@@ -180,10 +187,10 @@ Next Assessment Period: 12 December 2026 to 11 January 2027`;
     };
 
     document.getElementById("do-signup").onclick = async () => {
-      const email = document.getElementById("signup-email").value;
-      const password = document.getElementById("signup-password").value;
       try {
-        await createUserWithEmailAndPassword(auth, email, password);
+        await createUserWithEmailAndPassword(auth,
+          document.getElementById("signup-email").value,
+          document.getElementById("signup-password").value);
         document.getElementById("signup-error").textContent = "";
       } catch (e) {
         document.getElementById("signup-error").textContent = e.message;
@@ -195,19 +202,20 @@ Next Assessment Period: 12 December 2026 to 11 January 2027`;
     document.getElementById("save-report").onclick = async () => {
       const user = auth.currentUser;
       if (!user) return;
-      const text = reportEl.value.trim();
-      await set(ref(db, `users/${user.uid}/report`), text);
+      await set(ref(db, `users/${user.uid}/report`), reportEl.value.trim());
       statusEl.textContent = "Report saved";
-      setTimeout(updateBinary, 1500);
+      aiStatus.textContent = "Internet AI: Report saved to database.";
+      setTimeout(updateBinary, 1800);
     };
 
-    let reportListener = null;
+    let unsub = null;
     onAuthStateChanged(auth, user => {
-      if (reportListener) reportListener();
+      if (unsub) unsub();
       if (user) {
         show("signed-in");
-        document.getElementById("user-email").textContent = user.email;
-        reportListener = onValue(ref(db, `users/${user.uid}/report`), snap => {
+        document.getElementById("user-email").textContent = `Signed in as ${user.email}`;
+        aiStatus.textContent = "Internet AI: Signed in. Loading saved report...";
+        unsub = onValue(ref(db, `users/${user.uid}/report`), snap => {
           if (snap.exists()) {
             reportEl.value = snap.val();
             updateBinary();
@@ -217,6 +225,7 @@ Next Assessment Period: 12 December 2026 to 11 January 2027`;
         show("signed-out");
         reportEl.value = sample;
         updateBinary();
+        aiStatus.textContent = "Internet AI online. Sample report loaded.";
       }
     });
   </script>
