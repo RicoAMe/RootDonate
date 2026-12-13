@@ -72,11 +72,11 @@
       <div class="ratio-row">
         <div>
           <label>Total Debt</label>
-          <input type="number" id="total-debt" placeholder="manual" step="0.01">
+          <input type="number" id="total-debt" placeholder="auto or manual" step="0.01">
         </div>
         <div>
           <label>Total Equity</label>
-          <input type="number" id="total-equity" placeholder="manual" step="0.01">
+          <input type="number" id="total-equity" placeholder="auto or manual" step="0.01">
         </div>
         <div>
           <label>Ratio</label>
@@ -86,7 +86,7 @@
     </div>
 
     <h1>RootDonate</h1>
-    <div class="subtitle">Closed-end radio scanner · Earth debts → binary</div>
+    <div class="subtitle">Closed-end radio scanner · Earth debts → overall binary</div>
 
     <div class="status" id="ai-status">Scanner online.</div>
 
@@ -123,11 +123,11 @@
     <div class="card">
       <label for="report">Report / Earth Debts</label>
       <textarea id="report"></textarea>
-      <button id="autocorrect-btn" class="small">Autocorrect & Convert to Binary</button>
+      <button id="autocorrect-btn" class="small">AI Scan · Autocorrect & Overall Binary</button>
     </div>
 
     <div class="card">
-      <label>Binary (cleaned scanner view)</label>
+      <label>Overall Binary (cleaned scanner view)</label>
       <div class="binary" id="binary"></div>
       <div class="info" id="status"></div>
     </div>
@@ -180,24 +180,31 @@ Status: Payment issued`;
       return [...String(str)].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
     }
 
-    // Client-side autocorrect / cleanup (heuristic “internet AI” style)
     function autocorrectText(text) {
       if (!text) return "";
       let cleaned = text
-        .replace(/\r\n/g, "\n")                    // normalize line endings
-        .replace(/[ \t]+/g, " ")                   // collapse spaces/tabs
-        .replace(/\n{3,}/g, "\n\n")                // limit blank lines
-        .replace(/£\s*/g, "£")                     // fix currency spacing
+        .replace(/\r\n/g, "\n")
+        .replace(/[ \t]+/g, " ")
+        .replace(/\n{3,}/g, "\n\n")
+        .replace(/£\s*/g, "£")
         .replace(/\$\s*/g, "$")
         .replace(/€\s*/g, "€")
-        .replace(/(\d),(\d{3})/g, "$1$2")          // remove thousands separators (optional)
+        .replace(/(\d),(\d{3})/g, "$1$2")
         .trim();
 
-      // Light title-case for common statement headers
-      cleaned = cleaned.replace(/^(universal credit statement|claimant|national insurance|assessment period|payment date|status):?/gim, 
-        match => match.charAt(0).toUpperCase() + match.slice(1).toLowerCase());
+      cleaned = cleaned.replace(/^(universal credit statement|claimant|national insurance|assessment period|payment date|status|total debt|equity):?/gim,
+        m => m.charAt(0).toUpperCase() + m.slice(1).toLowerCase());
 
       return cleaned;
+    }
+
+    function extractFinancials(text) {
+      const debtMatch = text.match(/(?:total\s*)?debt(?:\s*\/\s*arrears)?[^£$€]*[£$€]\s*([\d,]+\.?\d*)/i);
+      const equityMatch = text.match(/(?:total\s*)?equity(?:\s*\/\s*savings)?[^£$€]*[£$€]\s*([\d,]+\.?\d*)/i);
+      return {
+        debt: debtMatch ? parseFloat(debtMatch[1].replace(/,/g, "")) : null,
+        equity: equityMatch ? parseFloat(equityMatch[1].replace(/,/g, "")) : null
+      };
     }
 
     function updateBinary(fromCleaned = false) {
@@ -211,8 +218,11 @@ Status: Payment issued`;
       }
       const bin = toBinary(text);
       binaryEl.textContent = bin;
-      statusEl.textContent = `${text.length} characters · ${bin.replace(/\s/g, "").length} bits`;
-      aiStatus.textContent = fromCleaned ? "Autocorrect complete. Binary updated." : "Scanner conversion complete.";
+      const bits = bin.replace(/\s/g, "").length;
+      statusEl.textContent = `${text.length} characters · ${bits} bits · ${(bits / 8).toFixed(1)} bytes`;
+      aiStatus.textContent = fromCleaned
+        ? "AI scan complete. Overall binary updated."
+        : "Scanner conversion complete.";
     }
 
     function updateRatio() {
@@ -225,9 +235,17 @@ Status: Payment issued`;
       ratioDisplay.textContent = (debt / equity).toFixed(4);
     }
 
+    function applyExtracted(text) {
+      const { debt, equity } = extractFinancials(text);
+      if (debt !== null) debtEl.value = debt;
+      if (equity !== null) equityEl.value = equity;
+      updateRatio();
+    }
+
     document.getElementById("autocorrect-btn").onclick = () => {
       const cleaned = autocorrectText(reportEl.value);
       reportEl.value = cleaned;
+      applyExtracted(cleaned);
       updateBinary(true);
     };
 
@@ -236,6 +254,7 @@ Status: Payment issued`;
     reportEl.addEventListener("input", () => updateBinary(false));
 
     reportEl.value = sample;
+    applyExtracted(sample);
     updateBinary();
     updateRatio();
 
@@ -299,12 +318,14 @@ Status: Payment issued`;
             return;
           }
           reportEl.value = snap.val() || "";
+          applyExtracted(reportEl.value);
           updateBinary();
           aiStatus.textContent = "Scanner: Report loaded.";
         });
       } else {
         show("signed-out");
         reportEl.value = sample;
+        applyExtracted(sample);
         updateBinary();
         aiStatus.textContent = "Scanner online. Sample report loaded.";
       }
