@@ -14,44 +14,19 @@
     .container { max-width: 860px; margin: 0 auto; }
 
     .sticky-ratio {
-      position: sticky;
-      top: 0;
-      z-index: 100;
+      position: sticky; top: 0; z-index: 100;
       background: linear-gradient(180deg, #0f172a 75%, rgba(15,23,42,0.95));
-      backdrop-filter: blur(6px);
-      border-bottom: 1px solid #334155;
-      padding: 12px 14px 10px;
-      margin: 0 -14px 16px;
+      backdrop-filter: blur(6px); border-bottom: 1px solid #334155;
+      padding: 12px 14px 10px; margin: 0 -14px 16px;
     }
-    .ratio-header {
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      margin-bottom: 8px;
-    }
+    .ratio-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .ratio-title { font-size: 0.9rem; font-weight: 600; color: #f1f5f9; }
-    .ratio-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr auto;
-      gap: 10px;
-      align-items: end;
-    }
+    .ratio-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
     .ratio-row input {
-      width: 100%;
-      padding: 8px 10px;
-      border-radius: 8px;
-      border: 1px solid #475569;
-      background: #1e293b;
-      color: #f1f5f9;
-      font-size: 0.85rem;
+      width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #475569;
+      background: #1e293b; color: #f1f5f9; font-size: 0.85rem;
     }
-    .ratio-display {
-      font-size: 1.5rem;
-      font-weight: 700;
-      color: #38bdf8;
-      min-width: 90px;
-      text-align: right;
-    }
+    .ratio-display { font-size: 1.5rem; font-weight: 700; color: #38bdf8; min-width: 90px; text-align: right; }
 
     h1 { font-size: 1.65rem; font-weight: 600; margin: 0 0 4px; color: #f8fafc; }
     .subtitle { font-size: 0.86rem; color: #94a3b8; margin-bottom: 16px; }
@@ -81,6 +56,7 @@
       cursor: pointer; font-family: inherit; font-size: 0.84rem; margin-right: 8px; margin-top: 8px;
     }
     button.secondary { background: #475569; }
+    button.small { font-size: 0.78rem; padding: 6px 12px; }
     .auth-box { display: none; }
     .auth-box.active { display: block; }
     .user-info { font-size: 0.82rem; color: #e2e8f0; margin-bottom: 8px; }
@@ -96,11 +72,11 @@
       <div class="ratio-row">
         <div>
           <label>Total Debt</label>
-          <input type="number" id="total-debt" placeholder="auto or manual" step="0.01">
+          <input type="number" id="total-debt" placeholder="manual" step="0.01">
         </div>
         <div>
           <label>Total Equity</label>
-          <input type="number" id="total-equity" placeholder="auto or manual" step="0.01">
+          <input type="number" id="total-equity" placeholder="manual" step="0.01">
         </div>
         <div>
           <label>Ratio</label>
@@ -147,10 +123,11 @@
     <div class="card">
       <label for="report">Report / Earth Debts</label>
       <textarea id="report"></textarea>
+      <button id="autocorrect-btn" class="small">Autocorrect & Convert to Binary</button>
     </div>
 
     <div class="card">
-      <label>Binary (plaintext scanner view)</label>
+      <label>Binary (cleaned scanner view)</label>
       <div class="binary" id="binary"></div>
       <div class="info" id="status"></div>
     </div>
@@ -195,7 +172,6 @@ Status: Payment issued`;
     const binaryEl = document.getElementById("binary");
     const statusEl = document.getElementById("status");
     const aiStatus = document.getElementById("ai-status");
-
     const debtEl = document.getElementById("total-debt");
     const equityEl = document.getElementById("total-equity");
     const ratioDisplay = document.getElementById("ratio-display");
@@ -204,39 +180,62 @@ Status: Payment issued`;
       return [...String(str)].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
     }
 
-    function updateBinary() {
-      const text = reportEl.value.trim();
+    // Client-side autocorrect / cleanup (heuristic “internet AI” style)
+    function autocorrectText(text) {
+      if (!text) return "";
+      let cleaned = text
+        .replace(/\r\n/g, "\n")                    // normalize line endings
+        .replace(/[ \t]+/g, " ")                   // collapse spaces/tabs
+        .replace(/\n{3,}/g, "\n\n")                // limit blank lines
+        .replace(/£\s*/g, "£")                     // fix currency spacing
+        .replace(/\$\s*/g, "$")
+        .replace(/€\s*/g, "€")
+        .replace(/(\d),(\d{3})/g, "$1$2")          // remove thousands separators (optional)
+        .trim();
+
+      // Light title-case for common statement headers
+      cleaned = cleaned.replace(/^(universal credit statement|claimant|national insurance|assessment period|payment date|status):?/gim, 
+        match => match.charAt(0).toUpperCase() + match.slice(1).toLowerCase());
+
+      return cleaned;
+    }
+
+    function updateBinary(fromCleaned = false) {
+      const raw = reportEl.value;
+      const text = fromCleaned ? autocorrectText(raw) : raw.trim();
       if (!text) {
         binaryEl.textContent = "";
         statusEl.textContent = "";
         aiStatus.textContent = "Scanner online.";
         return;
       }
-      aiStatus.textContent = "Scanner converting to binary...";
       const bin = toBinary(text);
       binaryEl.textContent = bin;
       statusEl.textContent = `${text.length} characters · ${bin.replace(/\s/g, "").length} bits`;
-      aiStatus.textContent = "Scanner conversion complete.";
+      aiStatus.textContent = fromCleaned ? "Autocorrect complete. Binary updated." : "Scanner conversion complete.";
     }
 
     function updateRatio() {
       const debt = parseFloat(debtEl.value) || 0;
       const equity = parseFloat(equityEl.value) || 0;
-
       if (equity <= 0) {
         ratioDisplay.textContent = "—";
         return;
       }
-
-      const ratio = debt / equity;
-      ratioDisplay.textContent = ratio.toFixed(4);
+      ratioDisplay.textContent = (debt / equity).toFixed(4);
     }
+
+    document.getElementById("autocorrect-btn").onclick = () => {
+      const cleaned = autocorrectText(reportEl.value);
+      reportEl.value = cleaned;
+      updateBinary(true);
+    };
 
     debtEl.addEventListener("input", updateRatio);
     equityEl.addEventListener("input", updateRatio);
+    reportEl.addEventListener("input", () => updateBinary(false));
 
     reportEl.value = sample;
-    reportEl.addEventListener("input", updateBinary);
     updateBinary();
     updateRatio();
 
