@@ -3,14 +3,13 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RootDonate</title>
+  <title>RootDonate · Encrypted</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
     body {
       margin: 0; min-height: 100vh; font-family: 'Inter', system-ui, sans-serif;
-      color: #e2e8f0; background: #0f172a;
-      padding: 24px 14px;
+      color: #e2e8f0; background: #0f172a; padding: 24px 14px;
     }
     .container { max-width: 860px; margin: 0 auto; }
     h1 { font-size: 1.65rem; font-weight: 600; margin: 0 0 4px; color: #f8fafc; }
@@ -45,14 +44,15 @@
     .auth-box.active { display: block; }
     .user-info { font-size: 0.82rem; color: #e2e8f0; margin-bottom: 8px; }
     .error { color: #f87171; font-size: 0.8rem; margin-top: 6px; }
+    .pass-note { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; }
   </style>
 </head>
 <body>
   <div class="container">
     <h1>RootDonate</h1>
-    <div class="subtitle">Encrypted radio scanner · text → binary · Firebase Auth & Database</div>
+    <div class="subtitle">Closed-end encrypted radio scanner · Earth debts → binary paid</div>
 
-    <div class="status" id="ai-status">Scanner online.</div>
+    <div class="status" id="ai-status">Scanner online · encryption ready.</div>
 
     <!-- Auth -->
     <div class="card">
@@ -80,20 +80,23 @@
       </div>
       <div id="signed-in" class="auth-box">
         <div class="user-info" id="user-email"></div>
+        <label>Encryption Passphrase (never stored)</label>
+        <input type="password" id="enc-pass" placeholder="Passphrase to encrypt/decrypt report">
+        <div class="pass-note">Required to save or load. Keep it safe — data cannot be recovered without it.</div>
         <button id="signout">Sign Out</button>
-        <button id="save-report">Save Report</button>
+        <button id="save-report">Save Encrypted Report</button>
       </div>
     </div>
 
     <!-- Input -->
     <div class="card">
-      <label for="report">Report / Text</label>
+      <label for="report">Report / Earth Debts</label>
       <textarea id="report"></textarea>
     </div>
 
     <!-- Binary output -->
     <div class="card">
-      <label>Binary</label>
+      <label>Binary (plaintext scanner view)</label>
       <div class="binary" id="binary"></div>
       <div class="info" id="status"></div>
     </div>
@@ -136,6 +139,7 @@ Status: Payment issued`;
     const binaryEl = document.getElementById("binary");
     const statusEl = document.getElementById("status");
     const aiStatus = document.getElementById("ai-status");
+    const encPassEl = document.getElementById("enc-pass");
 
     function toBinary(str) {
       return [...str].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
@@ -146,14 +150,14 @@ Status: Payment issued`;
       if (!text) {
         binaryEl.textContent = "";
         statusEl.textContent = "";
-        aiStatus.textContent = "Scanner online. Ready.";
+        aiStatus.textContent = "Scanner online. Encryption ready.";
         return;
       }
       aiStatus.textContent = "Scanner converting to binary...";
       const bin = toBinary(text);
       binaryEl.textContent = bin;
       statusEl.textContent = `${text.length} characters · ${bin.replace(/\s/g, "").length} bits`;
-      aiStatus.textContent = "Scanner conversion complete.";
+      aiStatus.textContent = "Scanner conversion complete. Storage is encrypted.";
     }
 
     reportEl.value = sample;
@@ -194,13 +198,79 @@ Status: Payment issued`;
 
     document.getElementById("signout").onclick = () => signOut(auth);
 
+    // ---------- Encryption helpers ----------
+    async function deriveKey(passphrase, salt) {
+      const enc = new TextEncoder();
+      const keyMaterial = await crypto.subtle.importKey(
+        "raw", enc.encode(passphrase), "PBKDF2", false, ["deriveBits", "deriveKey"]
+      );
+      return crypto.subtle.deriveKey(
+        { name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
+        keyMaterial,
+        { name: "AES-GCM", length: 256 },
+        false,
+        ["encrypt", "decrypt"]
+      );
+    }
+
+    function bufToB64(buf) {
+      return btoa(String.fromCharCode(...new Uint8Array(buf)));
+    }
+    function b64ToBuf(b64) {
+      const bin = atob(b64);
+      const buf = new Uint8Array(bin.length);
+      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
+      return buf;
+    }
+
+    async function encryptText(plain, passphrase) {
+      const salt = crypto.getRandomValues(new Uint8Array(16));
+      const iv = crypto.getRandomValues(new Uint8Array(12));
+      const key = await deriveKey(passphrase, salt);
+      const enc = new TextEncoder();
+      const ciphertext = await crypto.subtle.encrypt(
+        { name: "AES-GCM", iv },
+        key,
+        enc.encode(plain)
+      );
+      return {
+        salt: bufToB64(salt),
+        iv: bufToB64(iv),
+        data: bufToB64(ciphertext)
+      };
+    }
+
+    async function decryptText(encObj, passphrase) {
+      const salt = b64ToBuf(encObj.salt);
+      const iv = b64ToBuf(encObj.iv);
+      const data = b64ToBuf(encObj.data);
+      const key = await deriveKey(passphrase, salt);
+      const dec = await crypto.subtle.decrypt(
+        { name: "AES-GCM", iv },
+        key,
+        data
+      );
+      return new TextDecoder().decode(dec);
+    }
+
+    // ---------- Save / Load ----------
     document.getElementById("save-report").onclick = async () => {
       const user = auth.currentUser;
       if (!user) return;
-      await set(ref(db, `users/${user.uid}/report`), reportEl.value.trim());
-      statusEl.textContent = "Report saved";
-      aiStatus.textContent = "Scanner: Report saved to database.";
-      setTimeout(updateBinary, 1800);
+      const passphrase = encPassEl.value.trim();
+      if (!passphrase) {
+        statusEl.textContent = "Enter encryption passphrase first";
+        return;
+      }
+      try {
+        aiStatus.textContent = "Encrypting report...";
+        const encrypted = await encryptText(reportEl.value.trim(), passphrase);
+        await set(ref(db, `users/${user.uid}/report`), encrypted);
+        statusEl.textContent = "Encrypted report saved";
+        aiStatus.textContent = "Scanner: Closed-end encrypted report stored.";
+      } catch (e) {
+        statusEl.textContent = "Encryption failed: " + e.message;
+      }
     };
 
     let unsub = null;
@@ -209,11 +279,24 @@ Status: Payment issued`;
       if (user) {
         show("signed-in");
         document.getElementById("user-email").textContent = `Signed in as ${user.email}`;
-        aiStatus.textContent = "Scanner: Signed in. Loading saved report...";
-        unsub = onValue(ref(db, `users/${user.uid}/report`), snap => {
-          if (snap.exists()) {
-            reportEl.value = snap.val();
+        aiStatus.textContent = "Scanner: Signed in. Enter passphrase to load encrypted report...";
+        unsub = onValue(ref(db, `users/${user.uid}/report`), async snap => {
+          if (!snap.exists()) return;
+          const enc = snap.val();
+          const passphrase = encPassEl.value.trim();
+          if (!passphrase) {
+            aiStatus.textContent = "Encrypted report found. Enter passphrase to decrypt.";
+            return;
+          }
+          try {
+            aiStatus.textContent = "Decrypting report...";
+            const plain = await decryptText(enc, passphrase);
+            reportEl.value = plain;
             updateBinary();
+            aiStatus.textContent = "Scanner: Report decrypted and loaded.";
+          } catch (e) {
+            aiStatus.textContent = "Decryption failed (wrong passphrase?).";
+            statusEl.textContent = "Wrong passphrase or corrupted data";
           }
         });
       } else {
