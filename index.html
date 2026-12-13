@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>RootDonate · Encrypted</title>
+  <title>RootDonate</title>
   <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600&family=JetBrains+Mono:wght@400&display=swap" rel="stylesheet">
   <style>
     * { box-sizing: border-box; }
@@ -13,7 +13,6 @@
     }
     .container { max-width: 860px; margin: 0 auto; }
 
-    /* Sticky Debt/Equity Ratio bar */
     .sticky-ratio {
       position: sticky;
       top: 0;
@@ -31,7 +30,6 @@
       margin-bottom: 8px;
     }
     .ratio-title { font-size: 0.9rem; font-weight: 600; color: #f1f5f9; }
-    .ai-badge { font-size: 0.7rem; color: #38bdf8; background: rgba(56,189,248,0.15); padding: 2px 8px; border-radius: 999px; }
     .ratio-row {
       display: grid;
       grid-template-columns: 1fr 1fr auto;
@@ -53,20 +51,6 @@
       color: #38bdf8;
       min-width: 90px;
       text-align: right;
-    }
-    .ratio-binary {
-      font-family: 'JetBrains Mono', monospace;
-      font-size: 0.65rem;
-      line-height: 1.35;
-      color: #94a3b8;
-      background: #020617;
-      border-radius: 8px;
-      padding: 8px 10px;
-      margin-top: 8px;
-      max-height: 70px;
-      overflow: auto;
-      white-space: pre-wrap;
-      word-break: break-all;
     }
 
     h1 { font-size: 1.65rem; font-weight: 600; margin: 0 0 4px; color: #f8fafc; }
@@ -97,21 +81,17 @@
       cursor: pointer; font-family: inherit; font-size: 0.84rem; margin-right: 8px; margin-top: 8px;
     }
     button.secondary { background: #475569; }
-    button.small { font-size: 0.78rem; padding: 6px 12px; margin-top: 4px; }
     .auth-box { display: none; }
     .auth-box.active { display: block; }
     .user-info { font-size: 0.82rem; color: #e2e8f0; margin-bottom: 8px; }
     .error { color: #f87171; font-size: 0.8rem; margin-top: 6px; }
-    .pass-note { font-size: 0.75rem; color: #94a3b8; margin-top: 4px; }
   </style>
 </head>
 <body>
   <div class="container">
-    <!-- Sticky Debt/Equity Ratio (always on top) -->
     <div class="sticky-ratio">
       <div class="ratio-header">
         <div class="ratio-title">Debt / Equity Ratio</div>
-        <div class="ai-badge">Internet AI extract</div>
       </div>
       <div class="ratio-row">
         <div>
@@ -127,15 +107,13 @@
           <div class="ratio-display" id="ratio-display">—</div>
         </div>
       </div>
-      <div class="ratio-binary" id="ratio-binary">Enter debt and equity (or extract from report)</div>
     </div>
 
     <h1>RootDonate</h1>
-    <div class="subtitle">Closed-end encrypted radio scanner · Earth debts → binary paid</div>
+    <div class="subtitle">Closed-end radio scanner · Earth debts → binary</div>
 
-    <div class="status" id="ai-status">Scanner online · encryption ready.</div>
+    <div class="status" id="ai-status">Scanner online.</div>
 
-    <!-- Auth -->
     <div class="card">
       <div id="signed-out" class="auth-box active">
         <button id="show-signin">Sign In</button>
@@ -161,22 +139,16 @@
       </div>
       <div id="signed-in" class="auth-box">
         <div class="user-info" id="user-email"></div>
-        <label>Encryption Passphrase (never stored)</label>
-        <input type="password" id="enc-pass" placeholder="Passphrase to encrypt/decrypt report">
-        <div class="pass-note">Required to save or load. Keep it safe — data cannot be recovered without it.</div>
         <button id="signout">Sign Out</button>
-        <button id="save-report">Save Encrypted Report</button>
+        <button id="save-report">Save Report</button>
       </div>
     </div>
 
-    <!-- Input -->
     <div class="card">
       <label for="report">Report / Earth Debts</label>
       <textarea id="report"></textarea>
-      <button id="extract-btn" class="small">AI Extract Debt/Equity from report</button>
     </div>
 
-    <!-- Binary output -->
     <div class="card">
       <label>Binary (plaintext scanner view)</label>
       <div class="binary" id="binary"></div>
@@ -223,12 +195,10 @@ Status: Payment issued`;
     const binaryEl = document.getElementById("binary");
     const statusEl = document.getElementById("status");
     const aiStatus = document.getElementById("ai-status");
-    const encPassEl = document.getElementById("enc-pass");
 
     const debtEl = document.getElementById("total-debt");
     const equityEl = document.getElementById("total-equity");
     const ratioDisplay = document.getElementById("ratio-display");
-    const ratioBinary = document.getElementById("ratio-binary");
 
     function toBinary(str) {
       return [...String(str)].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
@@ -239,14 +209,14 @@ Status: Payment issued`;
       if (!text) {
         binaryEl.textContent = "";
         statusEl.textContent = "";
-        aiStatus.textContent = "Scanner online. Encryption ready.";
+        aiStatus.textContent = "Scanner online.";
         return;
       }
       aiStatus.textContent = "Scanner converting to binary...";
       const bin = toBinary(text);
       binaryEl.textContent = bin;
       statusEl.textContent = `${text.length} characters · ${bin.replace(/\s/g, "").length} bits`;
-      aiStatus.textContent = "Scanner conversion complete. Storage is encrypted.";
+      aiStatus.textContent = "Scanner conversion complete.";
     }
 
     function updateRatio() {
@@ -255,51 +225,13 @@ Status: Payment issued`;
 
       if (equity <= 0) {
         ratioDisplay.textContent = "—";
-        ratioBinary.textContent = equity === 0 && debtEl.value ? "Equity cannot be zero" : "Enter debt and equity";
         return;
       }
 
       const ratio = debt / equity;
-      const ratioStr = ratio.toFixed(4);
-      ratioDisplay.textContent = ratioStr;
-      ratioBinary.textContent = toBinary(ratioStr);
+      ratioDisplay.textContent = ratio.toFixed(4);
     }
 
-    // Simple Internet AI-style extractor
-    function extractFromReport() {
-      const text = reportEl.value;
-      let debt = null, equity = null;
-
-      const debtMatch = text.match(/(debt|arrears|owing|total\s+debt)[^0-9£$]*([0-9,]+\.?[0-9]*)/i);
-      const equityMatch = text.match(/(equity|savings|assets|net\s+worth)[^0-9£$]*([0-9,]+\.?[0-9]*)/i);
-
-      if (debtMatch) debt = parseFloat(debtMatch[2].replace(/,/g, ""));
-      if (equityMatch) equity = parseFloat(equityMatch[2].replace(/,/g, ""));
-
-      // Fallback: collect all currency numbers
-      if (!debt || !equity) {
-        const numbers = [];
-        const regex = /[£$€]?\s*([0-9,]+\.?[0-9]*)/g;
-        let match;
-        while ((match = regex.exec(text)) !== null) {
-          const num = parseFloat(match[1].replace(/,/g, ""));
-          if (!isNaN(num) && num > 10) numbers.push(num);
-        }
-        if (numbers.length) {
-          numbers.sort((a, b) => b - a);
-          if (!debt) debt = numbers[0];
-          if (!equity && numbers.length > 1) equity = numbers[1];
-        }
-      }
-
-      if (debt) debtEl.value = debt.toFixed(2);
-      if (equity) equityEl.value = equity.toFixed(2);
-
-      updateRatio();
-      aiStatus.textContent = "AI extract complete (heuristic). Adjust numbers if needed.";
-    }
-
-    document.getElementById("extract-btn").onclick = extractFromReport;
     debtEl.addEventListener("input", updateRatio);
     equityEl.addEventListener("input", updateRatio);
 
@@ -342,78 +274,16 @@ Status: Payment issued`;
 
     document.getElementById("signout").onclick = () => signOut(auth);
 
-    // ---------- Encryption helpers ----------
-    async function deriveKey(passphrase, salt) {
-      const enc = new TextEncoder();
-      const keyMaterial = await crypto.subtle.importKey(
-        "raw", enc.encode(passphrase), "PBKDF2", false, ["deriveBits", "deriveKey"]
-      );
-      return crypto.subtle.deriveKey(
-        { name: "PBKDF2", salt, iterations: 250000, hash: "SHA-256" },
-        keyMaterial,
-        { name: "AES-GCM", length: 256 },
-        false,
-        ["encrypt", "decrypt"]
-      );
-    }
-
-    function bufToB64(buf) {
-      return btoa(String.fromCharCode(...new Uint8Array(buf)));
-    }
-    function b64ToBuf(b64) {
-      const bin = atob(b64);
-      const buf = new Uint8Array(bin.length);
-      for (let i = 0; i < bin.length; i++) buf[i] = bin.charCodeAt(i);
-      return buf;
-    }
-
-    async function encryptText(plain, passphrase) {
-      const salt = crypto.getRandomValues(new Uint8Array(16));
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const key = await deriveKey(passphrase, salt);
-      const enc = new TextEncoder();
-      const ciphertext = await crypto.subtle.encrypt(
-        { name: "AES-GCM", iv },
-        key,
-        enc.encode(plain)
-      );
-      return {
-        salt: bufToB64(salt),
-        iv: bufToB64(iv),
-        data: bufToB64(ciphertext)
-      };
-    }
-
-    async function decryptText(encObj, passphrase) {
-      const salt = b64ToBuf(encObj.salt);
-      const iv = b64ToBuf(encObj.iv);
-      const data = b64ToBuf(encObj.data);
-      const key = await deriveKey(passphrase, salt);
-      const dec = await crypto.subtle.decrypt(
-        { name: "AES-GCM", iv },
-        key,
-        data
-      );
-      return new TextDecoder().decode(dec);
-    }
-
-    // ---------- Save / Load ----------
     document.getElementById("save-report").onclick = async () => {
       const user = auth.currentUser;
       if (!user) return;
-      const passphrase = encPassEl.value.trim();
-      if (!passphrase) {
-        statusEl.textContent = "Enter encryption passphrase first";
-        return;
-      }
       try {
-        aiStatus.textContent = "Encrypting report...";
-        const encrypted = await encryptText(reportEl.value.trim(), passphrase);
-        await set(ref(db, `users/${user.uid}/report`), encrypted);
-        statusEl.textContent = "Encrypted report saved";
-        aiStatus.textContent = "Scanner: Closed-end encrypted report stored.";
+        aiStatus.textContent = "Saving report...";
+        await set(ref(db, `users/${user.uid}/report`), reportEl.value.trim());
+        statusEl.textContent = "Report saved";
+        aiStatus.textContent = "Scanner: Report stored.";
       } catch (e) {
-        statusEl.textContent = "Encryption failed: " + e.message;
+        statusEl.textContent = "Save failed: " + e.message;
       }
     };
 
@@ -423,32 +293,20 @@ Status: Payment issued`;
       if (user) {
         show("signed-in");
         document.getElementById("user-email").textContent = `Signed in as ${user.email}`;
-        aiStatus.textContent = "Scanner: Signed in. Enter passphrase to load encrypted report...";
-        unsub = onValue(ref(db, `users/${user.uid}/report`), async snap => {
-          if (!snap.exists()) return;
-          const enc = snap.val();
-          const passphrase = encPassEl.value.trim();
-          if (!passphrase) {
-            aiStatus.textContent = "Encrypted report found. Enter passphrase to decrypt.";
+        aiStatus.textContent = "Scanner: Signed in. Loading report...";
+        unsub = onValue(ref(db, `users/${user.uid}/report`), snap => {
+          if (!snap.exists()) {
+            aiStatus.textContent = "Scanner: Signed in. No saved report.";
             return;
           }
-          try {
-            aiStatus.textContent = "Decrypting report...";
-            const plain = await decryptText(enc, passphrase);
-            reportEl.value = plain;
-            updateBinary();
-            extractFromReport(); // auto-try extract after load
-            aiStatus.textContent = "Scanner: Report decrypted and loaded.";
-          } catch (e) {
-            aiStatus.textContent = "Decryption failed (wrong passphrase?).";
-            statusEl.textContent = "Wrong passphrase or corrupted data";
-          }
+          reportEl.value = snap.val() || "";
+          updateBinary();
+          aiStatus.textContent = "Scanner: Report loaded.";
         });
       } else {
         show("signed-out");
         reportEl.value = sample;
         updateBinary();
-        extractFromReport();
         aiStatus.textContent = "Scanner online. Sample report loaded.";
       }
     });
