@@ -45,10 +45,14 @@
     }
     textarea { height: 150px; resize: vertical; }
     input:focus, textarea:focus { border-color: #38bdf8; }
-    .binary {
+    .binary, .summary-binary {
       font-family: 'JetBrains Mono', monospace; font-size: 0.7rem; line-height: 1.5;
       color: #94a3b8; background: #020617; border-radius: 12px; padding: 14px;
-      max-height: 220px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+      max-height: 180px; overflow: auto; white-space: pre-wrap; word-break: break-word;
+    }
+    .summary-text {
+      font-size: 0.85rem; color: #e2e8f0; background: #1e293b; border-radius: 10px;
+      padding: 10px 12px; margin-bottom: 10px; line-height: 1.4;
     }
     .info { text-align: center; font-size: 0.78rem; color: #64748b; margin-top: 6px; }
     button {
@@ -86,7 +90,7 @@
     </div>
 
     <h1>RootDonate</h1>
-    <div class="subtitle">Closed-end radio scanner · Earth debts → overall binary</div>
+    <div class="subtitle">Internet AI · Realtime Database · Overall Binary</div>
 
     <div class="status" id="ai-status">Scanner online.</div>
 
@@ -116,18 +120,26 @@
       <div id="signed-in" class="auth-box">
         <div class="user-info" id="user-email"></div>
         <button id="signout">Sign Out</button>
-        <button id="save-report">Save Report</button>
+        <button id="save-report">Save to Realtime Database</button>
       </div>
     </div>
 
     <div class="card">
       <label for="report">Report / Earth Debts</label>
       <textarea id="report"></textarea>
-      <button id="autocorrect-btn" class="small">AI Scan · Autocorrect & Overall Binary</button>
+      <button id="autocorrect-btn" class="small">Internet AI Scan → Overall Binary</button>
     </div>
 
     <div class="card">
-      <label>Overall Binary (cleaned scanner view)</label>
+      <label>Overall Summary</label>
+      <div class="summary-text" id="summary-text">No summary yet.</div>
+      <label>Overall Summary Binary</label>
+      <div class="summary-binary" id="summary-binary"></div>
+      <div class="info" id="summary-status"></div>
+    </div>
+
+    <div class="card">
+      <label>Full Report Binary</label>
       <div class="binary" id="binary"></div>
       <div class="info" id="status"></div>
     </div>
@@ -171,6 +183,9 @@ Status: Payment issued`;
     const reportEl = document.getElementById("report");
     const binaryEl = document.getElementById("binary");
     const statusEl = document.getElementById("status");
+    const summaryTextEl = document.getElementById("summary-text");
+    const summaryBinaryEl = document.getElementById("summary-binary");
+    const summaryStatusEl = document.getElementById("summary-status");
     const aiStatus = document.getElementById("ai-status");
     const debtEl = document.getElementById("total-debt");
     const equityEl = document.getElementById("total-equity");
@@ -192,7 +207,7 @@ Status: Payment issued`;
         .replace(/(\d),(\d{3})/g, "$1$2")
         .trim();
 
-      cleaned = cleaned.replace(/^(universal credit statement|claimant|national insurance|assessment period|payment date|status|total debt|equity):?/gim,
+      cleaned = cleaned.replace(/^(universal credit statement|claimant|national insurance|assessment period|payment date|status|total debt|equity|total payment):?/gim,
         m => m.charAt(0).toUpperCase() + m.slice(1).toLowerCase());
 
       return cleaned;
@@ -201,27 +216,52 @@ Status: Payment issued`;
     function extractFinancials(text) {
       const debtMatch = text.match(/(?:total\s*)?debt(?:\s*\/\s*arrears)?[^£$€]*[£$€]\s*([\d,]+\.?\d*)/i);
       const equityMatch = text.match(/(?:total\s*)?equity(?:\s*\/\s*savings)?[^£$€]*[£$€]\s*([\d,]+\.?\d*)/i);
+      const paymentMatch = text.match(/(?:total\s*)?payment[^£$€]*[£$€]\s*([\d,]+\.?\d*)/i);
       return {
         debt: debtMatch ? parseFloat(debtMatch[1].replace(/,/g, "")) : null,
-        equity: equityMatch ? parseFloat(equityMatch[1].replace(/,/g, "")) : null
+        equity: equityMatch ? parseFloat(equityMatch[1].replace(/,/g, "")) : null,
+        payment: paymentMatch ? parseFloat(paymentMatch[1].replace(/,/g, "")) : null
       };
     }
 
-    function updateBinary(fromCleaned = false) {
+    function buildSummary(text) {
+      const { debt, equity, payment } = extractFinancials(text);
+      const ratio = (debt && equity && equity > 0) ? (debt / equity).toFixed(4) : "—";
+      const parts = [];
+      if (debt !== null) parts.push(`DEBT £${debt.toFixed(2)}`);
+      if (equity !== null) parts.push(`EQUITY £${equity.toFixed(2)}`);
+      parts.push(`RATIO ${ratio}`);
+      if (payment !== null) parts.push(`PAYMENT £${payment.toFixed(2)}`);
+      return parts.length ? `OVERALL SUMMARY: ${parts.join(" | ")}` : "No financial summary extracted.";
+    }
+
+    function updateAll(fromCleaned = false) {
       const raw = reportEl.value;
       const text = fromCleaned ? autocorrectText(raw) : raw.trim();
       if (!text) {
         binaryEl.textContent = "";
+        summaryBinaryEl.textContent = "";
+        summaryTextEl.textContent = "No summary yet.";
         statusEl.textContent = "";
+        summaryStatusEl.textContent = "";
         aiStatus.textContent = "Scanner online.";
         return;
       }
+
       const bin = toBinary(text);
       binaryEl.textContent = bin;
       const bits = bin.replace(/\s/g, "").length;
       statusEl.textContent = `${text.length} characters · ${bits} bits · ${(bits / 8).toFixed(1)} bytes`;
+
+      const summary = buildSummary(text);
+      summaryTextEl.textContent = summary;
+      const sumBin = toBinary(summary);
+      summaryBinaryEl.textContent = sumBin;
+      const sumBits = sumBin.replace(/\s/g, "").length;
+      summaryStatusEl.textContent = `${summary.length} characters · ${sumBits} bits · ${(sumBits / 8).toFixed(1)} bytes`;
+
       aiStatus.textContent = fromCleaned
-        ? "AI scan complete. Overall binary updated."
+        ? "Internet AI scan complete. Binary updated."
         : "Scanner conversion complete.";
     }
 
@@ -246,16 +286,22 @@ Status: Payment issued`;
       const cleaned = autocorrectText(reportEl.value);
       reportEl.value = cleaned;
       applyExtracted(cleaned);
-      updateBinary(true);
+      updateAll(true);
     };
 
-    debtEl.addEventListener("input", updateRatio);
-    equityEl.addEventListener("input", updateRatio);
-    reportEl.addEventListener("input", () => updateBinary(false));
+    debtEl.addEventListener("input", () => {
+      updateRatio();
+      updateAll(false);
+    });
+    equityEl.addEventListener("input", () => {
+      updateRatio();
+      updateAll(false);
+    });
+    reportEl.addEventListener("input", () => updateAll(false));
 
     reportEl.value = sample;
     applyExtracted(sample);
-    updateBinary();
+    updateAll();
     updateRatio();
 
     function show(id) {
@@ -296,10 +342,10 @@ Status: Payment issued`;
       const user = auth.currentUser;
       if (!user) return;
       try {
-        aiStatus.textContent = "Saving report...";
+        aiStatus.textContent = "Saving to Realtime Database...";
         await set(ref(db, `users/${user.uid}/report`), reportEl.value.trim());
-        statusEl.textContent = "Report saved";
-        aiStatus.textContent = "Scanner: Report stored.";
+        statusEl.textContent = "Saved to Realtime Database";
+        aiStatus.textContent = "Realtime Database: Report stored.";
       } catch (e) {
         statusEl.textContent = "Save failed: " + e.message;
       }
@@ -311,22 +357,22 @@ Status: Payment issued`;
       if (user) {
         show("signed-in");
         document.getElementById("user-email").textContent = `Signed in as ${user.email}`;
-        aiStatus.textContent = "Scanner: Signed in. Loading report...";
+        aiStatus.textContent = "Realtime Database: Loading report...";
         unsub = onValue(ref(db, `users/${user.uid}/report`), snap => {
           if (!snap.exists()) {
-            aiStatus.textContent = "Scanner: Signed in. No saved report.";
+            aiStatus.textContent = "Realtime Database: Signed in. No saved report.";
             return;
           }
           reportEl.value = snap.val() || "";
           applyExtracted(reportEl.value);
-          updateBinary();
-          aiStatus.textContent = "Scanner: Report loaded.";
+          updateAll();
+          aiStatus.textContent = "Realtime Database: Report loaded.";
         });
       } else {
         show("signed-out");
         reportEl.value = sample;
         applyExtracted(sample);
-        updateBinary();
+        updateAll();
         aiStatus.textContent = "Scanner online. Sample report loaded.";
       }
     });
