@@ -3,7 +3,7 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Internet AI</title>
+    <title>Puter AI · cop_scanner_v3.1.9</title>
     <style>
         * { box-sizing: border-box; }
         body {
@@ -13,24 +13,24 @@
             padding: 20px 16px 40px;
             background: #0a0d14;
             background-image:
-                radial-gradient(ellipse at 15% 20%, rgba(99, 102, 241, 0.08) 0%, transparent 50%),
-                radial-gradient(ellipse at 85% 80%, rgba(56, 189, 248, 0.06) 0%, transparent 50%);
+                radial-gradient(ellipse at 16% 20%, rgba(99, 102, 241, 0.07) 0%, transparent 48%),
+                radial-gradient(ellipse at 84% 80%, rgba(56, 189, 248, 0.05) 0%, transparent 48%);
             color: #e2e8f0;
             line-height: 1.55;
             min-height: 100vh;
         }
         header {
             text-align: center;
-            padding: 32px 20px 26px;
+            padding: 30px 20px 24px;
             background: rgba(255, 255, 255, 0.04);
             border: 1px solid rgba(255, 255, 255, 0.08);
             border-radius: 16px;
             margin-bottom: 24px;
-            backdrop-filter: blur(16px);
+            backdrop-filter: blur(14px);
         }
         header h1 {
             margin: 0;
-            font-size: 2.1rem;
+            font-size: 2rem;
             font-weight: 650;
             letter-spacing: -0.3px;
             background: linear-gradient(90deg, #e2e8f0, #a5b4fc);
@@ -58,9 +58,9 @@
         }
         h2 {
             color: #e2e8f0;
-            font-size: 1.4rem;
+            font-size: 1.38rem;
             font-weight: 650;
-            margin: 2.2em 0 0.55em;
+            margin: 2.1em 0 0.5em;
             padding-bottom: 6px;
             border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
@@ -69,16 +69,16 @@
             border: 1px solid rgba(255, 255, 255, 0.07);
             border-radius: 14px;
             padding: 20px 22px;
-            margin: 16px 0;
-            backdrop-filter: blur(12px);
+            margin: 15px 0;
+            backdrop-filter: blur(10px);
         }
         .card.gov { border-color: rgba(56, 189, 248, 0.2); }
-        .card h3 { margin-top: 0; color: #a5b4fc; font-size: 1.15rem; }
+        .card h3 { margin-top: 0; color: #a5b4fc; font-size: 1.12rem; }
         .card.gov h3 { color: #7dd3fc; }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 1.4em 0;
+            margin: 1.3em 0;
             background: rgba(255, 255, 255, 0.03);
             border-radius: 12px;
             overflow: hidden;
@@ -92,11 +92,11 @@
             background: rgba(255, 255, 255, 0.04);
             border-left: 3px solid #a5b4fc;
             padding: 14px 16px;
-            margin: 18px 0;
+            margin: 16px 0;
             border-radius: 10px;
         }
         .warning { border-left-color: #f87171; background: rgba(248, 113, 113, 0.06); }
-        footer { text-align: center; margin-top: 48px; color: #64748b; font-size: 0.85rem; }
+        footer { text-align: center; margin-top: 46px; color: #64748b; font-size: 0.84rem; }
         .auth-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
         @media (max-width: 680px) { .auth-forms { grid-template-columns: 1fr; } }
         input, button {
@@ -132,10 +132,10 @@
             border-radius: 10px;
             padding: 12px 14px;
             min-height: 130px;
-            max-height: 250px;
+            max-height: 240px;
             overflow-y: auto;
             margin: 10px 0;
-            font-size: 0.94rem;
+            font-size: 0.93rem;
         }
         .msg { margin: 6px 0; }
         .msg.user { color: #c7d2fe; }
@@ -144,9 +144,9 @@
 </head>
 <body>
     <header>
-        <h1>Internet AI</h1>
-        <p class="subtitle">Session</p>
-        <div class="badge">cop_scanner_v3.1.9 · GOV.UK</div>
+        <h1>Puter AI</h1>
+        <p class="subtitle">cop_scanner_v3.1.9 · GOV.UK</p>
+        <div class="badge">Internet Session</div>
         <div id="live-timestamp">TIMESTAMP: loading...</div>
     </header>
 
@@ -210,8 +210,8 @@
     </div>
 
     <div class="card">
-        <h2>Internet AI</h2>
-        <p>Start a session. Ask about the scanner, rates, or GOV.UK tools.</p>
+        <h2>Puter AI Session</h2>
+        <p>Open a session. Ask about the scanner, rates, or GOV.UK tools.</p>
         <div id="chat-log"></div>
         <input type="text" id="ai-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()">
         <button onclick="sendMessage()">Send</button>
@@ -230,7 +230,7 @@
     </div>
 
     <footer>
-        <p>Unofficial Internet AI interface · GTA 6 content is in-game only · Data from public GOV.UK / DWP sources</p>
+        <p>Unofficial Puter AI interface · GTA 6 content is in-game only · Data from public GOV.UK / DWP sources</p>
         <p>2026/27 rates · Not official advice — check gov.uk</p>
     </footer>
 
@@ -365,10 +365,10 @@
             if (!text) return;
             addMessage(text, true);
             input.value = "";
-            setTimeout(() => addMessage(getReply(text), false), 200);
+            setTimeout(() => addMessage(getReply(text), false), 180);
         }
 
-        addMessage("Internet AI ready. Ask about the scanner or GOV.UK tools.", false);
+        addMessage("Puter AI session ready. Ask about the scanner or GOV.UK tools.", false);
     </script>
 </body>
 </html>
