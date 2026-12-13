@@ -35,6 +35,7 @@
         #ai-chat { margin-top: 20px; }
         #ai-input { width: 70%; }
         #ai-response { background: #161b22; padding: 15px; border-radius: 6px; margin-top: 10px; min-height: 50px; }
+        #live-timestamp { font-size: 1.1rem; color: #ffaa00; margin: 10px 0; font-family: monospace; }
     </style>
 </head>
 <body>
@@ -42,6 +43,7 @@
         <h1>cop_scanner_v3.1.9</h1>
         <p class="subtitle">GTA 6 Phone Plugin</p>
         <div class="badge">+ Real AI & Universal Credit</div>
+        <div id="live-timestamp">Date.now(): loading...</div>
     </header>
 
     <div class="card">
@@ -105,7 +107,7 @@
 
     <div class="card">
         <h2>Quick AI Answers (about this page)</h2>
-        <p>Ask a question about the scanner, rates, or GOV.UK AI tools:</p>
+        <p>Ask a question about the scanner, rates, or GOV.UK AI tools (responses include current Date.now()):</p>
         <div id="ai-chat">
             <input type="text" id="ai-input" placeholder="e.g. What is the single under 25 rate? or Where is the cop scanner?">
             <button onclick="answerQuestion()">Ask</button>
@@ -221,9 +223,18 @@
     </script>
 
     <script>
+        // Live Date.now() display
+        function updateTimestamp() {
+            const now = Date.now();
+            document.getElementById("live-timestamp").textContent = "Date.now(): " + now + " (" + new Date(now).toLocaleString() + ")";
+        }
+        updateTimestamp();
+        setInterval(updateTimestamp, 1000);
+
         function answerQuestion() {
             const q = document.getElementById("ai-input").value.toLowerCase();
             const resp = document.getElementById("ai-response");
+            const now = Date.now();
             let answer = "I can answer questions about the GTA 6 cop scanner, 2026/27 Universal Credit standard allowances, or the official GOV.UK / DWP AI tools. Try asking about rates, the scanner location, or GOV.UK Chat.";
 
             if (q.includes("scanner") || q.includes("cop") || q.includes("plugin") || q.includes("gta")) {
@@ -240,9 +251,11 @@
                 answer = "GOV.UK Chat is the official AI tool in the free GOV.UK app. It answers questions in plain language using official GOV.UK content (including benefits). DWP also uses machine-learning models to support (not replace) human staff on fraud/error checks for Universal Credit Advances and Targeted Case Reviews.";
             } else if (q.includes("official") || q.includes("link") || q.includes("claim") || q.includes("apply")) {
                 answer = "Always use official GOV.UK sites. Universal Credit: https://www.gov.uk/universal-credit. Sign in: https://www.gov.uk/sign-in-universal-credit. This page is unofficial and not advice.";
+            } else if (q.includes("date") || q.includes("now") || q.includes("time") || q.includes("timestamp")) {
+                answer = "Current Date.now() value is " + now + ".";
             }
 
-            resp.innerHTML = answer;
+            resp.innerHTML = answer + "<br><small>Response timestamp (Date.now()): " + now + "</small>";
         }
     </script>
 </body>
