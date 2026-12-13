@@ -1,374 +1,151 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Puter AI · cop_scanner_v3.1.9</title>
-    <style>
-        * { box-sizing: border-box; }
-        body {
-            font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            max-width: 900px;
-            margin: 0 auto;
-            padding: 20px 16px 40px;
-            background: #0a0d14;
-            background-image:
-                radial-gradient(ellipse at 16% 20%, rgba(99, 102, 241, 0.07) 0%, transparent 48%),
-                radial-gradient(ellipse at 84% 80%, rgba(56, 189, 248, 0.05) 0%, transparent 48%);
-            color: #e2e8f0;
-            line-height: 1.55;
-            min-height: 100vh;
-        }
-        header {
-            text-align: center;
-            padding: 30px 20px 24px;
-            background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(255, 255, 255, 0.08);
-            border-radius: 16px;
-            margin-bottom: 24px;
-            backdrop-filter: blur(14px);
-        }
-        header h1 {
-            margin: 0;
-            font-size: 2rem;
-            font-weight: 650;
-            letter-spacing: -0.3px;
-            background: linear-gradient(90deg, #e2e8f0, #a5b4fc);
-            -webkit-background-clip: text;
-            -webkit-text-fill-color: transparent;
-            background-clip: text;
-        }
-        .subtitle { color: #94a3b8; margin: 6px 0 0; font-size: 0.95rem; }
-        .badge {
-            display: inline-block;
-            background: rgba(99, 102, 241, 0.12);
-            color: #c7d2fe;
-            padding: 5px 14px;
-            border-radius: 999px;
-            font-weight: 600;
-            font-size: 0.8rem;
-            margin-top: 12px;
-            border: 1px solid rgba(99, 102, 241, 0.25);
-        }
-        #live-timestamp {
-            font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
-            font-size: 0.84rem;
-            color: #94a3b8;
-            margin: 12px 0 0;
-        }
-        h2 {
-            color: #e2e8f0;
-            font-size: 1.38rem;
-            font-weight: 650;
-            margin: 2.1em 0 0.5em;
-            padding-bottom: 6px;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
-        }
-        .card {
-            background: rgba(255, 255, 255, 0.035);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 14px;
-            padding: 20px 22px;
-            margin: 15px 0;
-            backdrop-filter: blur(10px);
-        }
-        .card.gov { border-color: rgba(56, 189, 248, 0.2); }
-        .card h3 { margin-top: 0; color: #a5b4fc; font-size: 1.12rem; }
-        .card.gov h3 { color: #7dd3fc; }
-        table {
-            width: 100%;
-            border-collapse: collapse;
-            margin: 1.3em 0;
-            background: rgba(255, 255, 255, 0.03);
-            border-radius: 12px;
-            overflow: hidden;
-            border: 1px solid rgba(255, 255, 255, 0.06);
-        }
-        th, td { padding: 12px 14px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.06); }
-        th { background: rgba(99, 102, 241, 0.15); color: #e0e7ff; font-weight: 600; }
-        a { color: #93c5fd; text-decoration: none; }
-        a:hover { text-decoration: underline; }
-        .note, .warning {
-            background: rgba(255, 255, 255, 0.04);
-            border-left: 3px solid #a5b4fc;
-            padding: 14px 16px;
-            margin: 16px 0;
-            border-radius: 10px;
-        }
-        .warning { border-left-color: #f87171; background: rgba(248, 113, 113, 0.06); }
-        footer { text-align: center; margin-top: 46px; color: #64748b; font-size: 0.84rem; }
-        .auth-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 14px; margin: 14px 0; }
-        @media (max-width: 680px) { .auth-forms { grid-template-columns: 1fr; } }
-        input, button {
-            width: 100%;
-            padding: 11px 13px;
-            margin: 6px 0;
-            border-radius: 8px;
-            font-size: 0.95rem;
-        }
-        input {
-            background: rgba(10, 13, 20, 0.6);
-            color: #e2e8f0;
-            border: 1px solid rgba(255, 255, 255, 0.1);
-        }
-        input:focus { outline: none; border-color: #6366f1; box-shadow: 0 0 0 3px rgba(99, 102, 241, 0.15); }
-        button {
-            background: #6366f1;
-            color: white;
-            font-weight: 600;
-            border: none;
-            cursor: pointer;
-            transition: background 0.15s ease;
-        }
-        button:hover { background: #4f46e5; }
-        #signout-btn { max-width: 180px; background: #475569; }
-        #status { margin: 12px 0; padding: 10px 12px; background: rgba(255, 255, 255, 0.04); border-radius: 8px; }
-        .error { color: #fca5a5; }
-        .success { color: #86efac; }
-        #user-info { margin-top: 8px; }
-        #chat-log {
-            background: rgba(255, 255, 255, 0.03);
-            border: 1px solid rgba(255, 255, 255, 0.07);
-            border-radius: 10px;
-            padding: 12px 14px;
-            min-height: 130px;
-            max-height: 240px;
-            overflow-y: auto;
-            margin: 10px 0;
-            font-size: 0.93rem;
-        }
-        .msg { margin: 6px 0; }
-        .msg.user { color: #c7d2fe; }
-        .msg.ai { color: #7dd3fc; }
-    </style>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>cop_scanner_v3.1.9</title>
+<style>
+  body {
+    margin: 0;
+    background: #1a1a1a;
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 100vh;
+  }
+  .phone {
+    width: 340px;
+    height: 680px;
+    background: #000;
+    border-radius: 40px;
+    padding: 12px;
+    box-shadow: 0 20px 60px rgba(0,0,0,0.6);
+  }
+  .screen {
+    background: #f5f5f7;
+    height: 100%;
+    border-radius: 32px;
+    overflow: hidden;
+    display: flex;
+    flex-direction: column;
+    color: #111;
+  }
+  .header {
+    background: #fff;
+    padding: 16px 20px 12px;
+    border-bottom: 1px solid #e0e0e0;
+    font-weight: 600;
+    font-size: 17px;
+    text-align: center;
+    position: relative;
+  }
+  .back {
+    position: absolute;
+    left: 16px;
+    color: #007aff;
+    font-size: 18px;
+  }
+  .content {
+    flex: 1;
+    padding: 24px 20px;
+    text-align: center;
+  }
+  .icon {
+    width: 72px;
+    height: 72px;
+    background: #ff9500;
+    border-radius: 16px;
+    margin: 0 auto 16px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    font-size: 36px;
+  }
+  .title {
+    font-size: 20px;
+    font-weight: 600;
+    margin-bottom: 6px;
+  }
+  .version {
+    color: #666;
+    font-size: 15px;
+    margin-bottom: 24px;
+  }
+  .info-label {
+    text-align: left;
+    font-size: 13px;
+    color: #888;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+    margin-bottom: 6px;
+  }
+  .info-box {
+    background: #fff;
+    border-radius: 12px;
+    padding: 16px;
+    text-align: left;
+    font-size: 15px;
+    line-height: 1.45;
+    color: #222;
+    box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    margin-bottom: 20px;
+  }
+  .gov-link {
+    display: inline-block;
+    background: #1d70b8;
+    color: #fff;
+    text-decoration: none;
+    padding: 12px 20px;
+    border-radius: 10px;
+    font-weight: 600;
+    font-size: 15px;
+  }
+  .gov-link:hover { background: #155a96; }
+  .note {
+    font-size: 12px;
+    color: #888;
+    margin-top: 16px;
+    line-height: 1.4;
+  }
+  .footer {
+    padding: 16px;
+    text-align: center;
+    color: #007aff;
+    font-size: 17px;
+    font-weight: 500;
+    border-top: 1px solid #e0e0e0;
+    background: #fff;
+  }
+</style>
 </head>
 <body>
-    <header>
-        <h1>Puter AI</h1>
-        <p class="subtitle">cop_scanner_v3.1.9 · GOV.UK</p>
-        <div class="badge">Internet Session</div>
-        <div id="live-timestamp">TIMESTAMP: loading...</div>
-    </header>
+  <div class="phone">
+    <div class="screen">
+      <div class="header">
+        <span class="back">‹</span>
+        Plugin
+      </div>
+      <div class="content">
+        <div class="icon">📻</div>
+        <div class="title">cop_scanner_v3.1.9</div>
+        <div class="version">Version 3.1.9</div>
 
-    <div class="card">
-        <h2>Sign Up & Sign In</h2>
-        <div class="auth-forms">
-            <form id="signup-form">
-                <h3>Sign Up</h3>
-                <input type="email" id="signup-email" placeholder="Email" required>
-                <input type="password" id="signup-password" placeholder="Password (min 6 characters)" required>
-                <button type="submit">Create Account</button>
-            </form>
-            <form id="signin-form">
-                <h3>Sign In</h3>
-                <input type="email" id="signin-email" placeholder="Email" required>
-                <input type="password" id="signin-password" placeholder="Password" required>
-                <button type="submit">Sign In</button>
-            </form>
+        <div class="info-label">Information</div>
+        <div class="info-box">
+          encrypted radio scanner that picks up frequencies from police comms
         </div>
-        <button id="signout-btn" style="display:none;">Sign Out</button>
-        <div id="status"></div>
-        <div id="user-info" style="display:none;"></div>
+
+        <a class="gov-link" href="https://www.gov.uk/report-crime" target="_blank" rel="noopener">
+          Report a crime on GOV.UK
+        </a>
+        <div class="note">
+          This is a GTA VI game item only.<br>
+          For real UK police or crime reporting, use the official GOV.UK link above.
+        </div>
+      </div>
+      <div class="footer">Done</div>
     </div>
-
-    <div class="card">
-        <h2>cop_scanner_v3.1.9</h2>
-        <p>Encrypted radio scanner plugin installed by Cal Hampton on Jason’s (and Lucia’s) phone during the Chapter 1 mission <strong>Unwanted Attention</strong>.</p>
-        <ul>
-            <li>Listens to nearby police radio traffic</li>
-            <li>Notifies of dispatch areas</li>
-            <li>Found in: <strong>Settings → Third-Party Plugins → cop_scanner_v3.1.9</strong></li>
-            <li>In-game description: “encrypted radio scanner that picks up frequencies from police comms”</li>
-        </ul>
-        <p>No on/off switch — runs in the background once installed.</p>
-    </div>
-
-    <div class="card gov">
-        <h2>GOV.UK AI Tools</h2>
-        <h3>GOV.UK Chat</h3>
-        <p>Official AI tool in the free GOV.UK app. Answers plain-language questions using official GOV.UK content (including benefits).</p>
-        <h3>DWP Machine Learning</h3>
-        <p>AI models support human staff on fraud and error detection. They do not make final decisions on claims or payments.</p>
-        <ul>
-            <li>Flags higher-risk Universal Credit Advances for review</li>
-            <li>Helps select cases for Targeted Case Reviews</li>
-            <li>Human decision makers remain in control</li>
-        </ul>
-    </div>
-
-    <h2>Universal Credit Standard Allowance – 2026/27 (monthly)</h2>
-    <table>
-        <tr><th>Situation</th><th>Monthly amount</th></tr>
-        <tr><td>Single, under 25</td><td>£338.58</td></tr>
-        <tr><td>Single, 25 or over</td><td>£424.90</td></tr>
-        <tr><td>Couple, both under 25</td><td>£528.34</td></tr>
-        <tr><td>Couple, one or both 25 or over</td><td>£666.97</td></tr>
-    </table>
-
-    <div class="note">
-        <strong>Note:</strong> cop_scanner_v3.1.9 is a fictional GTA 6 feature. Universal Credit and the AI tools are real UK government services. There is no connection between them. This is not official advice.
-    </div>
-
-    <div class="card">
-        <h2>Puter AI Session</h2>
-        <p>Open a session. Ask about the scanner, rates, or GOV.UK tools.</p>
-        <div id="chat-log"></div>
-        <input type="text" id="ai-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()">
-        <button onclick="sendMessage()">Send</button>
-    </div>
-
-    <h2>Official Links</h2>
-    <ul>
-        <li><a href="https://www.gov.uk/universal-credit" target="_blank" rel="noopener">Universal Credit – GOV.UK</a></li>
-        <li><a href="https://www.gov.uk/sign-in-universal-credit" target="_blank" rel="noopener">Sign in to Universal Credit</a></li>
-        <li><a href="https://www.gov.uk/benefits-calculators" target="_blank" rel="noopener">Benefits calculators</a></li>
-        <li><a href="https://www.gov.uk" target="_blank" rel="noopener">GOV.UK</a></li>
-    </ul>
-
-    <div class="warning">
-        Always use official GOV.UK websites. Never pay third-party sites offering to apply for Universal Credit.
-    </div>
-
-    <footer>
-        <p>Unofficial Puter AI interface · GTA 6 content is in-game only · Data from public GOV.UK / DWP sources</p>
-        <p>2026/27 rates · Not official advice — check gov.uk</p>
-    </footer>
-
-    <script type="module">
-        import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
-        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-auth.js";
-        import { getDatabase, ref, set, update, onValue } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-database.js";
-
-        const firebaseConfig = {
-            apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
-            authDomain: "rootdonate-61e61.firebaseapp.com",
-            databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
-            projectId: "rootdonate-61e61",
-            storageBucket: "rootdonate-61e61.firebasestorage.app",
-            messagingSenderId: "754240963907",
-            appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
-            measurementId: "G-0SC5R5ELT1"
-        };
-
-        const app = initializeApp(firebaseConfig);
-        const auth = getAuth(app);
-        const db = getDatabase(app);
-
-        const statusEl = document.getElementById("status");
-        const userInfoEl = document.getElementById("user-info");
-        const signoutBtn = document.getElementById("signout-btn");
-
-        function showStatus(msg, isError = false) {
-            statusEl.textContent = msg;
-            statusEl.className = isError ? "error" : "success";
-        }
-
-        document.getElementById("signup-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const email = document.getElementById("signup-email").value;
-            const password = document.getElementById("signup-password").value;
-            try {
-                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
-                const user = userCredential.user;
-                const now = Date.now();
-                await set(ref(db, "users/" + user.uid), { email, createdAt: now, lastLogin: now });
-                showStatus("Account created. Timestamp: " + now);
-            } catch (error) {
-                showStatus(error.message, true);
-            }
-        });
-
-        document.getElementById("signin-form").addEventListener("submit", async (e) => {
-            e.preventDefault();
-            const email = document.getElementById("signin-email").value;
-            const password = document.getElementById("signin-password").value;
-            try {
-                const userCredential = await signInWithEmailAndPassword(auth, email, password);
-                const user = userCredential.user;
-                const now = Date.now();
-                await update(ref(db, "users/" + user.uid), { lastLogin: now });
-                showStatus("Signed in. Last login: " + now);
-            } catch (error) {
-                showStatus(error.message, true);
-            }
-        });
-
-        signoutBtn.addEventListener("click", () => signOut(auth));
-
-        onAuthStateChanged(auth, (user) => {
-            if (user) {
-                signoutBtn.style.display = "block";
-                userInfoEl.style.display = "block";
-                onValue(ref(db, "users/" + user.uid), (snapshot) => {
-                    const data = snapshot.val();
-                    if (data) {
-                        userInfoEl.innerHTML = `
-                            <h3>Account</h3>
-                            <p><strong>Email:</strong> ${data.email}</p>
-                            <p><strong>Created:</strong> ${new Date(data.createdAt).toLocaleString()}</p>
-                            <p><strong>Last login:</strong> ${new Date(data.lastLogin).toLocaleString()}</p>
-                        `;
-                    }
-                });
-            } else {
-                signoutBtn.style.display = "none";
-                userInfoEl.style.display = "none";
-                userInfoEl.innerHTML = "";
-            }
-        });
-    </script>
-
-    <script>
-        function updateTimestamp() {
-            const now = Date.now();
-            document.getElementById("live-timestamp").textContent = "TIMESTAMP: " + now + " · " + new Date(now).toLocaleString();
-        }
-        updateTimestamp();
-        setInterval(updateTimestamp, 1000);
-
-        const chatLog = document.getElementById("chat-log");
-        const input = document.getElementById("ai-input");
-
-        function addMessage(text, isUser) {
-            const div = document.createElement("div");
-            div.className = "msg " + (isUser ? "user" : "ai");
-            div.textContent = (isUser ? "You: " : "AI: ") + text;
-            chatLog.appendChild(div);
-            chatLog.scrollTop = chatLog.scrollHeight;
-        }
-
-        function getReply(q) {
-            const lower = q.toLowerCase();
-            const now = Date.now();
-
-            if (lower.includes("scanner") || lower.includes("cop") || lower.includes("plugin") || lower.includes("gta")) {
-                return "cop_scanner_v3.1.9 is a fictional GTA 6 phone plugin. Cal Hampton installs it during Chapter 1 mission Unwanted Attention. It listens to nearby police radio and shows dispatch alerts. Find it in Settings → Third-Party Plugins. No on/off switch.";
-            }
-            if (lower.includes("under 25") || lower.includes("338")) return "Single under 25: £338.58 per month (2026/27 standard allowance).";
-            if (lower.includes("25 or over") || lower.includes("424")) return "Single 25 or over: £424.90 per month (2026/27 standard allowance).";
-            if (lower.includes("couple") && (lower.includes("under") || lower.includes("528"))) return "Couple, both under 25: £528.34 per month (2026/27 standard allowance).";
-            if (lower.includes("couple") || lower.includes("666")) return "Couple, one or both 25 or over: £666.97 per month (2026/27 standard allowance).";
-            if (lower.includes("gov.uk") || lower.includes("chat") || lower.includes("ai tool") || lower.includes("dwp")) {
-                return "GOV.UK Chat is the official AI in the free GOV.UK app. It uses official content to answer questions. DWP machine learning supports staff on fraud checks — humans decide outcomes.";
-            }
-            if (lower.includes("official") || lower.includes("link") || lower.includes("claim") || lower.includes("apply")) {
-                return "Use official GOV.UK only. Universal Credit: https://www.gov.uk/universal-credit. This page is unofficial.";
-            }
-            if (lower.includes("hello") || lower.includes("hi") || lower.includes("hey")) return "Hello. How can I help with the scanner, rates, or GOV.UK tools?";
-            if (lower.includes("time") || lower.includes("date") || lower.includes("timestamp") || lower.includes("now")) return "Current timestamp: " + now;
-
-            return "I can help with the GTA 6 cop scanner, 2026/27 Universal Credit rates, or official GOV.UK AI tools. What would you like to know?";
-        }
-
-        function sendMessage() {
-            const text = input.value.trim();
-            if (!text) return;
-            addMessage(text, true);
-            input.value = "";
-            setTimeout(() => addMessage(getReply(text), false), 180);
-        }
-
-        addMessage("Puter AI session ready. Ask about the scanner or GOV.UK tools.", false);
-    </script>
+  </div>
 </body>
 </html>
