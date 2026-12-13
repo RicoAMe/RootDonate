@@ -3,180 +3,148 @@
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Internet AI · cop_scanner_v3.1.9 + GOV.UK</title>
+    <title>Internet AI</title>
     <style>
         * { box-sizing: border-box; }
         body {
             font-family: system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
-            max-width: 920px;
+            max-width: 900px;
             margin: 0 auto;
-            padding: 24px 16px 48px;
+            padding: 20px 16px 48px;
             background: #070b12;
             background-image:
-                radial-gradient(ellipse at 15% 25%, rgba(56, 189, 248, 0.09) 0%, transparent 50%),
-                radial-gradient(ellipse at 85% 75%, rgba(167, 139, 250, 0.07) 0%, transparent 50%);
-            color: #e2e8f0;
+                radial-gradient(ellipse at 15% 20%, rgba(100, 200, 255, 0.07) 0%, transparent 50%),
+                radial-gradient(ellipse at 85% 80%, rgba(170, 100, 255, 0.06) 0%, transparent 50%);
+            color: #e8eef6;
             line-height: 1.6;
             min-height: 100vh;
         }
         header {
             text-align: center;
-            padding: 40px 24px 32px;
+            padding: 36px 20px 28px;
             background: rgba(255, 255, 255, 0.035);
-            border: 1px solid rgba(56, 189, 248, 0.15);
-            border-radius: 22px;
-            margin-bottom: 32px;
-            backdrop-filter: blur(16px);
+            border: 1px solid rgba(125, 211, 252, 0.15);
+            border-radius: 20px;
+            margin-bottom: 28px;
+            backdrop-filter: blur(14px);
         }
         header h1 {
             margin: 0;
-            font-size: 2.35rem;
+            font-size: 2.3rem;
             font-weight: 700;
-            letter-spacing: -0.4px;
-            background: linear-gradient(90deg, #38bdf8, #a78bfa);
+            background: linear-gradient(90deg, #7dd3fc, #c4b5fd);
             -webkit-background-clip: text;
             -webkit-text-fill-color: transparent;
             background-clip: text;
         }
-        .subtitle { color: #94a3b8; margin: 8px 0 0; font-size: 1.05rem; }
+        .subtitle { color: #94a3b8; margin: 6px 0 0; }
         .badge {
             display: inline-block;
-            background: rgba(56, 189, 248, 0.1);
+            background: rgba(125, 211, 252, 0.1);
             color: #7dd3fc;
-            padding: 6px 18px;
+            padding: 5px 16px;
             border-radius: 999px;
             font-weight: 600;
-            font-size: 0.86rem;
-            margin-top: 16px;
-            border: 1px solid rgba(56, 189, 248, 0.25);
+            font-size: 0.84rem;
+            margin-top: 14px;
+            border: 1px solid rgba(125, 211, 252, 0.25);
         }
         #live-timestamp {
             font-family: ui-monospace, monospace;
-            font-size: 0.9rem;
+            font-size: 0.88rem;
             color: #7dd3fc;
-            margin: 16px 0 0;
-            opacity: 0.9;
+            margin: 14px 0 0;
         }
         h2 {
             color: #e2e8f0;
-            font-size: 1.5rem;
-            font-weight: 650;
-            margin: 2.6em 0 0.7em;
-            padding-bottom: 8px;
-            border-bottom: 1px solid rgba(56, 189, 248, 0.15);
+            font-size: 1.45rem;
+            margin: 2.4em 0 0.6em;
+            padding-bottom: 6px;
+            border-bottom: 1px solid rgba(255, 255, 255, 0.08);
         }
         .card {
             background: rgba(255, 255, 255, 0.04);
-            border: 1px solid rgba(56, 189, 248, 0.12);
-            border-radius: 18px;
-            padding: 24px;
-            margin: 20px 0;
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 16px;
+            padding: 22px;
+            margin: 18px 0;
             backdrop-filter: blur(10px);
         }
-        .card.gov { border-color: rgba(167, 139, 250, 0.2); }
-        .card h3 { margin-top: 0; color: #c4b5fd; font-size: 1.2rem; }
-        .card.gov h3 { color: #a78bfa; }
+        .card.gov { border-color: rgba(125, 211, 252, 0.22); }
+        .card h3 { margin-top: 0; color: #c4b5fd; }
+        .card.gov h3 { color: #7dd3fc; }
         table {
             width: 100%;
             border-collapse: collapse;
-            margin: 1.6em 0;
+            margin: 1.5em 0;
             background: rgba(255, 255, 255, 0.03);
-            border-radius: 14px;
+            border-radius: 12px;
             overflow: hidden;
-            border: 1px solid rgba(56, 189, 248, 0.1);
         }
-        th, td {
-            padding: 14px 16px;
-            text-align: left;
-            border-bottom: 1px solid rgba(255, 255, 255, 0.07);
-        }
-        th { background: rgba(56, 189, 248, 0.15); color: #e0f2fe; font-weight: 600; }
+        th, td { padding: 13px 15px; text-align: left; border-bottom: 1px solid rgba(255, 255, 255, 0.07); }
+        th { background: rgba(125, 211, 252, 0.12); color: #e0f2fe; }
         a { color: #7dd3fc; text-decoration: none; }
         a:hover { text-decoration: underline; }
         .note, .warning {
             background: rgba(255, 255, 255, 0.04);
-            border-left: 4px solid #a78bfa;
-            padding: 16px 18px;
-            margin: 22px 0;
-            border-radius: 14px;
-        }
-        .warning {
-            border-left-color: #f87171;
-            background: rgba(248, 113, 113, 0.06);
-        }
-        footer {
-            text-align: center;
-            margin-top: 60px;
-            color: #64748b;
-            font-size: 0.88rem;
-        }
-        .auth-forms {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 20px;
+            border-left: 4px solid #c4b5fd;
+            padding: 15px 17px;
             margin: 20px 0;
+            border-radius: 12px;
         }
-        @media (max-width: 700px) {
-            .auth-forms { grid-template-columns: 1fr; }
-            header h1 { font-size: 2rem; }
-        }
+        .warning { border-left-color: #f87171; background: rgba(248, 113, 113, 0.06); }
+        footer { text-align: center; margin-top: 52px; color: #64748b; font-size: 0.87rem; }
+        .auth-forms { display: grid; grid-template-columns: 1fr 1fr; gap: 16px; margin: 16px 0; }
+        @media (max-width: 700px) { .auth-forms { grid-template-columns: 1fr; } }
         input, button {
             width: 100%;
-            padding: 13px 16px;
-            margin: 8px 0;
-            border-radius: 12px;
+            padding: 12px 14px;
+            margin: 7px 0;
+            border-radius: 10px;
             font-size: 1rem;
         }
         input {
-            background: rgba(7, 11, 18, 0.6);
-            color: #e2e8f0;
-            border: 1px solid rgba(56, 189, 248, 0.2);
+            background: rgba(7, 11, 18, 0.65);
+            color: #e8eef6;
+            border: 1px solid rgba(255, 255, 255, 0.12);
         }
-        input:focus {
-            outline: none;
-            border-color: #38bdf8;
-            box-shadow: 0 0 0 3px rgba(56, 189, 248, 0.18);
-        }
+        input:focus { outline: none; border-color: #7dd3fc; box-shadow: 0 0 0 3px rgba(125, 211, 252, 0.18); }
         button {
             background: linear-gradient(135deg, #38bdf8, #a78bfa);
             color: #070b12;
             font-weight: 700;
             border: none;
             cursor: pointer;
-            transition: transform 0.15s ease, filter 0.15s ease;
+            transition: filter 0.15s ease, transform 0.1s ease;
         }
-        button:hover {
-            transform: translateY(-1px);
-            filter: brightness(1.08);
-        }
-        #signout-btn { max-width: 200px; background: #334155; color: #e2e8f0; }
-        #status {
-            margin: 16px 0;
-            padding: 12px 14px;
-            background: rgba(255, 255, 255, 0.04);
-            border-radius: 12px;
-            border: 1px solid rgba(56, 189, 248, 0.1);
-        }
+        button:hover { filter: brightness(1.1); transform: translateY(-1px); }
+        #signout-btn { max-width: 190px; background: #334155; color: #e8eef6; }
+        #status { margin: 14px 0; padding: 11px 14px; background: rgba(255, 255, 255, 0.04); border-radius: 10px; }
         .error { color: #fca5a5; }
         .success { color: #86efac; }
-        #user-info { margin-top: 12px; }
-        #ai-chat { margin-top: 16px; }
-        #ai-input { width: 100%; }
-        #ai-response {
-            background: rgba(255, 255, 255, 0.04);
-            padding: 16px 18px;
-            border-radius: 14px;
-            margin-top: 12px;
-            min-height: 52px;
-            border: 1px solid rgba(56, 189, 248, 0.12);
+        #user-info { margin-top: 10px; }
+        #chat-log {
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.08);
+            border-radius: 12px;
+            padding: 14px;
+            min-height: 120px;
+            max-height: 280px;
+            overflow-y: auto;
+            margin: 12px 0;
+            font-size: 0.95rem;
         }
+        .msg { margin: 8px 0; }
+        .msg.user { color: #c4b5fd; }
+        .msg.ai { color: #7dd3fc; }
+        #ai-input { width: 100%; }
     </style>
 </head>
 <body>
     <header>
         <h1>Internet AI</h1>
-        <p class="subtitle">cop_scanner_v3.1.9 + GOV.UK</p>
-        <div class="badge">Combined Interface</div>
+        <p class="subtitle">Session Interface</p>
+        <div class="badge">cop_scanner_v3.1.9 + GOV.UK</div>
         <div id="live-timestamp">TIMESTAMP: loading...</div>
     </header>
 
@@ -202,7 +170,7 @@
     </div>
 
     <div class="card">
-        <h2>cop_scanner_v3.1.9 (GTA 6)</h2>
+        <h2>cop_scanner_v3.1.9</h2>
         <p>Encrypted radio scanner plugin installed by Cal Hampton on Jason’s (and Lucia’s) phone during the Chapter 1 mission <strong>Unwanted Attention</strong>.</p>
         <ul>
             <li>Listens to nearby police radio traffic</li>
@@ -210,19 +178,19 @@
             <li>Found in: <strong>Settings → Third-Party Plugins → cop_scanner_v3.1.9</strong></li>
             <li>In-game description: “encrypted radio scanner that picks up frequencies from police comms”</li>
         </ul>
-        <p>No on/off switch — runs continuously in the background once installed.</p>
+        <p>No on/off switch — runs in the background once installed.</p>
     </div>
 
     <div class="card gov">
-        <h2>GOV.UK Internet AI</h2>
+        <h2>GOV.UK AI Tools</h2>
         <h3>GOV.UK Chat</h3>
-        <p>Official AI tool in the free GOV.UK app. Answers plain-language questions using official GOV.UK content, including benefits information.</p>
+        <p>Official AI tool in the free GOV.UK app. Answers plain-language questions using official GOV.UK content (including benefits).</p>
         <h3>DWP Machine Learning</h3>
-        <p>AI models support human staff on fraud and error detection. They do not make final decisions on claims or payments.</p>
+        <p>AI models support human staff on fraud and error detection. They do not make final decisions.</p>
         <ul>
             <li>Flags higher-risk Universal Credit Advances for review</li>
             <li>Helps select cases for Targeted Case Reviews</li>
-            <li>Human decision makers remain in full control</li>
+            <li>Human decision makers remain in control</li>
         </ul>
     </div>
 
@@ -236,17 +204,15 @@
     </table>
 
     <div class="note">
-        <strong>Clearance:</strong> cop_scanner_v3.1.9 is a fictional GTA 6 feature. Universal Credit and the AI tools are real UK government services. There is no connection between them. This is not official advice.
+        <strong>Note:</strong> cop_scanner_v3.1.9 is a fictional GTA 6 feature. Universal Credit and the listed AI tools are real UK government services. No connection exists between them. This is not official advice.
     </div>
 
     <div class="card">
-        <h2>Internet AI Query</h2>
-        <p>Ask about the scanner, rates, or GOV.UK AI tools. Responses include a live timestamp.</p>
-        <div id="ai-chat">
-            <input type="text" id="ai-input" placeholder="e.g. single under 25 rate or scanner location">
-            <button onclick="answerQuestion()">Ask</button>
-            <div id="ai-response"></div>
-        </div>
+        <h2>Internet AI Session</h2>
+        <p>Start a conversation. Ask about the scanner, rates, or GOV.UK tools.</p>
+        <div id="chat-log"></div>
+        <input type="text" id="ai-input" placeholder="Type a message..." onkeydown="if(event.key==='Enter') sendMessage()">
+        <button onclick="sendMessage()">Send</button>
     </div>
 
     <h2>Official Links</h2>
@@ -254,16 +220,16 @@
         <li><a href="https://www.gov.uk/universal-credit" target="_blank" rel="noopener">Universal Credit – GOV.UK</a></li>
         <li><a href="https://www.gov.uk/sign-in-universal-credit" target="_blank" rel="noopener">Sign in to Universal Credit</a></li>
         <li><a href="https://www.gov.uk/benefits-calculators" target="_blank" rel="noopener">Benefits calculators</a></li>
-        <li><a href="https://www.gov.uk" target="_blank" rel="noopener">GOV.UK homepage</a></li>
+        <li><a href="https://www.gov.uk" target="_blank" rel="noopener">GOV.UK</a></li>
     </ul>
 
     <div class="warning">
-        Always use official GOV.UK websites for claims and account access. Never pay third-party sites that offer to apply for Universal Credit.
+        Always use official GOV.UK websites. Never pay third-party sites offering to apply for Universal Credit.
     </div>
 
     <footer>
-        <p>Unofficial combined interface · GTA 6 content is in-game only · Information from public GOV.UK / DWP sources</p>
-        <p>2026/27 rates · Not official advice — always check gov.uk</p>
+        <p>Unofficial Internet AI interface · GTA 6 content is in-game only · Data from public GOV.UK / DWP sources</p>
+        <p>2026/27 rates · Not official advice — check gov.uk</p>
     </footer>
 
     <script type="module">
@@ -303,11 +269,7 @@
                 const userCredential = await createUserWithEmailAndPassword(auth, email, password);
                 const user = userCredential.user;
                 const now = Date.now();
-                await set(ref(db, "users/" + user.uid), {
-                    email: email,
-                    createdAt: now,
-                    lastLogin: now
-                });
+                await set(ref(db, "users/" + user.uid), { email, createdAt: now, lastLogin: now });
                 showStatus("Account created. Timestamp: " + now);
             } catch (error) {
                 showStatus(error.message, true);
@@ -335,8 +297,7 @@
             if (user) {
                 signoutBtn.style.display = "block";
                 userInfoEl.style.display = "block";
-                const userRef = ref(db, "users/" + user.uid);
-                onValue(userRef, (snapshot) => {
+                onValue(ref(db, "users/" + user.uid), (snapshot) => {
                     const data = snapshot.val();
                     if (data) {
                         userInfoEl.innerHTML = `
@@ -344,7 +305,6 @@
                             <p><strong>Email:</strong> ${data.email}</p>
                             <p><strong>Created:</strong> ${new Date(data.createdAt).toLocaleString()}</p>
                             <p><strong>Last login:</strong> ${new Date(data.lastLogin).toLocaleString()}</p>
-                            <p><small>createdAt: ${data.createdAt} | lastLogin: ${data.lastLogin}</small></p>
                         `;
                     }
                 });
@@ -364,32 +324,49 @@
         updateTimestamp();
         setInterval(updateTimestamp, 1000);
 
-        function answerQuestion() {
-            const q = document.getElementById("ai-input").value.toLowerCase();
-            const resp = document.getElementById("ai-response");
-            const now = Date.now();
-            let answer = "Ask about the GTA 6 cop scanner, 2026/27 Universal Credit standard allowances, or the official GOV.UK / DWP AI tools.";
+        const chatLog = document.getElementById("chat-log");
+        const input = document.getElementById("ai-input");
 
-            if (q.includes("scanner") || q.includes("cop") || q.includes("plugin") || q.includes("gta")) {
-                answer = "cop_scanner_v3.1.9 is a fictional GTA 6 phone plugin. Cal Hampton installs it on Jason’s phone during the Chapter 1 mission Unwanted Attention. It listens to nearby police radio and provides dispatch notifications. Find it in Settings → Third-Party Plugins. There is no on/off switch.";
-            } else if (q.includes("under 25") || q.includes("single under") || q.includes("338")) {
-                answer = "Single under 25: £338.58 per month (2026/27 standard allowance).";
-            } else if (q.includes("25 or over") || q.includes("single 25") || q.includes("424")) {
-                answer = "Single 25 or over: £424.90 per month (2026/27 standard allowance).";
-            } else if (q.includes("couple") && (q.includes("under 25") || q.includes("both under") || q.includes("528"))) {
-                answer = "Couple, both under 25: £528.34 per month (2026/27 standard allowance).";
-            } else if (q.includes("couple") || q.includes("666") || q.includes("one or both 25")) {
-                answer = "Couple, one or both 25 or over: £666.97 per month (2026/27 standard allowance).";
-            } else if (q.includes("gov.uk chat") || q.includes("govuk chat") || q.includes("ai tool") || q.includes("chatbot")) {
-                answer = "GOV.UK Chat is the official AI tool in the free GOV.UK app. It answers questions using official content. DWP uses machine-learning models to support (not replace) human staff on Universal Credit Advances and Targeted Case Reviews.";
-            } else if (q.includes("official") || q.includes("link") || q.includes("claim") || q.includes("apply")) {
-                answer = "Always use official GOV.UK sites. Universal Credit: https://www.gov.uk/universal-credit. Sign in: https://www.gov.uk/sign-in-universal-credit. This page is unofficial and not advice.";
-            } else if (q.includes("date") || q.includes("now") || q.includes("time") || q.includes("timestamp")) {
-                answer = "Current timestamp: " + now;
-            }
-
-            resp.innerHTML = answer + "<br><small>Timestamp: " + now + "</small>";
+        function addMessage(text, isUser) {
+            const div = document.createElement("div");
+            div.className = "msg " + (isUser ? "user" : "ai");
+            div.textContent = (isUser ? "You: " : "AI: ") + text;
+            chatLog.appendChild(div);
+            chatLog.scrollTop = chatLog.scrollHeight;
         }
+
+        function getReply(q) {
+            const lower = q.toLowerCase();
+            const now = Date.now();
+
+            if (lower.includes("scanner") || lower.includes("cop") || lower.includes("plugin") || lower.includes("gta")) {
+                return "cop_scanner_v3.1.9 is a fictional GTA 6 phone plugin. Cal Hampton installs it during Chapter 1 mission Unwanted Attention. It listens to nearby police radio and shows dispatch alerts. Find it in Settings → Third-Party Plugins. No on/off switch.";
+            }
+            if (lower.includes("under 25") || lower.includes("338")) return "Single under 25: £338.58 per month (2026/27 standard allowance).";
+            if (lower.includes("25 or over") || lower.includes("424")) return "Single 25 or over: £424.90 per month (2026/27 standard allowance).";
+            if (lower.includes("couple") && (lower.includes("under") || lower.includes("528"))) return "Couple, both under 25: £528.34 per month (2026/27 standard allowance).";
+            if (lower.includes("couple") || lower.includes("666")) return "Couple, one or both 25 or over: £666.97 per month (2026/27 standard allowance).";
+            if (lower.includes("gov.uk") || lower.includes("chat") || lower.includes("ai tool") || lower.includes("dwp")) {
+                return "GOV.UK Chat is the official AI in the free GOV.UK app. It answers questions from official content. DWP machine learning supports staff on fraud checks — humans make the final decisions.";
+            }
+            if (lower.includes("official") || lower.includes("link") || lower.includes("claim") || lower.includes("apply")) {
+                return "Use official GOV.UK only. Universal Credit: https://www.gov.uk/universal-credit. This page is unofficial.";
+            }
+            if (lower.includes("hello") || lower.includes("hi") || lower.includes("hey")) return "Hello. How can I help with the scanner, rates, or GOV.UK tools?";
+            if (lower.includes("time") || lower.includes("date") || lower.includes("timestamp")) return "Current timestamp: " + now;
+
+            return "I can talk about the GTA 6 cop scanner, 2026/27 Universal Credit rates, or official GOV.UK AI tools. What would you like to know?";
+        }
+
+        function sendMessage() {
+            const text = input.value.trim();
+            if (!text) return;
+            addMessage(text, true);
+            input.value = "";
+            setTimeout(() => addMessage(getReply(text), false), 300);
+        }
+
+        addMessage("Session started. Ask me anything about the scanner or GOV.UK tools.", false);
     </script>
 </body>
 </html>
