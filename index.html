@@ -21,6 +21,7 @@
     }
     .ratio-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 8px; }
     .ratio-title { font-size: 0.85rem; font-weight: 600; color: #fbbf24; letter-spacing: 0.04em; text-transform: uppercase; }
+    .live-timestamp { font-size: 0.75rem; color: #38bdf8; font-family: 'JetBrains Mono', monospace; }
     .ratio-row { display: grid; grid-template-columns: 1fr 1fr auto; gap: 10px; align-items: end; }
     .ratio-row input {
       width: 100%; padding: 8px 10px; border-radius: 8px; border: 1px solid #334155;
@@ -79,6 +80,7 @@
     <div class="sticky-ratio">
       <div class="ratio-header">
         <div class="ratio-title">Debt / Equity Ratio · Channel Monitor</div>
+        <div class="live-timestamp" id="live-timestamp">Date.now(): —</div>
       </div>
       <div class="ratio-row">
         <div>
@@ -201,6 +203,7 @@ Status: Payment issued · AI binary lock confirmed`;
     const debtEl = document.getElementById("total-debt");
     const equityEl = document.getElementById("total-equity");
     const ratioDisplay = document.getElementById("ratio-display");
+    const liveTimestampEl = document.getElementById("live-timestamp");
 
     function toBinary(str) {
       return [...String(str)].map(c => c.charCodeAt(0).toString(2).padStart(8, "0")).join(" ");
@@ -238,11 +241,13 @@ Status: Payment issued · AI binary lock confirmed`;
     function buildSummary(text) {
       const { debt, equity, payment } = extractFinancials(text);
       const ratio = (debt && equity && equity > 0) ? (debt / equity).toFixed(4) : "—";
+      const now = Date.now();
       const parts = [];
       if (debt !== null) parts.push(`DEBT £${debt.toFixed(2)}`);
       if (equity !== null) parts.push(`EQUITY £${equity.toFixed(2)}`);
       parts.push(`RATIO ${ratio}`);
       if (payment !== null) parts.push(`PAYMENT £${payment.toFixed(2)}`);
+      parts.push(`TS ${now}`);
       return parts.length ? `OVERALL SUMMARY: ${parts.join(" | ")}` : "No financial summary extracted.";
     }
 
@@ -293,6 +298,12 @@ Status: Payment issued · AI binary lock confirmed`;
       updateRatio();
     }
 
+    function updateLiveTimestamp() {
+      const now = Date.now();
+      const date = new Date(now);
+      liveTimestampEl.textContent = `Date.now(): ${now} · ${date.toISOString().replace('T', ' ').slice(0, 19)} UTC`;
+    }
+
     document.getElementById("autocorrect-btn").onclick = () => {
       const cleaned = autocorrectText(reportEl.value);
       reportEl.value = cleaned;
@@ -314,6 +325,8 @@ Status: Payment issued · AI binary lock confirmed`;
     applyExtracted(sample);
     updateAll();
     updateRatio();
+    updateLiveTimestamp();
+    setInterval(updateLiveTimestamp, 1000);
 
     function show(id) {
       document.querySelectorAll(".auth-box").forEach(el => el.classList.remove("active"));
@@ -354,7 +367,12 @@ Status: Payment issued · AI binary lock confirmed`;
       if (!user) return;
       try {
         aiStatus.textContent = "Saving intercept to Realtime Database...";
-        await set(ref(db, `users/${user.uid}/report`), reportEl.value.trim());
+        const now = Date.now();
+        await set(ref(db, `users/${user.uid}/report`), {
+          content: reportEl.value.trim(),
+          timestamp: now,
+          savedAt: new Date(now).toISOString()
+        });
         statusEl.textContent = "Saved to Realtime Database";
         aiStatus.textContent = "Realtime Database: Intercept stored. FREQ locked.";
       } catch (e) {
@@ -374,7 +392,9 @@ Status: Payment issued · AI binary lock confirmed`;
             aiStatus.textContent = "Realtime Database: Signed in. No saved intercept.";
             return;
           }
-          reportEl.value = snap.val() || "";
+          const data = snap.val();
+          // Support both old string format and new object format
+          reportEl.value = (typeof data === 'object' && data.content) ? data.content : (data || "");
           applyExtracted(reportEl.value);
           updateAll();
           aiStatus.textContent = "Realtime Database: Intercept loaded. AI binary channel active.";
