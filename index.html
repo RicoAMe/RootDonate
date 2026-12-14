@@ -1,0 +1,91 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>RootDonate</title>
+<style>
+  body { font-family: monospace; background: #111; color: #0f0; padding: 20px; }
+  #hud { border: 2px solid #0f0; padding: 15px; margin-bottom: 20px; min-height: 60px; }
+  #radio { color: #ff0; margin-top: 10px; }
+  button { background: #222; color: #0f0; border: 1px solid #0f0; padding: 8px 16px; margin: 5px; cursor: pointer; }
+  button:hover { background: #0f0; color: #000; }
+  .unlocked { color: #0f0; }
+  .locked { color: #f00; }
+</style>
+</head>
+<body>
+
+<h2>RootDonate</h2>
+<div>
+  Status: <span id="status" class="locked">LOCKED</span><br>
+  Controller Audio: <span id="audioStatus">ON</span>
+</div>
+
+<div id="hud">Waiting for dispatch...</div>
+<div id="radio"></div>
+
+<button onclick="unlock()">Unlock Scanner (Unwanted Attention complete)</button>
+<button onclick="toggleAudio()">Toggle Controller Audio</button>
+<button onclick="simulateChase()">Simulate Chase</button>
+<button onclick="clearLog()">Clear</button>
+
+<script>
+let phone = {
+  isCopScannerUnlocked: false,
+  controllerAudioEnabled: true
+};
+
+function unlock() {
+  phone.isCopScannerUnlocked = true;
+  document.getElementById('status').textContent = 'UNLOCKED';
+  document.getElementById('status').className = 'unlocked';
+}
+
+function toggleAudio() {
+  phone.controllerAudioEnabled = !phone.controllerAudioEnabled;
+  document.getElementById('audioStatus').textContent = phone.controllerAudioEnabled ? 'ON' : 'OFF';
+}
+
+function updateScanner(dispatch) {
+  const hud = document.getElementById('hud');
+  const radio = document.getElementById('radio');
+
+  if (!phone.isCopScannerUnlocked || dispatch.wantedLevel <= 0) {
+    hud.textContent = 'Scanner inactive (locked or no heat)';
+    radio.textContent = '';
+    return;
+  }
+
+  // HUD alert
+  hud.innerHTML = `[SCANNER v3.1.9 HUD] Dispatch Active in ${dispatch.districtName} | Wanted Stars: ${dispatch.wantedLevel}`;
+
+  // Controller radio
+  if (phone.controllerAudioEnabled) {
+    if (dispatch.playerSpotted) {
+      radio.textContent = `[CONTROLLER SPEAKER] 'All units, visual confirmed on ${dispatch.suspectVehicleDescription} in ${dispatch.districtName}.'`;
+    } else {
+      radio.textContent = `[CONTROLLER SPEAKER] 'Suspect lost. Expanding search perimeter in ${dispatch.districtName}.'`;
+    }
+  } else {
+    radio.textContent = '(Controller audio disabled)';
+  }
+}
+
+function simulateChase() {
+  const dispatch = {
+    wantedLevel: 2,
+    districtName: "Hamlet",
+    suspectVehicleDescription: "blue coupe",
+    playerSpotted: Math.random() > 0.5
+  };
+  updateScanner(dispatch);
+}
+
+function clearLog() {
+  document.getElementById('hud').textContent = 'Waiting for dispatch...';
+  document.getElementById('radio').textContent = '';
+}
+</script>
+
+</body>
+</html>
