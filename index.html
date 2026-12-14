@@ -168,7 +168,18 @@
 
 <script>
 const API = 'https://cityalert.live/api/incidents';
+const CORS_PROXY = 'https://corsproxy.io/?';
 let lastIds = new Set();
+
+function escapeHtml(str) {
+  if (str == null) return '';
+  return String(str)
+    .replace(/&/g, '&amp;')
+    .replace(/</g, '&lt;')
+    .replace(/>/g, '&gt;')
+    .replace(/"/g, '&quot;')
+    .replace(/'/g, '&#39;');
+}
 
 function clearLog() {
   document.getElementById('log').innerHTML = 'Log cleared. Waiting for new incidents…';
@@ -185,7 +196,9 @@ function severityToPriority(sev) {
 function formatTime(iso) {
   try {
     return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
-  } catch { return ''; }
+  } catch {
+    return '';
+  }
 }
 
 async function fetchIncidents() {
@@ -197,11 +210,14 @@ async function fetchIncidents() {
   });
   if (cat) params.set('category', cat);
 
+  const targetUrl = `${API}?${params}`;
+  const url = CORS_PROXY + encodeURIComponent(targetUrl);
+
   const log = document.getElementById('log');
   const status = document.getElementById('lastUpdate');
 
   try {
-    const res = await fetch(`${API}?${params}`);
+    const res = await fetch(url);
     if (!res.ok) throw new Error(`HTTP ${res.status}`);
     const data = await res.json();
     const incidents = data.incidents || [];
@@ -212,17 +228,22 @@ async function fetchIncidents() {
       return;
     }
 
-    // Show newest first, only add new ones or refresh list
     const html = incidents.map(inc => {
       const priority = severityToPriority(inc.severity);
-      const area = inc.nhood || inc.region || 'Unknown';
+      const area = escapeHtml(inc.nhood || inc.region || 'Unknown');
       const time = formatTime(inc.time);
+      const type = escapeHtml(inc.type || 'Incident');
+      const title = escapeHtml(inc.title || 'No title');
+      const description = inc.description ? `<div class="details">${escapeHtml(inc.description)}</div>` : '';
+      const source = escapeHtml(inc.source || 'feed');
+      const severity = escapeHtml(inc.severity || 'n/a');
+
       return `
         <div class="incident">
-          <div class="title">[${priority}★] ${inc.type || 'Incident'} · ${area}</div>
-          <div class="details">${inc.title || 'No title'}</div>
-          ${inc.description ? `<div class="details">${inc.description}</div>` : ''}
-          <div class="meta-line">[DISPATCH] ${time} · ${inc.source || 'feed'} · ${inc.severity || 'n/a'}</div>
+          <div class="title">[${priority}★] ${type} · ${area}</div>
+          <div class="details">${title}</div>
+          ${description}
+          <div class="meta-line">[DISPATCH] ${time} · ${source} · ${severity}</div>
         </div>
       `;
     }).join('');
@@ -230,11 +251,10 @@ async function fetchIncidents() {
     log.innerHTML = html;
     status.textContent = `Updated ${new Date().toLocaleTimeString()} · ${incidents.length} incidents`;
 
-    // Track seen ids so we could later only append new ones
     incidents.forEach(i => lastIds.add(i.id));
 
   } catch (err) {
-    log.innerHTML = `<div style="color:#d32f2f;">Feed error: ${err.message}<br>Check connection or try Refresh. (CORS or network issue possible on local file.)</div>`;
+    log.innerHTML = `<div style="color:#d32f2f;">Feed error: ${escapeHtml(err.message)}<br>Try Refresh. (Proxy used for CORS compatibility with local files.)</div>`;
     status.textContent = 'Error';
     console.error(err);
   }
