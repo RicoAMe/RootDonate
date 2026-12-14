@@ -176,8 +176,8 @@
   <dialog id="loginModal">
     <form id="loginForm">
       <h3 style="margin: 0 0 0.5rem; font-family: Orbitron, sans-serif;">Unit Sign In</h3>
-      <input name="callsign" placeholder="Callsign" required />
-      <input name="passcode" type="password" placeholder="Passcode" required />
+      <input name="callsign" placeholder="Callsign" required autocomplete="username" />
+      <input name="passcode" type="password" placeholder="Passcode" required autocomplete="current-password" />
       <button type="submit" style="width: 100%;">Connect</button>
       <button type="button" onclick="this.closest('dialog').close()" style="width: 100%; margin-top: 0.4rem;">Close</button>
     </form>
@@ -186,16 +186,16 @@
   <dialog id="registerModal">
     <form id="registerForm">
       <h3 style="margin: 0 0 0.5rem; font-family: Orbitron, sans-serif;">Register Callsign</h3>
-      <input name="callsign" placeholder="New Callsign" required />
-      <input name="passcode" type="password" placeholder="Passcode" required />
+      <input name="callsign" placeholder="New Callsign" required autocomplete="username" />
+      <input name="passcode" type="password" placeholder="Passcode" required autocomplete="new-password" />
       <button type="submit" style="width: 100%;">Register</button>
       <button type="button" onclick="this.closest('dialog').close()" style="width: 100%; margin-top: 0.4rem;">Close</button>
     </form>
   </dialog>
 
   <script>
-    // Update this to your backend URL (must match exactly, including protocol/port)
-    const API = 'http://localhost:8000*';
+    // Change this to your actual backend base URL (no trailing slash or wildcards)
+    const API = 'http://localhost:8000';
     const DEMO = false;
 
     let channel = 'ALL';
@@ -213,12 +213,17 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    function corsErrorHint(err) {
-      const isNetwork = err.message?.includes('Failed to fetch') || err.name === 'TypeError';
+    function getErrorMessage(err) {
+      const msg = err?.message || String(err);
+      const isNetwork =
+        msg.includes('Failed to fetch') ||
+        msg.includes('NetworkError') ||
+        err?.name === 'TypeError';
+
       if (isNetwork) {
-        return `CORS or network error — check backend headers (Access-Control-Allow-Origin, Methods, Headers) and URL (${API}). Ensure backend handles OPTIONS preflight.`;
+        return `CORS or network error. Check that the backend at ${API} is running and returns proper Access-Control-Allow-Origin / Methods / Headers (and handles OPTIONS preflight).`;
       }
-      return err.message;
+      return msg;
     }
 
     async function scan() {
@@ -227,24 +232,24 @@
         return;
       }
 
-      const url = new URL(`${API}/dispatch`);
-      url.searchParams.set('channel', channel);
-      if (lat) url.searchParams.set('lat', lat);
-      if (lon) url.searchParams.set('lon', lon);
-
       try {
-        const res = await fetch(url, {
+        const url = new URL(`${API}/dispatch`);
+        url.searchParams.set('channel', channel);
+        if (lat) url.searchParams.set('lat', lat);
+        if (lon) url.searchParams.set('lon', lon);
+
+        const res = await fetch(url.toString(), {
           method: 'GET',
           mode: 'cors',
           credentials: 'omit'
         });
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
 
         const data = await res.json();
-        addLog(`SCAN OK • ${data.incidents?.length || 0} active`, 'ok');
+        addLog(`SCAN OK • ${data.incidents?.length ?? 0} active`, 'ok');
       } catch (e) {
-        addLog(`CORS / FEED ERROR: ${corsErrorHint(e)}`, 'err');
+        addLog(`FEED ERROR: ${getErrorMessage(e)}`, 'err');
       }
     }
 
@@ -263,12 +268,19 @@
           body: JSON.stringify(payload)
         });
 
-        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        if (!res.ok) {
+          let detail = `HTTP ${res.status}`;
+          try {
+            const body = await res.json();
+            detail = body.detail || body.message || detail;
+          } catch {}
+          throw new Error(detail);
+        }
 
         const data = await res.json();
         addLog(`CONNECTED: ${data.callsign || payload.callsign}`, 'ok');
       } catch (e) {
-        addLog(`AUTH ERROR: ${corsErrorHint(e)}`, 'err');
+        addLog(`AUTH ERROR: ${getErrorMessage(e)}`, 'err');
       }
     }
 
@@ -308,13 +320,15 @@
 
     document.getElementById('loginForm').onsubmit = (e) => {
       e.preventDefault();
-      auth('/auth/login', Object.fromEntries(new FormData(e.target)));
+      const payload = Object.fromEntries(new FormData(e.target));
+      auth('/auth/login', payload);
       e.target.closest('dialog').close();
     };
 
     document.getElementById('registerForm').onsubmit = (e) => {
       e.preventDefault();
-      auth('/auth/register', Object.fromEntries(new FormData(e.target)));
+      const payload = Object.fromEntries(new FormData(e.target));
+      auth('/auth/register', payload);
       e.target.closest('dialog').close();
     };
   </script>
