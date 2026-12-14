@@ -17,7 +17,6 @@
     overflow-x: hidden;
   }
 
-  /* Abstract floating orbs */
   body::before,
   body::after {
     content: '';
@@ -79,7 +78,6 @@
   }
 
   .unlocked { color: #388e3c; font-weight: 600; }
-  .locked { color: #d32f2f; font-weight: 600; }
 
   #hud {
     background: rgba(255, 255, 255, 0.55);
@@ -136,67 +134,47 @@
 
     <div class="status-bar">
       <div>Status: <span id="status" class="unlocked">UNLOCKED</span></div>
-      <div>Controller Audio: <span id="audioStatus">ON</span></div>
     </div>
 
-    <div id="hud">AI Scanner active and ready. Awaiting dispatch…</div>
+    <div id="hud">AI Scanner active and ready. Monitoring public channels…</div>
     <div id="radio"></div>
 
     <div class="buttons">
-      <button onclick="simulateChase()">Simulate Chase</button>
-      <button onclick="toggleAudio()">Toggle Controller Audio</button>
       <button onclick="clearLog()">Clear</button>
     </div>
   </div>
 
 <script>
 let phone = {
-  isCopScannerUnlocked: true,   // automatically unlocked
-  controllerAudioEnabled: true
+  isCopScannerUnlocked: true
 };
-
-function toggleAudio() {
-  phone.controllerAudioEnabled = !phone.controllerAudioEnabled;
-  document.getElementById('audioStatus').textContent = phone.controllerAudioEnabled ? 'ON' : 'OFF';
-}
 
 function updateScanner(dispatch) {
   const hud = document.getElementById('hud');
   const radio = document.getElementById('radio');
 
-  if (!phone.isCopScannerUnlocked || dispatch.wantedLevel <= 0) {
-    hud.textContent = 'Scanner inactive (no heat)';
+  if (!phone.isCopScannerUnlocked || !dispatch || dispatch.priority <= 0) {
+    hud.textContent = 'Scanner inactive (no active incidents)';
     radio.textContent = '';
     return;
   }
 
-  hud.innerHTML = `[SCANNER v3.1.9] Dispatch active in ${dispatch.districtName} · Wanted Stars: ${dispatch.wantedLevel}`;
+  hud.innerHTML = `[SCANNER v3.1.9] Active incident in ${dispatch.area || 'Unknown Area'} · Priority: ${dispatch.priority}`;
 
-  if (phone.controllerAudioEnabled) {
-    if (dispatch.playerSpotted) {
-      radio.textContent = `[CONTROLLER] 'All units, visual confirmed on ${dispatch.suspectVehicleDescription} in ${dispatch.districtName}.'`;
-    } else {
-      radio.textContent = `[CONTROLLER] 'Suspect lost. Expanding search perimeter in ${dispatch.districtName}.'`;
-    }
-  } else {
-    radio.textContent = '(Controller audio disabled)';
-  }
-}
-
-function simulateChase() {
-  const dispatch = {
-    wantedLevel: 2,
-    districtName: "Hamlet",
-    suspectVehicleDescription: "blue coupe",
-    playerSpotted: Math.random() > 0.5
-  };
-  updateScanner(dispatch);
+  radio.textContent = `[DISPATCH] '${dispatch.message || 'Units responding.'}'`;
 }
 
 function clearLog() {
-  document.getElementById('hud').textContent = 'AI Scanner active and ready. Awaiting dispatch…';
+  document.getElementById('hud').textContent = 'AI Scanner active and ready. Monitoring public channels…';
   document.getElementById('radio').textContent = '';
 }
+
+// Example real-life style dispatch (call this from external data / API / WebSocket)
+// updateScanner({
+//   priority: 2,
+//   area: "Downtown District",
+//   message: "Units respond to reported disturbance, 100 block of Main Street."
+// });
 </script>
 </body>
 </html>
