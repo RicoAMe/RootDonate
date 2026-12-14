@@ -194,7 +194,7 @@
   </dialog>
 
   <script>
-    // Change this to your actual backend base URL (no trailing slash or wildcards)
+    // Change this to your actual backend base URL (no trailing slash)
     const API = 'http://localhost:8000';
     const DEMO = false;
 
@@ -213,16 +213,36 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    function getErrorMessage(err) {
+    function getErrorMessage(err, context = '') {
       const msg = err?.message || String(err);
+      const name = err?.name || '';
+
       const isNetwork =
         msg.includes('Failed to fetch') ||
         msg.includes('NetworkError') ||
-        err?.name === 'TypeError';
+        msg.includes('Load failed') ||
+        name === 'TypeError';
 
       if (isNetwork) {
-        return `CORS or network error. Check that the backend at ${API} is running and returns proper Access-Control-Allow-Origin / Methods / Headers (and handles OPTIONS preflight).`;
+        return `CORS or network failure${context ? ` (${context})` : ''}. ` +
+               `Backend at ${API} may be down, blocked, or missing Access-Control-Allow-Origin / Methods / Headers. ` +
+               `Also confirm it handles OPTIONS preflight.`;
       }
+
+      if (msg.startsWith('HTTP ')) {
+        const status = parseInt(msg.match(/HTTP (\d+)/)?.[1] || '0', 10);
+        let hint = '';
+        if (status === 401 || status === 403) hint = ' — check callsign/passcode or permissions.';
+        else if (status === 404) hint = ' — endpoint may not exist on the backend.';
+        else if (status === 422 || status === 400) hint = ' — invalid request data.';
+        else if (status >= 500) hint = ' — server error on the backend.';
+        return `${msg}${hint}`;
+      }
+
+      if (msg.includes('Unexpected token') || msg.includes('JSON')) {
+        return `Invalid JSON response from server${context ? ` (${context})` : ''}.`;
+      }
+
       return msg;
     }
 
@@ -249,7 +269,7 @@
         const data = await res.json();
         addLog(`SCAN OK • ${data.incidents?.length ?? 0} active`, 'ok');
       } catch (e) {
-        addLog(`FEED ERROR: ${getErrorMessage(e)}`, 'err');
+        addLog(`FEED ERROR: ${getErrorMessage(e, 'scan')}`, 'err');
       }
     }
 
@@ -269,18 +289,20 @@
         });
 
         if (!res.ok) {
-          let detail = `HTTP ${res.status}`;
+          let detail = `HTTP ${res.status} ${res.statusText}`;
           try {
             const body = await res.json();
-            detail = body.detail || body.message || detail;
-          } catch {}
+            detail = body.detail || body.message || body.error || detail;
+          } catch {
+            // ignore JSON parse failure on error body
+          }
           throw new Error(detail);
         }
 
         const data = await res.json();
         addLog(`CONNECTED: ${data.callsign || payload.callsign}`, 'ok');
       } catch (e) {
-        addLog(`AUTH ERROR: ${getErrorMessage(e)}`, 'err');
+        addLog(`AUTH ERROR: ${getErrorMessage(e, endpoint)}`, 'err');
       }
     }
 
