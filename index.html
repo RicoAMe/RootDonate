@@ -170,7 +170,7 @@
   </div>
 
   <div class="card">
-    <div id="log">STANDBY // CORS feed ready</div>
+    <div id="log">STANDBY // feed ready</div>
   </div>
 
   <dialog id="loginModal">
@@ -194,7 +194,6 @@
   </dialog>
 
   <script>
-    // Change this to your real backend URL (no trailing slash)
     const API = 'https://rootdonate--rootdonate-61e61.europe-west4.hosted.app';
     const DEMO = false;
 
@@ -213,46 +212,9 @@
       log.scrollTop = log.scrollHeight;
     }
 
-    function getErrorMessage(err, context = '') {
+    function getErrorMessage(err) {
       const msg = err?.message || String(err);
-      const name = err?.name || '';
-
-      const isNetwork =
-        msg.includes('Failed to fetch') ||
-        msg.includes('NetworkError') ||
-        msg.includes('Load failed') ||
-        name === 'TypeError';
-
-      if (isNetwork) {
-        const isFile = window.location.protocol === 'file:';
-        let text = `CORS or network failure${context ? ` (${context})` : ''}. ` +
-          `Backend at ${API} may be down, blocked, or missing CORS headers ` +
-          `(Access-Control-Allow-Origin, Access-Control-Allow-Methods, Access-Control-Allow-Headers). ` +
-          `It must also handle OPTIONS preflight requests.`;
-
-        if (isFile) {
-          text += ' You are opening this page as file:// — browsers usually block CORS from local files. Serve the HTML over http:// instead.';
-        }
-
-        text += ' Check the browser console (F12) for the exact error.';
-        return text;
-      }
-
-      if (msg.startsWith('HTTP ')) {
-        const status = parseInt(msg.match(/HTTP (\d+)/)?.[1] || '0', 10);
-        let hint = '';
-        if (status === 401 || status === 403) hint = ' — check callsign/passcode or permissions.';
-        else if (status === 404) hint = ' — endpoint may not exist.';
-        else if (status === 400 || status === 422) hint = ' — invalid request data.';
-        else if (status >= 500) hint = ' — backend server error.';
-        return `${msg}${hint}`;
-      }
-
-      if (msg.includes('Unexpected token') || msg.toLowerCase().includes('json')) {
-        return `Invalid JSON response from server${context ? ` (${context})` : ''}.`;
-      }
-
-      return msg;
+      return msg || 'Request failed';
     }
 
     async function scan() {
@@ -273,12 +235,12 @@
           credentials: 'omit'
         });
 
-        if (!res.ok) throw new Error(`HTTP ${res.status} ${res.statusText}`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const data = await res.json();
         addLog(`SCAN OK • ${data.incidents?.length ?? 0} active`, 'ok');
       } catch (e) {
-        addLog(`FEED ERROR: ${getErrorMessage(e, 'scan')}`, 'err');
+        addLog(`FEED ERROR: ${getErrorMessage(e)}`, 'err');
       }
     }
 
@@ -297,19 +259,12 @@
           body: JSON.stringify(payload)
         });
 
-        if (!res.ok) {
-          let detail = `HTTP ${res.status} ${res.statusText}`;
-          try {
-            const body = await res.json();
-            detail = body.detail || body.message || body.error || detail;
-          } catch {}
-          throw new Error(detail);
-        }
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
 
         const data = await res.json();
         addLog(`CONNECTED: ${data.callsign || payload.callsign}`, 'ok');
       } catch (e) {
-        addLog(`AUTH ERROR: ${getErrorMessage(e, endpoint)}`, 'err');
+        addLog(`AUTH ERROR: ${getErrorMessage(e)}`, 'err');
       }
     }
 
