@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <title>Earth Debt Ticker – Going Up</title>
+  <title>Earth Debt Binary Ticker</title>
   <style>
     body {
       background: #000;
@@ -14,47 +14,64 @@
       justify-content: center;
       min-height: 100vh;
       margin: 0;
+      padding: 1rem;
+      text-align: center;
     }
-    h1 { font-size: 1.6rem; margin-bottom: 1rem; }
+    h1 { font-size: 1.4rem; margin-bottom: 1rem; }
     #ticker {
-      font-size: 3rem;
+      font-size: 2.4rem;
       font-weight: bold;
+      margin: 0.5rem 0;
+    }
+    #binary {
+      font-size: 0.85rem;
+      color: #0f0;
+      word-break: break-all;
+      max-width: 90vw;
+      line-height: 1.4;
+      margin: 1rem 0;
     }
     #time {
-      margin-top: 1.5rem;
+      margin-top: 1rem;
       color: #aaa;
-      font-size: 1.1rem;
+      font-size: 1rem;
     }
     .note {
       margin-top: 2rem;
-      color: #666;
-      font-size: 0.9rem;
-      text-align: center;
-      max-width: 500px;
+      color: #555;
+      font-size: 0.85rem;
+      max-width: 480px;
     }
   </style>
 </head>
 <body>
-  <h1>Global Government Debt (estimate)</h1>
+  <h1>Global Government Debt (estimate) — Binary Ticker</h1>
   <div id="ticker">$0</div>
+  <div id="binary">Binary: —</div>
   <div id="time">Date.now(): —</div>
   <div class="note">
-    Display only. Counts upward from ~$120 trillion.<br>
+    Display only. Counting upward from ~$120 trillion.<br>
+    Binary shows the full integer value in binary.<br>
     Does not change any real debt or obligation.
   </div>
 
   <script>
-    const BASE = 120_000_000_000_000; // $120 trillion
-    const PER_SEC = 294_000;          // approx. dollars added per second
+    const BASE = 120_000_000_000_000n; // BigInt for large numbers
+    const PER_SEC = 294_000n;
     const start = Date.now();
 
     function tick() {
       const now = Date.now();
-      const seconds = (now - start) / 1000;
+      const seconds = BigInt(Math.floor((now - start) / 1000));
       const debt = BASE + seconds * PER_SEC;
 
+      // Decimal display
       document.getElementById('ticker').textContent =
-        '$' + Math.floor(debt).toLocaleString('en-US');
+        '$' + debt.toLocaleString('en-US');
+
+      // Binary display
+      document.getElementById('binary').textContent =
+        'Binary: ' + debt.toString(2);
 
       document.getElementById('time').textContent =
         'Date.now(): ' + now;
