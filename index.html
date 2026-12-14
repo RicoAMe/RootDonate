@@ -2,44 +2,158 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>RootDonate</title>
+<title>RootDonate AI Scanner v3.1.9</title>
 <style>
-  body { font-family: monospace; background: #111; color: #0f0; padding: 20px; }
-  #hud { border: 2px solid #0f0; padding: 15px; margin-bottom: 20px; min-height: 60px; }
-  #radio { color: #ff0; margin-top: 10px; }
-  button { background: #222; color: #0f0; border: 1px solid #0f0; padding: 8px 16px; margin: 5px; cursor: pointer; }
-  button:hover { background: #0f0; color: #000; }
-  .unlocked { color: #0f0; }
-  .locked { color: #f00; }
+  * { box-sizing: border-box; }
+
+  body {
+    font-family: 'Segoe UI', system-ui, -apple-system, sans-serif;
+    background: linear-gradient(135deg, #e0f7fa 0%, #f3e5f5 50%, #fff3e0 100%);
+    color: #2d2d2d;
+    margin: 0;
+    padding: 40px 20px;
+    min-height: 100vh;
+    position: relative;
+    overflow-x: hidden;
+  }
+
+  /* Abstract floating orbs */
+  body::before,
+  body::after {
+    content: '';
+    position: absolute;
+    border-radius: 50%;
+    filter: blur(60px);
+    opacity: 0.55;
+    z-index: -1;
+    animation: float 12s ease-in-out infinite alternate;
+  }
+  body::before {
+    width: 320px;
+    height: 320px;
+    background: #81d4fa;
+    top: -80px;
+    left: -80px;
+  }
+  body::after {
+    width: 420px;
+    height: 420px;
+    background: #ce93d8;
+    bottom: -120px;
+    right: -120px;
+    animation-delay: -6s;
+  }
+
+  @keyframes float {
+    from { transform: translateY(0) scale(1); }
+    to { transform: translateY(40px) scale(1.08); }
+  }
+
+  .container {
+    max-width: 640px;
+    margin: 0 auto;
+    background: rgba(255, 255, 255, 0.65);
+    backdrop-filter: blur(12px);
+    -webkit-backdrop-filter: blur(12px);
+    border-radius: 24px;
+    padding: 36px 28px;
+    box-shadow: 0 8px 32px rgba(94, 53, 177, 0.12);
+    border: 1px solid rgba(255, 255, 255, 0.4);
+  }
+
+  h2 {
+    text-align: center;
+    color: #5e35b1;
+    font-weight: 400;
+    letter-spacing: 1.5px;
+    margin: 0 0 28px;
+    font-size: 1.6rem;
+  }
+
+  .status-bar {
+    display: flex;
+    gap: 24px;
+    justify-content: center;
+    margin-bottom: 20px;
+    font-size: 0.95rem;
+  }
+
+  .unlocked { color: #388e3c; font-weight: 600; }
+  .locked { color: #d32f2f; font-weight: 600; }
+
+  #hud {
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 16px;
+    padding: 22px;
+    margin: 20px 0;
+    min-height: 90px;
+    border: 1px solid rgba(94, 53, 177, 0.1);
+    transition: all 0.3s ease;
+    line-height: 1.5;
+  }
+
+  #radio {
+    color: #7b1fa2;
+    margin-top: 12px;
+    font-style: italic;
+    min-height: 1.4em;
+  }
+
+  .buttons {
+    display: flex;
+    flex-wrap: wrap;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 24px;
+  }
+
+  button {
+    background: linear-gradient(135deg, #42a5f5, #ab47bc);
+    color: white;
+    border: none;
+    padding: 12px 22px;
+    border-radius: 28px;
+    cursor: pointer;
+    font-size: 0.95rem;
+    font-weight: 500;
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    box-shadow: 0 4px 14px rgba(66, 165, 245, 0.35);
+  }
+
+  button:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 6px 20px rgba(66, 165, 245, 0.5);
+  }
+
+  button:active {
+    transform: translateY(0);
+  }
 </style>
 </head>
 <body>
+  <div class="container">
+    <h2>RootDonate AI Scanner v3.1.9</h2>
 
-<h2>RootDonate</h2>
-<div>
-  Status: <span id="status" class="locked">LOCKED</span><br>
-  Controller Audio: <span id="audioStatus">ON</span>
-</div>
+    <div class="status-bar">
+      <div>Status: <span id="status" class="unlocked">UNLOCKED</span></div>
+      <div>Controller Audio: <span id="audioStatus">ON</span></div>
+    </div>
 
-<div id="hud">Waiting for dispatch...</div>
-<div id="radio"></div>
+    <div id="hud">AI Scanner active and ready. Awaiting dispatch…</div>
+    <div id="radio"></div>
 
-<button onclick="unlock()">Unlock Scanner (Unwanted Attention complete)</button>
-<button onclick="toggleAudio()">Toggle Controller Audio</button>
-<button onclick="simulateChase()">Simulate Chase</button>
-<button onclick="clearLog()">Clear</button>
+    <div class="buttons">
+      <button onclick="simulateChase()">Simulate Chase</button>
+      <button onclick="toggleAudio()">Toggle Controller Audio</button>
+      <button onclick="clearLog()">Clear</button>
+    </div>
+  </div>
 
 <script>
 let phone = {
-  isCopScannerUnlocked: false,
+  isCopScannerUnlocked: true,   // automatically unlocked
   controllerAudioEnabled: true
 };
-
-function unlock() {
-  phone.isCopScannerUnlocked = true;
-  document.getElementById('status').textContent = 'UNLOCKED';
-  document.getElementById('status').className = 'unlocked';
-}
 
 function toggleAudio() {
   phone.controllerAudioEnabled = !phone.controllerAudioEnabled;
@@ -51,20 +165,18 @@ function updateScanner(dispatch) {
   const radio = document.getElementById('radio');
 
   if (!phone.isCopScannerUnlocked || dispatch.wantedLevel <= 0) {
-    hud.textContent = 'Scanner inactive (locked or no heat)';
+    hud.textContent = 'Scanner inactive (no heat)';
     radio.textContent = '';
     return;
   }
 
-  // HUD alert
-  hud.innerHTML = `[SCANNER v3.1.9 HUD] Dispatch Active in ${dispatch.districtName} | Wanted Stars: ${dispatch.wantedLevel}`;
+  hud.innerHTML = `[SCANNER v3.1.9] Dispatch active in ${dispatch.districtName} · Wanted Stars: ${dispatch.wantedLevel}`;
 
-  // Controller radio
   if (phone.controllerAudioEnabled) {
     if (dispatch.playerSpotted) {
-      radio.textContent = `[CONTROLLER SPEAKER] 'All units, visual confirmed on ${dispatch.suspectVehicleDescription} in ${dispatch.districtName}.'`;
+      radio.textContent = `[CONTROLLER] 'All units, visual confirmed on ${dispatch.suspectVehicleDescription} in ${dispatch.districtName}.'`;
     } else {
-      radio.textContent = `[CONTROLLER SPEAKER] 'Suspect lost. Expanding search perimeter in ${dispatch.districtName}.'`;
+      radio.textContent = `[CONTROLLER] 'Suspect lost. Expanding search perimeter in ${dispatch.districtName}.'`;
     }
   } else {
     radio.textContent = '(Controller audio disabled)';
@@ -82,10 +194,9 @@ function simulateChase() {
 }
 
 function clearLog() {
-  document.getElementById('hud').textContent = 'Waiting for dispatch...';
+  document.getElementById('hud').textContent = 'AI Scanner active and ready. Awaiting dispatch…';
   document.getElementById('radio').textContent = '';
 }
 </script>
-
 </body>
 </html>
