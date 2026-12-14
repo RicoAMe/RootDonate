@@ -17,9 +17,7 @@
       --muted: #94a3b8;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -113,9 +111,7 @@
       max-width: 360px;
     }
 
-    dialog::backdrop {
-      background: rgba(0, 0, 0, 0.75);
-    }
+    dialog::backdrop { background: rgba(0, 0, 0, 0.75); }
 
     input {
       width: 100%;
@@ -198,8 +194,7 @@
   </dialog>
 
   <script>
-    // Point this at your local Python (or other) backend
-    // Example: const API = 'http://127.0.0.1:8000';
+    // Update this to your backend URL (must match exactly, including protocol/port)
     const API = 'http://localhost:8000';
     const DEMO = false;
 
@@ -216,6 +211,14 @@
       log.appendChild(document.createElement('br'));
       log.appendChild(span);
       log.scrollTop = log.scrollHeight;
+    }
+
+    function corsErrorHint(err) {
+      const isNetwork = err.message?.includes('Failed to fetch') || err.name === 'TypeError';
+      if (isNetwork) {
+        return `CORS or network error — check backend headers (Access-Control-Allow-Origin, Methods, Headers) and URL (${API}). Ensure backend handles OPTIONS preflight.`;
+      }
+      return err.message;
     }
 
     async function scan() {
@@ -241,10 +244,7 @@
         const data = await res.json();
         addLog(`SCAN OK • ${data.incidents?.length || 0} active`, 'ok');
       } catch (e) {
-        const msg = e.message.includes('Failed to fetch') || e.name === 'TypeError'
-          ? 'CORS or network error (check backend headers + URL)'
-          : e.message;
-        addLog(`CORS / FEED ERROR: ${msg}`, 'err');
+        addLog(`CORS / FEED ERROR: ${corsErrorHint(e)}`, 'err');
       }
     }
 
@@ -268,10 +268,7 @@
         const data = await res.json();
         addLog(`CONNECTED: ${data.callsign || payload.callsign}`, 'ok');
       } catch (e) {
-        const msg = e.message.includes('Failed to fetch') || e.name === 'TypeError'
-          ? 'CORS or network error (check backend headers + URL)'
-          : e.message;
-        addLog(`AUTH ERROR: ${msg}`, 'err');
+        addLog(`AUTH ERROR: ${corsErrorHint(e)}`, 'err');
       }
     }
 
