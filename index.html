@@ -61,6 +61,24 @@
       border: 1px solid rgba(255, 255, 255, 0.4);
     }
 
+    .auth-bar {
+      display: flex;
+      justify-content: flex-end;
+      gap: 10px;
+      margin-bottom: 16px;
+      align-items: center;
+    }
+    .auth-bar button {
+      padding: 6px 14px;
+      font-size: 0.85rem;
+      background: #5e35b1;
+    }
+    #userDisplay {
+      font-size: 0.9rem;
+      color: #5e35b1;
+      font-weight: 500;
+    }
+
     h2 {
       text-align: center;
       color: #5e35b1;
@@ -81,6 +99,7 @@
 
     .unlocked { color: #388e3c; font-weight: 600; }
     .meta { color: #666; font-size: 0.85rem; }
+    #gpsStatus { color: #0277bd; font-weight: 500; }
 
     .controls {
       display: flex;
@@ -148,14 +167,67 @@
     }
 
     button:hover { transform: translateY(-1px); }
+
+    /* Modal styles */
+    .modal {
+      display: none;
+      position: fixed;
+      z-index: 1000;
+      left: 0;
+      top: 0;
+      width: 100%;
+      height: 100%;
+      background: rgba(0,0,0,0.5);
+      align-items: center;
+      justify-content: center;
+    }
+    .modal-content {
+      background: white;
+      padding: 28px;
+      border-radius: 20px;
+      width: 90%;
+      max-width: 400px;
+      box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+    }
+    .modal-content h3 {
+      margin-top: 0;
+      color: #5e35b1;
+      text-align: center;
+    }
+    .modal-content input {
+      width: 100%;
+      padding: 10px;
+      margin: 8px 0;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      font-size: 1rem;
+    }
+    .modal-content button {
+      width: 100%;
+      margin-top: 10px;
+    }
+    .close {
+      float: right;
+      font-size: 24px;
+      cursor: pointer;
+      color: #666;
+    }
   </style>
 </head>
 <body>
   <div class="container">
+    <div class="auth-bar">
+      <span id="userDisplay"></span>
+      <button id="signInBtn" onclick="openModal('signInModal')">Sign In</button>
+      <button id="signUpBtn" onclick="openModal('signUpModal')">Sign Up</button>
+      <button id="signOutBtn" onclick="signOut()" style="display:none;">Sign Out</button>
+    </div>
+
     <h2>RootDonate AI Scanner v3.1.9</h2>
 
     <div class="status-bar">
       <div>Status: <span class="unlocked">LIVE</span></div>
+      <div id="gpsStatus">Locating…</div>
       <div class="meta" id="lastUpdate">Waiting for feed…</div>
     </div>
 
@@ -166,7 +238,7 @@
         <option value="">All incidents</option>
       </select>
       <select id="region">
-        <option value="">All locations</option>
+        <option value="">Nearby (GPS)</option>
         <option value="london">London (UK)</option>
         <option value="manchester">Manchester (UK)</option>
         <option value="birmingham">Birmingham (UK)</option>
@@ -176,8 +248,8 @@
         <option value="los-angeles">Los Angeles</option>
         <option value="chicago">Chicago</option>
         <option value="toronto">Toronto</option>
-        <!-- Add more region keys from /api/regions as needed -->
       </select>
+      <button onclick="requestLocation()">Use My Location</button>
       <button onclick="fetchIncidents()">Refresh Now</button>
     </div>
 
@@ -192,9 +264,34 @@
     </p>
   </div>
 
+  <!-- Sign In Modal -->
+  <div id="signInModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('signInModal')">&times;</span>
+      <h3>Sign In</h3>
+      <input type="email" id="signinEmail" placeholder="Email" required>
+      <input type="password" id="signinPassword" placeholder="Password" required>
+      <button onclick="handleSignIn()">Sign In</button>
+    </div>
+  </div>
+
+  <!-- Sign Up Modal -->
+  <div id="signUpModal" class="modal">
+    <div class="modal-content">
+      <span class="close" onclick="closeModal('signUpModal')">&times;</span>
+      <h3>Sign Up</h3>
+      <input type="text" id="signupName" placeholder="Name" required>
+      <input type="email" id="signupEmail" placeholder="Email" required>
+      <input type="password" id="signupPassword" placeholder="Password" required>
+      <button onclick="handleSignUp()">Create Account</button>
+    </div>
+  </div>
+
 <script>
 const API = 'https://cityalert.live/api/incidents';
 const CORS_PROXY = 'https://proxy.cors.dev/';
+
+let userPosition = null; // {lat, lon}
 
 function escapeHtml(str) {
   if (str == null) return '';
@@ -229,6 +326,15 @@ function getArea(inc) {
   return escapeHtml(inc.nhood || inc.region || 'Unknown');
 }
 
+function makeBbox(lat, lon, radius = 0.15) {
+  // radius in degrees ≈ 15–20 km
+  const minLon = lon - radius;
+  const minLat = lat - radius;
+  const maxLon = lon + radius;
+  const maxLat = lat + radius;
+  return `${minLon},${minLat},${maxLon},${maxLat}`;
+}
+
 async function fetchIncidents() {
   const cat = document.getElementById('category').value;
   const region = document.getElementById('region').value;
@@ -238,7 +344,12 @@ async function fetchIncidents() {
     days: '1'
   });
   if (cat) params.set('category', cat);
-  if (region) params.set('region', region);
+
+  if (region) {
+    params.set('region', region);
+  } else if (userPosition) {
+    params.set('bbox', makeBbox(userPosition.lat, userPosition.lon));
+  }
 
   const targetUrl = `${API}?${params}`;
   const url = CORS_PROXY + encodeURIComponent(targetUrl);
@@ -300,11 +411,107 @@ async function fetchIncidents() {
   }
 }
 
+function requestLocation() {
+  const gpsStatus = document.getElementById('gpsStatus');
+  gpsStatus.textContent = 'Requesting location…';
+
+  if (!navigator.geolocation) {
+    gpsStatus.textContent = 'Geolocation not supported';
+    return;
+  }
+
+  navigator.geolocation.getCurrentPosition(
+    (pos) => {
+      userPosition = { lat: pos.coords.latitude, lon: pos.coords.longitude };
+      gpsStatus.textContent = `Near ${userPosition.lat.toFixed(3)}, ${userPosition.lon.toFixed(3)}`;
+      document.getElementById('region').value = '';
+      fetchIncidents();
+    },
+    (err) => {
+      gpsStatus.textContent = 'Location denied – use region select';
+      console.warn(err);
+    },
+    { enableHighAccuracy: true, timeout: 10000, maximumAge: 300000 }
+  );
+}
+
+// Auth helpers (client-side demo)
+function openModal(id) {
+  document.getElementById(id).style.display = 'flex';
+}
+function closeModal(id) {
+  document.getElementById(id).style.display = 'none';
+}
+
+function updateAuthUI() {
+  const user = localStorage.getItem('rd_user');
+  const signInBtn = document.getElementById('signInBtn');
+  const signUpBtn = document.getElementById('signUpBtn');
+  const signOutBtn = document.getElementById('signOutBtn');
+  const userDisplay = document.getElementById('userDisplay');
+
+  if (user) {
+    const parsed = JSON.parse(user);
+    userDisplay.textContent = `Hi, ${parsed.name || parsed.email}`;
+    signInBtn.style.display = 'none';
+    signUpBtn.style.display = 'none';
+    signOutBtn.style.display = 'inline-block';
+  } else {
+    userDisplay.textContent = '';
+    signInBtn.style.display = 'inline-block';
+    signUpBtn.style.display = 'inline-block';
+    signOutBtn.style.display = 'none';
+  }
+}
+
+function handleSignUp() {
+  const name = document.getElementById('signupName').value.trim();
+  const email = document.getElementById('signupEmail').value.trim();
+  const password = document.getElementById('signupPassword').value;
+  if (!name || !email || !password) return alert('Please fill all fields');
+
+  const users = JSON.parse(localStorage.getItem('rd_users') || '{}');
+  if (users[email]) return alert('Email already registered');
+
+  users[email] = { name, password };
+  localStorage.setItem('rd_users', JSON.stringify(users));
+  localStorage.setItem('rd_user', JSON.stringify({ name, email }));
+  closeModal('signUpModal');
+  updateAuthUI();
+  alert('Account created!');
+}
+
+function handleSignIn() {
+  const email = document.getElementById('signinEmail').value.trim();
+  const password = document.getElementById('signinPassword').value;
+  const users = JSON.parse(localStorage.getItem('rd_users') || '{}');
+  const user = users[email];
+
+  if (!user || user.password !== password) return alert('Invalid email or password');
+
+  localStorage.setItem('rd_user', JSON.stringify({ name: user.name, email }));
+  closeModal('signInModal');
+  updateAuthUI();
+}
+
+function signOut() {
+  localStorage.removeItem('rd_user');
+  updateAuthUI();
+}
+
+// Close modal on outside click
+window.onclick = function(event) {
+  if (event.target.classList.contains('modal')) {
+    event.target.style.display = 'none';
+  }
+};
+
 // Auto-refresh every 60 seconds
 setInterval(fetchIncidents, 60000);
 
 // Initial load
-fetchIncidents();
+updateAuthUI();
+requestLocation();
 </script>
 </body>
 </html>
