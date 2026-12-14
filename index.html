@@ -1,0 +1,67 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Earth Debt Ticker – Going Up</title>
+  <style>
+    body {
+      background: #000;
+      color: #0f0;
+      font-family: monospace, system-ui;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      min-height: 100vh;
+      margin: 0;
+    }
+    h1 { font-size: 1.6rem; margin-bottom: 1rem; }
+    #ticker {
+      font-size: 3rem;
+      font-weight: bold;
+    }
+    #time {
+      margin-top: 1.5rem;
+      color: #aaa;
+      font-size: 1.1rem;
+    }
+    .note {
+      margin-top: 2rem;
+      color: #666;
+      font-size: 0.9rem;
+      text-align: center;
+      max-width: 500px;
+    }
+  </style>
+</head>
+<body>
+  <h1>Global Government Debt (estimate)</h1>
+  <div id="ticker">$0</div>
+  <div id="time">Date.now(): —</div>
+  <div class="note">
+    Display only. Counts upward from ~$120 trillion.<br>
+    Does not change any real debt or obligation.
+  </div>
+
+  <script>
+    const BASE = 120_000_000_000_000; // $120 trillion
+    const PER_SEC = 294_000;          // approx. dollars added per second
+    const start = Date.now();
+
+    function tick() {
+      const now = Date.now();
+      const seconds = (now - start) / 1000;
+      const debt = BASE + seconds * PER_SEC;
+
+      document.getElementById('ticker').textContent =
+        '$' + Math.floor(debt).toLocaleString('en-US');
+
+      document.getElementById('time').textContent =
+        'Date.now(): ' + now;
+    }
+
+    tick();
+    setInterval(tick, 100);
+  </script>
+</body>
+</html>
