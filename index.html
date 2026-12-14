@@ -2,7 +2,7 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>RootDonate AI Scanner v3.1.9</title>
+<title>RootDonate AI Scanner v3.1.9 – Live</title>
 <style>
   * { box-sizing: border-box; }
 
@@ -49,7 +49,7 @@
   }
 
   .container {
-    max-width: 640px;
+    max-width: 720px;
     margin: 0 auto;
     background: rgba(255, 255, 255, 0.65);
     backdrop-filter: blur(12px);
@@ -65,7 +65,7 @@
     color: #5e35b1;
     font-weight: 400;
     letter-spacing: 1.5px;
-    margin: 0 0 28px;
+    margin: 0 0 20px;
     font-size: 1.6rem;
   }
 
@@ -73,59 +73,68 @@
     display: flex;
     gap: 24px;
     justify-content: center;
-    margin-bottom: 20px;
+    margin-bottom: 16px;
     font-size: 0.95rem;
+    flex-wrap: wrap;
   }
 
   .unlocked { color: #388e3c; font-weight: 600; }
+  .meta { color: #666; font-size: 0.85rem; }
 
-  #hud {
-    background: rgba(255, 255, 255, 0.55);
-    border-radius: 16px;
-    padding: 22px;
-    margin: 20px 0;
-    min-height: 90px;
-    border: 1px solid rgba(94, 53, 177, 0.1);
-    transition: all 0.3s ease;
-    line-height: 1.5;
-  }
-
-  #radio {
-    color: #7b1fa2;
-    margin-top: 12px;
-    font-style: italic;
-    min-height: 1.4em;
-  }
-
-  .buttons {
+  .controls {
     display: flex;
-    flex-wrap: wrap;
     justify-content: center;
     gap: 10px;
-    margin-top: 24px;
+    margin-bottom: 16px;
+    flex-wrap: wrap;
   }
 
-  button {
+  select, button {
     background: linear-gradient(135deg, #42a5f5, #ab47bc);
     color: white;
     border: none;
-    padding: 12px 22px;
+    padding: 10px 18px;
     border-radius: 28px;
     cursor: pointer;
-    font-size: 0.95rem;
+    font-size: 0.9rem;
     font-weight: 500;
-    transition: transform 0.2s ease, box-shadow 0.2s ease;
-    box-shadow: 0 4px 14px rgba(66, 165, 245, 0.35);
   }
 
-  button:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 6px 20px rgba(66, 165, 245, 0.5);
+  select { background: #5e35b1; }
+
+  #log {
+    background: rgba(255, 255, 255, 0.55);
+    border-radius: 16px;
+    padding: 18px;
+    margin: 12px 0;
+    min-height: 280px;
+    max-height: 420px;
+    overflow-y: auto;
+    border: 1px solid rgba(94, 53, 177, 0.1);
+    font-size: 0.95rem;
+    line-height: 1.45;
   }
 
-  button:active {
-    transform: translateY(0);
+  .incident {
+    margin-bottom: 14px;
+    padding-bottom: 12px;
+    border-bottom: 1px solid rgba(94, 53, 177, 0.08);
   }
+
+  .incident:last-child { border-bottom: none; }
+
+  .title { font-weight: 600; color: #5e35b1; }
+  .details { color: #444; font-size: 0.9rem; margin-top: 4px; }
+  .meta-line { color: #7b1fa2; font-style: italic; font-size: 0.85rem; margin-top: 2px; }
+
+  .buttons {
+    display: flex;
+    justify-content: center;
+    gap: 10px;
+    margin-top: 16px;
+  }
+
+  button:hover { transform: translateY(-1px); }
 </style>
 </head>
 <body>
@@ -133,48 +142,109 @@
     <h2>RootDonate AI Scanner v3.1.9</h2>
 
     <div class="status-bar">
-      <div>Status: <span id="status" class="unlocked">UNLOCKED</span></div>
+      <div>Status: <span class="unlocked">LIVE</span></div>
+      <div class="meta" id="lastUpdate">Waiting for feed…</div>
     </div>
 
-    <div id="hud">AI Scanner active and ready. Monitoring public channels…</div>
-    <div id="radio"></div>
+    <div class="controls">
+      <select id="category">
+        <option value="crime">Crime / Police</option>
+        <option value="fire">Fire / EMS</option>
+        <option value="">All incidents</option>
+      </select>
+      <button onclick="fetchIncidents()">Refresh Now</button>
+    </div>
+
+    <div id="log">Connecting to live public-safety feed…</div>
 
     <div class="buttons">
-      <button onclick="clearLog()">Clear</button>
+      <button onclick="clearLog()">Clear Log</button>
     </div>
+
+    <p style="text-align:center; font-size:0.75rem; color:#888; margin-top:18px;">
+      Data via <a href="https://cityalert.live" target="_blank" rel="noopener">CityAlert.live</a> (public open-data aggregation). ~15 min delay on free tier. Not for emergency use.
+    </p>
   </div>
 
 <script>
-let phone = {
-  isCopScannerUnlocked: true
-};
-
-function updateScanner(dispatch) {
-  const hud = document.getElementById('hud');
-  const radio = document.getElementById('radio');
-
-  if (!phone.isCopScannerUnlocked || !dispatch || dispatch.priority <= 0) {
-    hud.textContent = 'Scanner inactive (no active incidents)';
-    radio.textContent = '';
-    return;
-  }
-
-  hud.innerHTML = `[SCANNER v3.1.9] Active incident in ${dispatch.area || 'Unknown Area'} · Priority: ${dispatch.priority}`;
-
-  radio.textContent = `[DISPATCH] '${dispatch.message || 'Units responding.'}'`;
-}
+const API = 'https://cityalert.live/api/incidents';
+let lastIds = new Set();
 
 function clearLog() {
-  document.getElementById('hud').textContent = 'AI Scanner active and ready. Monitoring public channels…';
-  document.getElementById('radio').textContent = '';
+  document.getElementById('log').innerHTML = 'Log cleared. Waiting for new incidents…';
+  lastIds.clear();
 }
 
-// Example real-life style dispatch (call this from external data / API / WebSocket)
-// updateScanner({
-//   priority: 2,
-//   area: "Downtown District",
-//   message: "Units respond to reported disturbance, 100 block of Main Street."
-// });
+function severityToPriority(sev) {
+  if (sev === 'critical') return 4;
+  if (sev === 'high') return 3;
+  if (sev === 'medium') return 2;
+  return 1;
+}
+
+function formatTime(iso) {
+  try {
+    return new Date(iso).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
+  } catch { return ''; }
+}
+
+async function fetchIncidents() {
+  const cat = document.getElementById('category').value;
+  const params = new URLSearchParams({
+    format: 'json',
+    limit: '15',
+    days: '1'
+  });
+  if (cat) params.set('category', cat);
+
+  const log = document.getElementById('log');
+  const status = document.getElementById('lastUpdate');
+
+  try {
+    const res = await fetch(`${API}?${params}`);
+    if (!res.ok) throw new Error(`HTTP ${res.status}`);
+    const data = await res.json();
+    const incidents = data.incidents || [];
+
+    if (incidents.length === 0) {
+      log.innerHTML = '<div>No recent incidents matching filters.</div>';
+      status.textContent = 'No data';
+      return;
+    }
+
+    // Show newest first, only add new ones or refresh list
+    const html = incidents.map(inc => {
+      const priority = severityToPriority(inc.severity);
+      const area = inc.nhood || inc.region || 'Unknown';
+      const time = formatTime(inc.time);
+      return `
+        <div class="incident">
+          <div class="title">[${priority}★] ${inc.type || 'Incident'} · ${area}</div>
+          <div class="details">${inc.title || 'No title'}</div>
+          ${inc.description ? `<div class="details">${inc.description}</div>` : ''}
+          <div class="meta-line">[DISPATCH] ${time} · ${inc.source || 'feed'} · ${inc.severity || 'n/a'}</div>
+        </div>
+      `;
+    }).join('');
+
+    log.innerHTML = html;
+    status.textContent = `Updated ${new Date().toLocaleTimeString()} · ${incidents.length} incidents`;
+
+    // Track seen ids so we could later only append new ones
+    incidents.forEach(i => lastIds.add(i.id));
+
+  } catch (err) {
+    log.innerHTML = `<div style="color:#d32f2f;">Feed error: ${err.message}<br>Check connection or try Refresh. (CORS or network issue possible on local file.)</div>`;
+    status.textContent = 'Error';
+    console.error(err);
+  }
+}
+
+// Auto-refresh every 60 seconds
+setInterval(fetchIncidents, 60000);
+
+// Initial load
+fetchIncidents();
 </script>
 </body>
 </html>
