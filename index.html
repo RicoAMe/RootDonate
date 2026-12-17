@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Earth Debt Binary Ticker</title>
+  <title>Global Government Debt · Binary Ticker</title>
   <style>
     :root {
       --bg: #0a0a0f;
@@ -13,7 +13,11 @@
       --muted: #6b7280;
     }
 
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
 
     body {
       min-height: 100vh;
@@ -37,6 +41,7 @@
       z-index: 0;
       animation: float 20s infinite ease-in-out;
     }
+
     body::before {
       width: 60vw;
       height: 60vw;
@@ -44,6 +49,7 @@
       top: -20%;
       left: -10%;
     }
+
     body::after {
       width: 50vw;
       height: 50vw;
@@ -130,8 +136,8 @@
   </div>
 
   <script>
-    const BASE = 120_000_000_000_000n;
-    const PER_SEC = 294_000n;
+    const BASE = 120_000_000_000_000n;   // $120 trillion
+    const PER_SEC = 294_000n;            // approximate increase per second
     const start = Date.now();
 
     const tickerEl = document.getElementById('ticker');
