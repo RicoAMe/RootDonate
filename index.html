@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Debt Binary Ticker · Faster Date.now()</title>
+  <title>Masterpiece Clock Ticker</title>
   <style>
     :root {
       --bg: #050508;
@@ -63,51 +63,55 @@
       width: 100%;
     }
     h1 {
-      font-size: clamp(0.8rem, 2.8vw, 1.2rem);
+      font-size: clamp(0.75rem, 2.4vw, 1rem);
       font-weight: 450;
-      letter-spacing: 0.04em;
+      letter-spacing: 0.12em;
       text-transform: uppercase;
-      margin-bottom: 1.2rem;
+      margin-bottom: 1.8rem;
       color: var(--muted);
     }
-    #binary {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: clamp(0.7rem, 2.2vw, 1rem);
-      color: var(--accent);
-      opacity: 0.95;
-      word-break: break-all;
-      line-height: 1.35;
-      margin: 0.8rem auto 0.6rem;
-      max-width: 96%;
-      letter-spacing: 0.03em;
-      font-weight: 600;
-    }
-    #ticker {
-      font-size: clamp(1.4rem, 5vw, 2.4rem);
-      font-weight: 700;
+    .clock {
+      font-size: clamp(2.4rem, 10vw, 5.2rem);
+      font-weight: 300;
       letter-spacing: -0.03em;
       background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
       font-variant-numeric: tabular-nums;
-      line-height: 1.1;
-      margin-bottom: 0.5rem;
+      line-height: 0.95;
+      margin-bottom: 0.6rem;
+    }
+    .date {
+      font-size: clamp(0.85rem, 2.4vw, 1.05rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 1.4rem;
+      font-weight: 450;
+    }
+    #binary {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: clamp(0.62rem, 1.9vw, 0.82rem);
+      color: var(--accent);
+      opacity: 0.75;
+      word-break: break-all;
+      line-height: 1.45;
+      margin: 0.8rem auto 0.4rem;
+      max-width: 92%;
+      letter-spacing: 0.04em;
     }
     .meta {
-      font-size: clamp(0.75rem, 2.2vw, 0.9rem);
-      color: var(--muted);
-      margin-top: 0.4rem;
+      font-size: clamp(0.7rem, 2vw, 0.82rem);
+      color: var(--dim);
+      margin-top: 0.3rem;
       font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }
-    #real { color: var(--muted); }
-    #accel { color: var(--fast); opacity: 0.95; }
     .note {
-      margin-top: 1.6rem;
-      font-size: 0.68rem;
+      margin-top: 1.8rem;
+      font-size: 0.65rem;
       color: var(--dim);
-      max-width: 420px;
+      max-width: 380px;
       margin-left: auto;
       margin-right: auto;
       line-height: 1.5;
@@ -116,49 +120,49 @@
 </head>
 <body>
   <div class="container">
-    <h1>Debt Binary Ticker</h1>
+    <h1>Masterpiece Clock</h1>
+    <div class="clock" id="clock">00:00:00</div>
+    <div class="date" id="date">—</div>
     <div id="binary">Binary: —</div>
-    <div id="ticker">0</div>
-    <div id="real" class="meta">Real Date.now(): —</div>
-    <div id="accel" class="meta">Accelerated Date.now(): 0 (50×)</div>
+    <div id="timestamp" class="meta">Date.now(): —</div>
     <div class="note">
-      Binary ticker driven by unlocked Date.now() advancing 50× faster than real time.
+      Synced in real time to Date.now(). Binary reflects the current timestamp.
     </div>
   </div>
 
   <script>
-    // Unlock / override Date.now()
-    const originalNow = Date.now.bind(Date);
-    const startReal = originalNow();
-    const ACCEL = 50;
-
-    Date.now = function () {
-      const realElapsed = originalNow() - startReal;
-      return startReal + Math.floor(realElapsed * ACCEL);
-    };
-
+    const clockEl = document.getElementById("clock");
+    const dateEl = document.getElementById("date");
     const binaryEl = document.getElementById("binary");
-    const tickerEl = document.getElementById("ticker");
-    const realEl = document.getElementById("real");
-    const accelEl = document.getElementById("accel");
+    const timestampEl = document.getElementById("timestamp");
 
     const BITS = 48;
-    let lastValue = null;
+    let lastTs = null;
+
+    function pad(n) { return String(n).padStart(2, "0"); }
 
     function update() {
-      const accelerated = Date.now();
-      const real = originalNow();
+      const now = Date.now();
+      const d = new Date(now);
 
-      if (accelerated !== lastValue) {
+      const hours = pad(d.getHours());
+      const minutes = pad(d.getMinutes());
+      const seconds = pad(d.getSeconds());
+      const ms = String(d.getMilliseconds()).padStart(3, "0");
+
+      clockEl.textContent = `${hours}:${minutes}:${seconds}.${ms}`;
+
+      const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
+      dateEl.textContent = d.toLocaleDateString("en-US", options);
+
+      if (now !== lastTs) {
         const mask = (1n << BigInt(BITS)) - 1n;
-        const lower = BigInt(accelerated) & mask;
+        const lower = BigInt(now) & mask;
         binaryEl.textContent = "Binary (lower " + BITS + "): " + lower.toString(2).padStart(BITS, "0");
-        lastValue = accelerated;
+        lastTs = now;
       }
 
-      tickerEl.textContent = accelerated.toLocaleString("en-US");
-      realEl.textContent = "Real Date.now(): " + real;
-      accelEl.textContent = "Accelerated Date.now(): " + accelerated + " (" + ACCEL + "×)";
+      timestampEl.textContent = "Date.now(): " + now;
 
       requestAnimationFrame(update);
     }
