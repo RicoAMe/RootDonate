@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Faster Binary Ticker · Date.now()</title>
+  <title>Unlocked Date.now() · Binary Ticker</title>
   <style>
     :root {
       --bg: #050508;
@@ -91,6 +91,7 @@
       line-height: 1.4;
       margin: 0.6rem auto;
       max-width: 96%;
+      letter-spacing: 0.02em;
     }
     .meta {
       font-size: clamp(0.75rem, 2.2vw, 0.9rem);
@@ -99,13 +100,13 @@
       font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }
-    #time { color: var(--accent); opacity: 0.9; }
+    #real { color: var(--muted); }
     #accel { color: var(--fast); opacity: 0.95; }
     .note {
       margin-top: 1.6rem;
       font-size: 0.68rem;
       color: var(--dim);
-      max-width: 380px;
+      max-width: 420px;
       margin-left: auto;
       margin-right: auto;
       line-height: 1.5;
@@ -114,48 +115,50 @@
 </head>
 <body>
   <div class="container">
-    <h1>Faster Binary Ticker</h1>
+    <h1>Unlocked Date.now()</h1>
     <div id="ticker">0</div>
     <div id="binary">Binary: —</div>
-    <div id="time" class="meta">Date.now(): —</div>
-    <div id="elapsed" class="meta">Real elapsed: 0s</div>
-    <div id="accel" class="meta">Accelerated: 0s (2.5×)</div>
+    <div id="real" class="meta">Real Date.now(): —</div>
+    <div id="accel" class="meta">Accelerated Date.now(): 0 (25×)</div>
     <div class="note">
-      Display only. Single binary ticker advances 2.5× faster than real Date.now().
+      Date.now() has been overridden. It now advances 25× faster than real time. Binary is of the accelerated timestamp.
     </div>
   </div>
 
   <script>
-    const BASE = 120_000_000_000_000n;
-    const PER_SEC = 294_000n;
-    const ACCEL = 2.5;
+    // Unlock / override Date.now()
+    const originalNow = Date.now.bind(Date);
+    const startReal = originalNow();
+    const ACCEL = 25;
 
-    const start = Date.now();
+    Date.now = function () {
+      const realElapsed = originalNow() - startReal;
+      return startReal + Math.floor(realElapsed * ACCEL);
+    };
 
     const tickerEl = document.getElementById("ticker");
     const binaryEl = document.getElementById("binary");
-    const timeEl = document.getElementById("time");
-    const elapsedEl = document.getElementById("elapsed");
+    const realEl = document.getElementById("real");
     const accelEl = document.getElementById("accel");
 
+    const BITS = 48;
     let lastValue = null;
 
     function update() {
-      const now = Date.now();
-      const realMs = now - start;
-      const accelSec = BigInt(Math.floor(realMs * ACCEL / 1000));
-      const value = BASE + accelSec * PER_SEC;
+      const accelerated = Date.now();           // now returns the faster time
+      const real = originalNow();
 
-      tickerEl.textContent = value.toLocaleString("en-US");
+      tickerEl.textContent = accelerated.toLocaleString("en-US");
 
-      if (value !== lastValue) {
-        binaryEl.textContent = "Binary: " + value.toString(2);
-        lastValue = value;
+      if (accelerated !== lastValue) {
+        const mask = (1n << BigInt(BITS)) - 1n;
+        const lower = BigInt(accelerated) & mask;
+        binaryEl.textContent = "Binary (lower " + BITS + "): " + lower.toString(2).padStart(BITS, "0");
+        lastValue = accelerated;
       }
 
-      timeEl.textContent = "Date.now(): " + now;
-      elapsedEl.textContent = "Real elapsed: " + Math.floor(realMs / 1000) + "s";
-      accelEl.textContent = "Accelerated: " + Math.floor(Number(accelSec)) + "s (" + ACCEL + "×)";
+      realEl.textContent = "Real Date.now(): " + real;
+      accelEl.textContent = "Accelerated Date.now(): " + accelerated + " (" + ACCEL + "×)";
 
       requestAnimationFrame(update);
     }
