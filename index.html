@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Unlocked Date.now() · Binary Ticker</title>
+  <title>Debt Binary Ticker · Faster Date.now()</title>
   <style>
     :root {
       --bg: #050508;
@@ -70,28 +70,29 @@
       margin-bottom: 1.2rem;
       color: var(--muted);
     }
+    #binary {
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: clamp(0.7rem, 2.2vw, 1rem);
+      color: var(--accent);
+      opacity: 0.95;
+      word-break: break-all;
+      line-height: 1.35;
+      margin: 0.8rem auto 0.6rem;
+      max-width: 96%;
+      letter-spacing: 0.03em;
+      font-weight: 600;
+    }
     #ticker {
-      font-size: clamp(1.8rem, 7vw, 3.6rem);
+      font-size: clamp(1.4rem, 5vw, 2.4rem);
       font-weight: 700;
-      letter-spacing: -0.035em;
+      letter-spacing: -0.03em;
       background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
       font-variant-numeric: tabular-nums;
-      line-height: 1.05;
-      margin-bottom: 0.4rem;
-    }
-    #binary {
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: clamp(0.58rem, 1.8vw, 0.78rem);
-      color: var(--accent);
-      opacity: 0.8;
-      word-break: break-all;
-      line-height: 1.4;
-      margin: 0.6rem auto;
-      max-width: 96%;
-      letter-spacing: 0.02em;
+      line-height: 1.1;
+      margin-bottom: 0.5rem;
     }
     .meta {
       font-size: clamp(0.75rem, 2.2vw, 0.9rem);
@@ -115,13 +116,13 @@
 </head>
 <body>
   <div class="container">
-    <h1>Unlocked Date.now()</h1>
-    <div id="ticker">0</div>
+    <h1>Debt Binary Ticker</h1>
     <div id="binary">Binary: —</div>
+    <div id="ticker">0</div>
     <div id="real" class="meta">Real Date.now(): —</div>
-    <div id="accel" class="meta">Accelerated Date.now(): 0 (25×)</div>
+    <div id="accel" class="meta">Accelerated Date.now(): 0 (50×)</div>
     <div class="note">
-      Date.now() has been overridden. It now advances 25× faster than real time. Binary is of the accelerated timestamp.
+      Binary ticker driven by unlocked Date.now() advancing 50× faster than real time.
     </div>
   </div>
 
@@ -129,15 +130,15 @@
     // Unlock / override Date.now()
     const originalNow = Date.now.bind(Date);
     const startReal = originalNow();
-    const ACCEL = 25;
+    const ACCEL = 50;
 
     Date.now = function () {
       const realElapsed = originalNow() - startReal;
       return startReal + Math.floor(realElapsed * ACCEL);
     };
 
-    const tickerEl = document.getElementById("ticker");
     const binaryEl = document.getElementById("binary");
+    const tickerEl = document.getElementById("ticker");
     const realEl = document.getElementById("real");
     const accelEl = document.getElementById("accel");
 
@@ -145,10 +146,8 @@
     let lastValue = null;
 
     function update() {
-      const accelerated = Date.now();           // now returns the faster time
+      const accelerated = Date.now();
       const real = originalNow();
-
-      tickerEl.textContent = accelerated.toLocaleString("en-US");
 
       if (accelerated !== lastValue) {
         const mask = (1n << BigInt(BITS)) - 1n;
@@ -157,6 +156,7 @@
         lastValue = accelerated;
       }
 
+      tickerEl.textContent = accelerated.toLocaleString("en-US");
       realEl.textContent = "Real Date.now(): " + real;
       accelEl.textContent = "Accelerated Date.now(): " + accelerated + " (" + ACCEL + "×)";
 
