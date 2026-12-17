@@ -6,11 +6,12 @@
   <title>Global Government Debt · Binary Ticker</title>
   <style>
     :root {
-      --bg: #0a0a0f;
-      --text: #e8e8f0;
-      --accent: #7c9cff;
-      --accent-glow: #a78bfa;
+      --bg: #050508;
+      --text: #eef0f6;
+      --accent: #8ba4ff;
+      --accent-2: #c084fc;
       --muted: #6b7280;
+      --dim: #374151;
     }
 
     * {
@@ -31,94 +32,104 @@
       position: relative;
     }
 
+    /* Abstract ambient orbs */
     body::before,
     body::after {
       content: "";
       position: absolute;
       border-radius: 50%;
-      filter: blur(80px);
-      opacity: 0.15;
+      filter: blur(90px);
+      opacity: 0.18;
       z-index: 0;
-      animation: float 20s infinite ease-in-out;
+      animation: drift 24s infinite ease-in-out;
     }
 
     body::before {
-      width: 60vw;
-      height: 60vw;
-      background: var(--accent);
-      top: -20%;
-      left: -10%;
+      width: 55vw;
+      height: 55vw;
+      background: radial-gradient(circle, var(--accent), transparent 70%);
+      top: -18%;
+      left: -12%;
     }
 
     body::after {
-      width: 50vw;
-      height: 50vw;
-      background: var(--accent-glow);
-      bottom: -15%;
-      right: -10%;
-      animation-delay: -10s;
+      width: 48vw;
+      height: 48vw;
+      background: radial-gradient(circle, var(--accent-2), transparent 70%);
+      bottom: -12%;
+      right: -8%;
+      animation-delay: -12s;
     }
 
-    @keyframes float {
+    /* Soft geometric grid overlay */
+    body {
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(139, 164, 255, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(192, 132, 252, 0.04) 0%, transparent 40%);
+    }
+
+    @keyframes drift {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(40px, -30px) scale(1.05); }
+      50% { transform: translate(30px, -25px) scale(1.08); }
     }
 
     .container {
       position: relative;
       z-index: 1;
       text-align: center;
-      padding: 2rem;
-      max-width: 900px;
+      padding: 2.5rem 1.5rem;
+      max-width: 880px;
       width: 100%;
     }
 
     h1 {
-      font-size: clamp(1.1rem, 4vw, 1.6rem);
-      font-weight: 500;
-      letter-spacing: -0.02em;
-      margin-bottom: 2.5rem;
+      font-size: clamp(1rem, 3.5vw, 1.45rem);
+      font-weight: 450;
+      letter-spacing: 0.04em;
+      text-transform: uppercase;
+      margin-bottom: 2.25rem;
       color: var(--muted);
     }
 
     #ticker {
-      font-size: clamp(2.5rem, 10vw, 5rem);
+      font-size: clamp(2.4rem, 9vw, 4.6rem);
       font-weight: 700;
-      letter-spacing: -0.03em;
-      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      letter-spacing: -0.035em;
+      background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      margin-bottom: 1rem;
+      margin-bottom: 0.75rem;
       font-variant-numeric: tabular-nums;
     }
 
     #binary {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+      font-size: clamp(0.68rem, 2.2vw, 0.85rem);
       color: var(--accent);
-      opacity: 0.85;
+      opacity: 0.75;
       word-break: break-all;
-      line-height: 1.6;
-      margin: 1.5rem 0;
-      max-width: 100%;
+      line-height: 1.65;
+      margin: 1.25rem auto;
+      max-width: 92%;
+      letter-spacing: 0.01em;
     }
 
     #time {
-      font-size: 0.95rem;
+      font-size: 0.9rem;
       color: var(--muted);
-      margin-top: 1rem;
+      margin-top: 0.5rem;
       font-variant-numeric: tabular-nums;
     }
 
     .note {
-      margin-top: 3rem;
-      font-size: 0.8rem;
-      color: #4b5563;
-      max-width: 420px;
+      margin-top: 3.25rem;
+      font-size: 0.78rem;
+      color: var(--dim);
+      max-width: 400px;
       margin-left: auto;
       margin-right: auto;
-      line-height: 1.6;
+      line-height: 1.65;
     }
   </style>
 </head>
@@ -140,18 +151,18 @@
     const PER_SEC = 294_000n;            // approximate increase per second
     const start = Date.now();
 
-    const tickerEl = document.getElementById('ticker');
-    const binaryEl = document.getElementById('binary');
-    const timeEl = document.getElementById('time');
+    const tickerEl = document.getElementById("ticker");
+    const binaryEl = document.getElementById("binary");
+    const timeEl = document.getElementById("time");
 
     function update() {
       const now = Date.now();
       const seconds = BigInt(Math.floor((now - start) / 1000));
       const debt = BASE + seconds * PER_SEC;
 
-      tickerEl.textContent = '$' + debt.toLocaleString('en-US');
-      binaryEl.textContent = 'Binary: ' + debt.toString(2);
-      timeEl.textContent = 'Date.now(): ' + now;
+      tickerEl.textContent = "$" + debt.toLocaleString("en-US");
+      binaryEl.textContent = "Binary: " + debt.toString(2);
+      timeEl.textContent = "Date.now(): " + now;
 
       setTimeout(update, 100);
     }
