@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Masterpiece Clock Ticker</title>
+  <title>Masterpiece Clock — Binary Ticker</title>
   <style>
     :root {
       --bg: #050508;
@@ -12,7 +12,8 @@
       --accent-2: #c084fc;
       --muted: #6b7280;
       --dim: #374151;
-      --fast: #f59e0b;
+      --on: #a5b4fc;
+      --off: #1f2937;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -27,119 +28,177 @@
       overflow: hidden;
       position: relative;
       background-image:
-        radial-gradient(circle at 20% 30%, rgba(139,164,255,0.05) 0%, transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(192,132,252,0.05) 0%, transparent 40%);
+        radial-gradient(circle at 20% 30%, rgba(139,164,255,0.07) 0%, transparent 45%),
+        radial-gradient(circle at 80% 70%, rgba(192,132,252,0.07) 0%, transparent 45%);
     }
     body::before, body::after {
       content: "";
       position: absolute;
       border-radius: 50%;
-      filter: blur(90px);
-      opacity: 0.18;
+      filter: blur(100px);
+      opacity: 0.22;
       z-index: 0;
-      animation: drift 24s infinite ease-in-out;
+      animation: drift 28s infinite ease-in-out;
     }
     body::before {
-      width: 55vw; height: 55vw;
+      width: 50vw; height: 50vw;
       background: radial-gradient(circle, var(--accent), transparent 70%);
-      top: -18%; left: -12%;
+      top: -15%; left: -10%;
     }
     body::after {
-      width: 48vw; height: 48vw;
+      width: 42vw; height: 42vw;
       background: radial-gradient(circle, var(--accent-2), transparent 70%);
-      bottom: -12%; right: -8%;
-      animation-delay: -12s;
+      bottom: -10%; right: -6%;
+      animation-delay: -14s;
     }
     @keyframes drift {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(30px, -25px) scale(1.08); }
+      50% { transform: translate(25px, -20px) scale(1.06); }
     }
     .container {
       position: relative;
       z-index: 1;
       text-align: center;
-      padding: 1.5rem 1rem;
-      max-width: 720px;
+      padding: 1.5rem 1rem 2rem;
+      max-width: 780px;
       width: 100%;
     }
     h1 {
-      font-size: clamp(0.75rem, 2.4vw, 1rem);
-      font-weight: 450;
-      letter-spacing: 0.12em;
+      font-size: clamp(0.7rem, 2.2vw, 0.95rem);
+      font-weight: 500;
+      letter-spacing: 0.18em;
       text-transform: uppercase;
-      margin-bottom: 1.8rem;
+      margin-bottom: 1.6rem;
       color: var(--muted);
     }
     .clock {
-      font-size: clamp(2.4rem, 10vw, 5.2rem);
+      font-size: clamp(2.6rem, 11vw, 5.4rem);
       font-weight: 300;
-      letter-spacing: -0.03em;
-      background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
+      letter-spacing: -0.035em;
+      background: linear-gradient(125deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
       font-variant-numeric: tabular-nums;
-      line-height: 0.95;
-      margin-bottom: 0.6rem;
+      line-height: 0.92;
+      margin-bottom: 0.45rem;
     }
     .date {
-      font-size: clamp(0.85rem, 2.4vw, 1.05rem);
+      font-size: clamp(0.85rem, 2.3vw, 1.05rem);
       color: var(--muted);
-      letter-spacing: 0.04em;
-      margin-bottom: 1.4rem;
+      letter-spacing: 0.045em;
+      margin-bottom: 1.1rem;
       font-weight: 450;
+    }
+    .school {
+      font-size: clamp(0.75rem, 2vw, 0.9rem);
+      color: var(--accent);
+      margin-bottom: 1.2rem;
+      font-weight: 500;
+      letter-spacing: 0.02em;
+      min-height: 1.2em;
+    }
+    .bits {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 3px;
+      max-width: 92%;
+      margin: 0.6rem auto 0.5rem;
+      padding: 0.4rem 0;
+    }
+    .bit {
+      width: clamp(7px, 1.6vw, 11px);
+      height: clamp(7px, 1.6vw, 11px);
+      border-radius: 2px;
+      background: var(--off);
+      transition: background 0.12s ease, transform 0.12s ease;
+    }
+    .bit.on {
+      background: var(--on);
+      box-shadow: 0 0 6px rgba(165,180,252,0.4);
     }
     #binary {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: clamp(0.62rem, 1.9vw, 0.82rem);
+      font-size: clamp(0.58rem, 1.7vw, 0.75rem);
       color: var(--accent);
-      opacity: 0.75;
+      opacity: 0.7;
       word-break: break-all;
-      line-height: 1.45;
-      margin: 0.8rem auto 0.4rem;
-      max-width: 92%;
-      letter-spacing: 0.04em;
+      line-height: 1.4;
+      margin: 0.4rem auto 0.3rem;
+      max-width: 94%;
+      letter-spacing: 0.03em;
     }
     .meta {
-      font-size: clamp(0.7rem, 2vw, 0.82rem);
+      font-size: clamp(0.68rem, 1.9vw, 0.8rem);
       color: var(--dim);
-      margin-top: 0.3rem;
+      margin-top: 0.25rem;
       font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }
     .note {
-      margin-top: 1.8rem;
-      font-size: 0.65rem;
+      margin-top: 1.6rem;
+      font-size: 0.62rem;
       color: var(--dim);
-      max-width: 380px;
+      max-width: 420px;
       margin-left: auto;
       margin-right: auto;
-      line-height: 1.5;
+      line-height: 1.55;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Masterpiece Clock</h1>
-    <div class="clock" id="clock">00:00:00</div>
+    <h1>Masterpiece Clock · Binary Ticker</h1>
+    <div class="clock" id="clock">00:00:00.000</div>
     <div class="date" id="date">—</div>
-    <div id="binary">Binary: —</div>
+    <div class="school" id="school">—</div>
+    <div class="bits" id="bits"></div>
+    <div id="binary">Binary (lower 48): —</div>
     <div id="timestamp" class="meta">Date.now(): —</div>
     <div class="note">
-      Synced in real time to Date.now(). Binary reflects the current timestamp.
+      Live to Date.now(). Visual bits + binary string update on every change.<br>
+      School status uses typical UK secondary times (edit in script if needed).
     </div>
   </div>
 
   <script>
     const clockEl = document.getElementById("clock");
     const dateEl = document.getElementById("date");
+    const schoolEl = document.getElementById("school");
     const binaryEl = document.getElementById("binary");
     const timestampEl = document.getElementById("timestamp");
+    const bitsEl = document.getElementById("bits");
 
     const BITS = 48;
+    // Create bit elements once
+    for (let i = 0; i < BITS; i++) {
+      const bit = document.createElement("div");
+      bit.className = "bit";
+      bitsEl.appendChild(bit);
+    }
+    const bitEls = bitsEl.children;
+
     let lastTs = null;
 
-    function pad(n) { return String(n).padStart(2, "0"); }
+    function pad(n, w = 2) { return String(n).padStart(w, "0"); }
+
+    function getSchoolStatus(d) {
+      const h = d.getHours();
+      const m = d.getMinutes();
+      const mins = h * 60 + m;
+      const start = 8 * 60 + 45;   // 08:45
+      const end   = 15 * 60 + 30;  // 15:30
+      if (mins < start) {
+        const left = start - mins;
+        return `To school in ${Math.floor(left / 60)}h ${left % 60}m`;
+      } else if (mins < end) {
+        const left = end - mins;
+        return `School day · ${Math.floor(left / 60)}h ${left % 60}m left`;
+      } else {
+        return "After school";
+      }
+    }
 
     function update() {
       const now = Date.now();
@@ -148,22 +207,29 @@
       const hours = pad(d.getHours());
       const minutes = pad(d.getMinutes());
       const seconds = pad(d.getSeconds());
-      const ms = String(d.getMilliseconds()).padStart(3, "0");
+      const ms = pad(d.getMilliseconds(), 3);
 
       clockEl.textContent = `${hours}:${minutes}:${seconds}.${ms}`;
 
       const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
-      dateEl.textContent = d.toLocaleDateString("en-US", options);
+      dateEl.textContent = d.toLocaleDateString("en-GB", options);
+
+      schoolEl.textContent = getSchoolStatus(d);
 
       if (now !== lastTs) {
         const mask = (1n << BigInt(BITS)) - 1n;
         const lower = BigInt(now) & mask;
-        binaryEl.textContent = "Binary (lower " + BITS + "): " + lower.toString(2).padStart(BITS, "0");
+        const bin = lower.toString(2).padStart(BITS, "0");
+        binaryEl.textContent = "Binary (lower " + BITS + "): " + bin;
+
+        // Update visual bits (MSB on the left)
+        for (let i = 0; i < BITS; i++) {
+          bitEls[i].classList.toggle("on", bin[i] === "1");
+        }
         lastTs = now;
       }
 
       timestampEl.textContent = "Date.now(): " + now;
-
       requestAnimationFrame(update);
     }
     update();
