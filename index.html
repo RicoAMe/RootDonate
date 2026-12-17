@@ -14,11 +14,7 @@
       --dim: #374151;
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
@@ -30,9 +26,11 @@
       justify-content: center;
       overflow: hidden;
       position: relative;
+      background-image:
+        radial-gradient(circle at 20% 30%, rgba(139, 164, 255, 0.04) 0%, transparent 40%),
+        radial-gradient(circle at 80% 70%, rgba(192, 132, 252, 0.04) 0%, transparent 40%);
     }
 
-    /* Abstract ambient orbs */
     body::before,
     body::after {
       content: "";
@@ -45,27 +43,16 @@
     }
 
     body::before {
-      width: 55vw;
-      height: 55vw;
+      width: 55vw; height: 55vw;
       background: radial-gradient(circle, var(--accent), transparent 70%);
-      top: -18%;
-      left: -12%;
+      top: -18%; left: -12%;
     }
 
     body::after {
-      width: 48vw;
-      height: 48vw;
+      width: 48vw; height: 48vw;
       background: radial-gradient(circle, var(--accent-2), transparent 70%);
-      bottom: -12%;
-      right: -8%;
+      bottom: -12%; right: -8%;
       animation-delay: -12s;
-    }
-
-    /* Soft geometric grid overlay */
-    body {
-      background-image:
-        radial-gradient(circle at 20% 30%, rgba(139, 164, 255, 0.04) 0%, transparent 40%),
-        radial-gradient(circle at 80% 70%, rgba(192, 132, 252, 0.04) 0%, transparent 40%);
     }
 
     @keyframes drift {
@@ -112,21 +99,26 @@
       line-height: 1.65;
       margin: 1.25rem auto;
       max-width: 92%;
-      letter-spacing: 0.01em;
+    }
+
+    #time, #elapsed {
+      font-size: 0.95rem;
+      color: var(--muted);
+      margin-top: 0.6rem;
+      font-variant-numeric: tabular-nums;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }
 
     #time {
-      font-size: 0.9rem;
-      color: var(--muted);
-      margin-top: 0.5rem;
-      font-variant-numeric: tabular-nums;
+      color: var(--accent);
+      opacity: 0.9;
     }
 
     .note {
       margin-top: 3.25rem;
       font-size: 0.78rem;
       color: var(--dim);
-      max-width: 400px;
+      max-width: 420px;
       margin-left: auto;
       margin-right: auto;
       line-height: 1.65;
@@ -139,6 +131,7 @@
     <div id="ticker">$0</div>
     <div id="binary">Binary: —</div>
     <div id="time">Date.now(): —</div>
+    <div id="elapsed">Elapsed: 0s</div>
     <div class="note">
       Display only. Counting upward from ~$120 trillion.<br>
       Binary shows the full integer value in binary.<br>
@@ -147,24 +140,33 @@
   </div>
 
   <script>
-    const BASE = 120_000_000_000_000n;   // $120 trillion
-    const PER_SEC = 294_000n;            // approximate increase per second
+    const BASE = 120_000_000_000_000n;
+    const PER_SEC = 294_000n;
     const start = Date.now();
 
     const tickerEl = document.getElementById("ticker");
     const binaryEl = document.getElementById("binary");
     const timeEl = document.getElementById("time");
+    const elapsedEl = document.getElementById("elapsed");
+
+    let lastDebt = null;
 
     function update() {
       const now = Date.now();
-      const seconds = BigInt(Math.floor((now - start) / 1000));
+      const elapsedMs = now - start;
+      const seconds = BigInt(Math.floor(elapsedMs / 1000));
       const debt = BASE + seconds * PER_SEC;
 
       tickerEl.textContent = "$" + debt.toLocaleString("en-US");
-      binaryEl.textContent = "Binary: " + debt.toString(2);
       timeEl.textContent = "Date.now(): " + now;
+      elapsedEl.textContent = "Elapsed: " + Math.floor(elapsedMs / 1000) + "s";
 
-      setTimeout(update, 100);
+      if (debt !== lastDebt) {
+        binaryEl.textContent = "Binary: " + debt.toString(2);
+        lastDebt = debt;
+      }
+
+      requestAnimationFrame(update);
     }
 
     update();
