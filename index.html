@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Synced Binary Ticker · Debt / Equity / Date.now()</title>
+  <title>Faster Binary Ticker · Date.now()</title>
   <style>
     :root {
       --bg: #050508;
@@ -58,36 +58,20 @@
       position: relative;
       z-index: 1;
       text-align: center;
-      padding: 1.4rem 1rem;
-      max-width: 920px;
+      padding: 1.5rem 1rem;
+      max-width: 720px;
       width: 100%;
     }
     h1 {
-      font-size: clamp(0.8rem, 2.7vw, 1.2rem);
+      font-size: clamp(0.8rem, 2.8vw, 1.2rem);
       font-weight: 450;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 1.1rem;
+      margin-bottom: 1.2rem;
       color: var(--muted);
     }
-    .pair {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
-      gap: 1.2rem;
-    }
-    @media (max-width: 640px) {
-      .pair { grid-template-columns: 1fr; gap: 0.9rem; }
-    }
-    .ticker-block h2 {
-      font-size: 0.66rem;
-      letter-spacing: 0.06em;
-      text-transform: uppercase;
-      color: var(--muted);
-      margin-bottom: 0.25rem;
-      font-weight: 500;
-    }
-    #debt, #equity {
-      font-size: clamp(1.4rem, 5.2vw, 2.9rem);
+    #ticker {
+      font-size: clamp(1.8rem, 7vw, 3.6rem);
       font-weight: 700;
       letter-spacing: -0.035em;
       background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
@@ -96,125 +80,82 @@
       background-clip: text;
       font-variant-numeric: tabular-nums;
       line-height: 1.05;
+      margin-bottom: 0.4rem;
     }
-    .binary {
+    #binary {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: clamp(0.52rem, 1.45vw, 0.68rem);
+      font-size: clamp(0.58rem, 1.8vw, 0.78rem);
       color: var(--accent);
-      opacity: 0.78;
+      opacity: 0.8;
       word-break: break-all;
-      line-height: 1.35;
-      margin-top: 0.35rem;
-    }
-    #ratio {
-      font-size: clamp(0.9rem, 2.8vw, 1.35rem);
-      font-weight: 600;
-      margin: 0.55rem 0 0.3rem;
-      font-variant-numeric: tabular-nums;
+      line-height: 1.4;
+      margin: 0.6rem auto;
+      max-width: 96%;
     }
     .meta {
-      font-size: clamp(0.7rem, 2vw, 0.84rem);
+      font-size: clamp(0.75rem, 2.2vw, 0.9rem);
       color: var(--muted);
-      margin-top: 0.28rem;
+      margin-top: 0.4rem;
       font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }
     #time { color: var(--accent); opacity: 0.9; }
-    #time-bin { color: var(--accent); opacity: 0.7; font-size: 0.9em; }
     #accel { color: var(--fast); opacity: 0.95; }
     .note {
-      margin-top: 1.3rem;
-      font-size: 0.64rem;
+      margin-top: 1.6rem;
+      font-size: 0.68rem;
       color: var(--dim);
-      max-width: 420px;
+      max-width: 380px;
       margin-left: auto;
       margin-right: auto;
-      line-height: 1.45;
+      line-height: 1.5;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Synced Binary · Debt / Equity / Date.now()</h1>
-
-    <div class="pair">
-      <div class="ticker-block">
-        <h2>Debt (2.5× faster)</h2>
-        <div id="debt">$0</div>
-        <div id="debt-bin" class="binary">Binary: —</div>
-      </div>
-      <div class="ticker-block">
-        <h2>Equity (real time)</h2>
-        <div id="equity">$0</div>
-        <div id="equity-bin" class="binary">Binary: —</div>
-      </div>
-    </div>
-
-    <div id="ratio">Debt / Equity: —</div>
+    <h1>Faster Binary Ticker</h1>
+    <div id="ticker">0</div>
+    <div id="binary">Binary: —</div>
     <div id="time" class="meta">Date.now(): —</div>
-    <div id="time-bin" class="meta binary">Binary: —</div>
     <div id="elapsed" class="meta">Real elapsed: 0s</div>
-    <div id="accel" class="meta">Debt clock: 0s (2.5×)</div>
-
+    <div id="accel" class="meta">Accelerated: 0s (2.5×)</div>
     <div class="note">
-      Display only. Debt binary advances 2.5× faster than real Date.now(). Equity and Date.now() binary stay on wall-clock time.
+      Display only. Single binary ticker advances 2.5× faster than real Date.now().
     </div>
   </div>
 
   <script>
-    const DEBT_BASE    = 120_000_000_000_000n;
-    const DEBT_PER_S   = 294_000n;
-    const EQUITY_BASE  = 155_000_000_000_000n;
-    const EQUITY_PER_S = 80_000n;
-    const ACCEL        = 2.5;
+    const BASE = 120_000_000_000_000n;
+    const PER_SEC = 294_000n;
+    const ACCEL = 2.5;
 
     const start = Date.now();
 
-    const els = {
-      debt: document.getElementById("debt"),
-      equity: document.getElementById("equity"),
-      debtBin: document.getElementById("debt-bin"),
-      equityBin: document.getElementById("equity-bin"),
-      ratio: document.getElementById("ratio"),
-      time: document.getElementById("time"),
-      timeBin: document.getElementById("time-bin"),
-      elapsed: document.getElementById("elapsed"),
-      accel: document.getElementById("accel")
-    };
+    const tickerEl = document.getElementById("ticker");
+    const binaryEl = document.getElementById("binary");
+    const timeEl = document.getElementById("time");
+    const elapsedEl = document.getElementById("elapsed");
+    const accelEl = document.getElementById("accel");
 
-    let lastDebt = null, lastEquity = null, lastNow = null;
+    let lastValue = null;
 
     function update() {
       const now = Date.now();
       const realMs = now - start;
-      const realSec = BigInt(Math.floor(realMs / 1000));
       const accelSec = BigInt(Math.floor(realMs * ACCEL / 1000));
+      const value = BASE + accelSec * PER_SEC;
 
-      const debt = DEBT_BASE + accelSec * DEBT_PER_S;
-      const equity = EQUITY_BASE + realSec * EQUITY_PER_S;
+      tickerEl.textContent = value.toLocaleString("en-US");
 
-      els.debt.textContent = "$" + debt.toLocaleString("en-US");
-      els.equity.textContent = "$" + equity.toLocaleString("en-US");
-
-      if (debt !== lastDebt) {
-        els.debtBin.textContent = "Binary: " + debt.toString(2);
-        lastDebt = debt;
-      }
-      if (equity !== lastEquity) {
-        els.equityBin.textContent = "Binary: " + equity.toString(2);
-        lastEquity = equity;
+      if (value !== lastValue) {
+        binaryEl.textContent = "Binary: " + value.toString(2);
+        lastValue = value;
       }
 
-      els.ratio.textContent = "Debt / Equity: " + (Number(debt) / Number(equity)).toFixed(4);
-
-      els.time.textContent = "Date.now(): " + now;
-      if (now !== lastNow) {
-        els.timeBin.textContent = "Binary: " + BigInt(now).toString(2);
-        lastNow = now;
-      }
-
-      els.elapsed.textContent = "Real elapsed: " + Math.floor(realMs / 1000) + "s";
-      els.accel.textContent = "Debt clock: " + Math.floor(Number(accelSec)) + "s (" + ACCEL + "×)";
+      timeEl.textContent = "Date.now(): " + now;
+      elapsedEl.textContent = "Real elapsed: " + Math.floor(realMs / 1000) + "s";
+      accelEl.textContent = "Accelerated: " + Math.floor(Number(accelSec)) + "s (" + ACCEL + "×)";
 
       requestAnimationFrame(update);
     }
