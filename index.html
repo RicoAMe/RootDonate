@@ -18,6 +18,7 @@
 
     body {
       min-height: 100vh;
+      min-height: 100dvh;
       background: var(--bg);
       color: var(--text);
       font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
@@ -43,15 +44,19 @@
     }
 
     body::before {
-      width: 55vw; height: 55vw;
+      width: 55vw;
+      height: 55vw;
       background: radial-gradient(circle, var(--accent), transparent 70%);
-      top: -18%; left: -12%;
+      top: -18%;
+      left: -12%;
     }
 
     body::after {
-      width: 48vw; height: 48vw;
+      width: 48vw;
+      height: 48vw;
       background: radial-gradient(circle, var(--accent-2), transparent 70%);
-      bottom: -12%; right: -8%;
+      bottom: -12%;
+      right: -8%;
       animation-delay: -12s;
     }
 
@@ -64,47 +69,50 @@
       position: relative;
       z-index: 1;
       text-align: center;
-      padding: 2.5rem 1.5rem;
+      padding: 1.75rem 1rem;
       max-width: 880px;
       width: 100%;
     }
 
     h1 {
-      font-size: clamp(1rem, 3.5vw, 1.45rem);
+      font-size: clamp(0.85rem, 3.2vw, 1.35rem);
       font-weight: 450;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 2.25rem;
+      margin-bottom: 1.5rem;
       color: var(--muted);
     }
 
     #ticker {
-      font-size: clamp(2.4rem, 9vw, 4.6rem);
+      font-size: clamp(2rem, 8.5vw, 4.4rem);
       font-weight: 700;
       letter-spacing: -0.035em;
       background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      margin-bottom: 0.75rem;
+      margin-bottom: 0.5rem;
       font-variant-numeric: tabular-nums;
+      line-height: 1.05;
     }
 
     #binary {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: clamp(0.68rem, 2.2vw, 0.85rem);
+      font-size: clamp(0.62rem, 2vw, 0.8rem);
       color: var(--accent);
       opacity: 0.75;
       word-break: break-all;
-      line-height: 1.65;
-      margin: 1.25rem auto;
-      max-width: 92%;
+      line-height: 1.5;
+      margin: 0.9rem auto;
+      max-width: 96%;
+      padding: 0 0.25rem;
     }
 
-    #time, #elapsed {
-      font-size: 0.95rem;
+    #time,
+    #elapsed {
+      font-size: clamp(0.8rem, 2.5vw, 0.92rem);
       color: var(--muted);
-      margin-top: 0.6rem;
+      margin-top: 0.45rem;
       font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }
@@ -115,13 +123,26 @@
     }
 
     .note {
-      margin-top: 3.25rem;
-      font-size: 0.78rem;
+      margin-top: 2.25rem;
+      font-size: 0.72rem;
       color: var(--dim);
-      max-width: 420px;
+      max-width: 380px;
       margin-left: auto;
       margin-right: auto;
-      line-height: 1.65;
+      line-height: 1.55;
+      padding: 0 0.5rem;
+    }
+
+    @media (max-height: 700px) {
+      .container { padding: 1.25rem 0.75rem; }
+      h1 { margin-bottom: 1.1rem; }
+      #binary { margin: 0.7rem auto; }
+      .note { margin-top: 1.6rem; }
+    }
+
+    @media (max-width: 400px) {
+      .container { padding: 1.25rem 0.65rem; }
+      #ticker { letter-spacing: -0.03em; }
     }
   </style>
 </head>
