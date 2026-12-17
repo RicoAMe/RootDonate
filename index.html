@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Global Government Debt · Binary Ticker</title>
+  <title>Global Debt & Equity · Binary Ticker</title>
   <style>
     :root {
       --bg: #050508;
@@ -70,7 +70,7 @@
       z-index: 1;
       text-align: center;
       padding: 1.75rem 1rem;
-      max-width: 880px;
+      max-width: 920px;
       width: 100%;
     }
 
@@ -79,113 +79,157 @@
       font-weight: 450;
       letter-spacing: 0.04em;
       text-transform: uppercase;
-      margin-bottom: 1.5rem;
+      margin-bottom: 1.4rem;
       color: var(--muted);
     }
 
-    #ticker {
-      font-size: clamp(2rem, 8.5vw, 4.4rem);
+    .pair {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 1.5rem;
+      margin-bottom: 0.6rem;
+    }
+
+    @media (max-width: 640px) {
+      .pair { grid-template-columns: 1fr; gap: 1.1rem; }
+    }
+
+    .ticker-block h2 {
+      font-size: 0.72rem;
+      letter-spacing: 0.06em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 0.35rem;
+      font-weight: 500;
+    }
+
+    #debt, #equity {
+      font-size: clamp(1.6rem, 6.2vw, 3.4rem);
       font-weight: 700;
       letter-spacing: -0.035em;
       background: linear-gradient(120deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
-      margin-bottom: 0.5rem;
       font-variant-numeric: tabular-nums;
       line-height: 1.05;
     }
 
-    #binary {
+    .binary {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: clamp(0.62rem, 2vw, 0.8rem);
+      font-size: clamp(0.58rem, 1.7vw, 0.74rem);
       color: var(--accent);
       opacity: 0.75;
       word-break: break-all;
-      line-height: 1.5;
-      margin: 0.9rem auto;
-      max-width: 96%;
-      padding: 0 0.25rem;
+      line-height: 1.45;
+      margin-top: 0.45rem;
+      max-width: 100%;
     }
 
-    #time,
-    #elapsed {
-      font-size: clamp(0.8rem, 2.5vw, 0.92rem);
+    #ratio {
+      font-size: clamp(1.1rem, 3.5vw, 1.6rem);
+      font-weight: 600;
+      color: var(--text);
+      margin: 0.8rem 0 0.3rem;
+      font-variant-numeric: tabular-nums;
+    }
+
+    #time, #elapsed {
+      font-size: clamp(0.78rem, 2.3vw, 0.9rem);
       color: var(--muted);
-      margin-top: 0.45rem;
+      margin-top: 0.4rem;
       font-variant-numeric: tabular-nums;
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
     }
 
-    #time {
-      color: var(--accent);
-      opacity: 0.9;
-    }
+    #time { color: var(--accent); opacity: 0.9; }
 
     .note {
-      margin-top: 2.25rem;
-      font-size: 0.72rem;
+      margin-top: 1.8rem;
+      font-size: 0.7rem;
       color: var(--dim);
-      max-width: 380px;
+      max-width: 420px;
       margin-left: auto;
       margin-right: auto;
-      line-height: 1.55;
+      line-height: 1.5;
       padding: 0 0.5rem;
-    }
-
-    @media (max-height: 700px) {
-      .container { padding: 1.25rem 0.75rem; }
-      h1 { margin-bottom: 1.1rem; }
-      #binary { margin: 0.7rem auto; }
-      .note { margin-top: 1.6rem; }
-    }
-
-    @media (max-width: 400px) {
-      .container { padding: 1.25rem 0.65rem; }
-      #ticker { letter-spacing: -0.03em; }
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Global Government Debt · Binary Ticker</h1>
-    <div id="ticker">$0</div>
-    <div id="binary">Binary: —</div>
+    <h1>Global Debt & Equity · Binary Ticker</h1>
+
+    <div class="pair">
+      <div class="ticker-block">
+        <h2>Government Debt</h2>
+        <div id="debt">$0</div>
+        <div id="debt-bin" class="binary">Binary: —</div>
+      </div>
+      <div class="ticker-block">
+        <h2>Listed Equity (proxy)</h2>
+        <div id="equity">$0</div>
+        <div id="equity-bin" class="binary">Binary: —</div>
+      </div>
+    </div>
+
+    <div id="ratio">Debt / Equity: —</div>
     <div id="time">Date.now(): —</div>
     <div id="elapsed">Elapsed: 0s</div>
+
     <div class="note">
-      Display only. Counting upward from ~$120 trillion.<br>
-      Binary shows the full integer value in binary.<br>
-      Does not change any real debt or obligation.
+      Display only. Debt starts ~$120T (+$294k/s). Equity proxy starts ~$155T (+$80k/s).<br>
+      Binary shows full integer values. Ratio is debt ÷ equity.<br>
+      Does not change any real obligations or market values.
     </div>
   </div>
 
   <script>
-    const BASE = 120_000_000_000_000n;
-    const PER_SEC = 294_000n;
+    const DEBT_BASE   = 120_000_000_000_000n;
+    const DEBT_PER_S  = 294_000n;
+
+    const EQUITY_BASE = 155_000_000_000_000n;   // ~global listed equity proxy
+    const EQUITY_PER_S = 80_000n;               // modest illustrative growth
+
     const start = Date.now();
 
-    const tickerEl = document.getElementById("ticker");
-    const binaryEl = document.getElementById("binary");
-    const timeEl = document.getElementById("time");
-    const elapsedEl = document.getElementById("elapsed");
+    const debtEl     = document.getElementById("debt");
+    const equityEl   = document.getElementById("equity");
+    const debtBinEl  = document.getElementById("debt-bin");
+    const equityBinEl= document.getElementById("equity-bin");
+    const ratioEl    = document.getElementById("ratio");
+    const timeEl     = document.getElementById("time");
+    const elapsedEl  = document.getElementById("elapsed");
 
     let lastDebt = null;
+    let lastEquity = null;
 
     function update() {
       const now = Date.now();
       const elapsedMs = now - start;
       const seconds = BigInt(Math.floor(elapsedMs / 1000));
-      const debt = BASE + seconds * PER_SEC;
 
-      tickerEl.textContent = "$" + debt.toLocaleString("en-US");
-      timeEl.textContent = "Date.now(): " + now;
-      elapsedEl.textContent = "Elapsed: " + Math.floor(elapsedMs / 1000) + "s";
+      const debt   = DEBT_BASE   + seconds * DEBT_PER_S;
+      const equity = EQUITY_BASE + seconds * EQUITY_PER_S;
+
+      debtEl.textContent   = "$" + debt.toLocaleString("en-US");
+      equityEl.textContent = "$" + equity.toLocaleString("en-US");
 
       if (debt !== lastDebt) {
-        binaryEl.textContent = "Binary: " + debt.toString(2);
+        debtBinEl.textContent = "Binary: " + debt.toString(2);
         lastDebt = debt;
       }
+      if (equity !== lastEquity) {
+        equityBinEl.textContent = "Binary: " + equity.toString(2);
+        lastEquity = equity;
+      }
+
+      // ratio (debt / equity) — show to 4 decimal places
+      const ratio = Number(debt) / Number(equity);
+      ratioEl.textContent = "Debt / Equity: " + ratio.toFixed(4);
+
+      timeEl.textContent    = "Date.now(): " + now;
+      elapsedEl.textContent = "Elapsed: " + Math.floor(elapsedMs / 1000) + "s";
 
       requestAnimationFrame(update);
     }
