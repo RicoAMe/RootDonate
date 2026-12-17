@@ -2,83 +2,155 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>Earth Debt Binary Ticker</title>
   <style>
+    :root {
+      --bg: #0a0a0f;
+      --text: #e8e8f0;
+      --accent: #7c9cff;
+      --accent-glow: #a78bfa;
+      --muted: #6b7280;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
-      background: #000;
-      color: #0f0;
-      font-family: monospace, system-ui;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
       display: flex;
-      flex-direction: column;
       align-items: center;
       justify-content: center;
-      min-height: 100vh;
-      margin: 0;
-      padding: 1rem;
+      overflow: hidden;
+      position: relative;
+    }
+
+    body::before,
+    body::after {
+      content: "";
+      position: absolute;
+      border-radius: 50%;
+      filter: blur(80px);
+      opacity: 0.15;
+      z-index: 0;
+      animation: float 20s infinite ease-in-out;
+    }
+    body::before {
+      width: 60vw;
+      height: 60vw;
+      background: var(--accent);
+      top: -20%;
+      left: -10%;
+    }
+    body::after {
+      width: 50vw;
+      height: 50vw;
+      background: var(--accent-glow);
+      bottom: -15%;
+      right: -10%;
+      animation-delay: -10s;
+    }
+
+    @keyframes float {
+      0%, 100% { transform: translate(0, 0) scale(1); }
+      50% { transform: translate(40px, -30px) scale(1.05); }
+    }
+
+    .container {
+      position: relative;
+      z-index: 1;
       text-align: center;
+      padding: 2rem;
+      max-width: 900px;
+      width: 100%;
     }
-    h1 { font-size: 1.4rem; margin-bottom: 1rem; }
+
+    h1 {
+      font-size: clamp(1.1rem, 4vw, 1.6rem);
+      font-weight: 500;
+      letter-spacing: -0.02em;
+      margin-bottom: 2.5rem;
+      color: var(--muted);
+    }
+
     #ticker {
-      font-size: 2.4rem;
-      font-weight: bold;
-      margin: 0.5rem 0;
+      font-size: clamp(2.5rem, 10vw, 5rem);
+      font-weight: 700;
+      letter-spacing: -0.03em;
+      background: linear-gradient(135deg, var(--accent), var(--accent-glow));
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+      margin-bottom: 1rem;
+      font-variant-numeric: tabular-nums;
     }
+
     #binary {
-      font-size: 0.85rem;
-      color: #0f0;
+      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+      font-size: clamp(0.7rem, 2.5vw, 0.9rem);
+      color: var(--accent);
+      opacity: 0.85;
       word-break: break-all;
-      max-width: 90vw;
-      line-height: 1.4;
-      margin: 1rem 0;
+      line-height: 1.6;
+      margin: 1.5rem 0;
+      max-width: 100%;
     }
+
     #time {
+      font-size: 0.95rem;
+      color: var(--muted);
       margin-top: 1rem;
-      color: #aaa;
-      font-size: 1rem;
+      font-variant-numeric: tabular-nums;
     }
+
     .note {
-      margin-top: 2rem;
-      color: #555;
-      font-size: 0.85rem;
-      max-width: 480px;
+      margin-top: 3rem;
+      font-size: 0.8rem;
+      color: #4b5563;
+      max-width: 420px;
+      margin-left: auto;
+      margin-right: auto;
+      line-height: 1.6;
     }
   </style>
 </head>
 <body>
-  <h1>Global Government Debt (estimate) — Binary Ticker</h1>
-  <div id="ticker">$0</div>
-  <div id="binary">Binary: —</div>
-  <div id="time">Date.now(): —</div>
-  <div class="note">
-    Display only. Counting upward from ~$120 trillion.<br>
-    Binary shows the full integer value in binary.<br>
-    Does not change any real debt or obligation.
+  <div class="container">
+    <h1>Global Government Debt · Binary Ticker</h1>
+    <div id="ticker">$0</div>
+    <div id="binary">Binary: —</div>
+    <div id="time">Date.now(): —</div>
+    <div class="note">
+      Display only. Counting upward from ~$120 trillion.<br>
+      Binary shows the full integer value in binary.<br>
+      Does not change any real debt or obligation.
+    </div>
   </div>
 
   <script>
-    const BASE = 120_000_000_000_000n; // BigInt for large numbers
+    const BASE = 120_000_000_000_000n;
     const PER_SEC = 294_000n;
     const start = Date.now();
 
-    function tick() {
+    const tickerEl = document.getElementById('ticker');
+    const binaryEl = document.getElementById('binary');
+    const timeEl = document.getElementById('time');
+
+    function update() {
       const now = Date.now();
       const seconds = BigInt(Math.floor((now - start) / 1000));
       const debt = BASE + seconds * PER_SEC;
 
-      // Decimal display
-      document.getElementById('ticker').textContent =
-        '$' + debt.toLocaleString('en-US');
+      tickerEl.textContent = '$' + debt.toLocaleString('en-US');
+      binaryEl.textContent = 'Binary: ' + debt.toString(2);
+      timeEl.textContent = 'Date.now(): ' + now;
 
-      // Binary display
-      document.getElementById('binary').textContent =
-        'Binary: ' + debt.toString(2);
-
-      document.getElementById('time').textContent =
-        'Date.now(): ' + now;
+      setTimeout(update, 100);
     }
 
-    tick();
-    setInterval(tick, 100);
+    update();
   </script>
 </body>
 </html>
