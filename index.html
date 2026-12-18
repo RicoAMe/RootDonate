@@ -18,7 +18,9 @@
       --warn: #fbbf24;
       --bad: #f87171;
     }
+
     * { box-sizing: border-box; margin: 0; padding: 0; }
+
     body {
       min-height: 100vh;
       min-height: 100dvh;
@@ -31,10 +33,12 @@
       overflow: auto;
       position: relative;
       background-image:
-        radial-gradient(circle at 20% 30%, rgba(139,164,255,0.08) 0%, transparent 50%),
-        radial-gradient(circle at 80% 70%, rgba(192,132,252,0.08) 0%, transparent 50%);
+        radial-gradient(circle at 20% 30%, rgba(139, 164, 255, 0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(192, 132, 252, 0.08) 0%, transparent 50%);
     }
-    body::before, body::after {
+
+    body::before,
+    body::after {
       content: "";
       position: absolute;
       border-radius: 50%;
@@ -44,12 +48,29 @@
       animation: drift 30s infinite ease-in-out;
       pointer-events: none;
     }
-    body::before { width: 55vw; height: 55vw; background: radial-gradient(circle, var(--accent), transparent 70%); top: -18%; left: -12%; }
-    body::after  { width: 45vw; height: 45vw; background: radial-gradient(circle, var(--accent-2), transparent 70%); bottom: -12%; right: -8%; animation-delay: -15s; }
+
+    body::before {
+      width: 55vw;
+      height: 55vw;
+      background: radial-gradient(circle, var(--accent), transparent 70%);
+      top: -18%;
+      left: -12%;
+    }
+
+    body::after {
+      width: 45vw;
+      height: 45vw;
+      background: radial-gradient(circle, var(--accent-2), transparent 70%);
+      bottom: -12%;
+      right: -8%;
+      animation-delay: -15s;
+    }
+
     @keyframes drift {
       0%, 100% { transform: translate(0, 0) scale(1); }
       50% { transform: translate(30px, -25px) scale(1.08); }
     }
+
     .container {
       position: relative;
       z-index: 1;
@@ -58,6 +79,7 @@
       max-width: 820px;
       width: 100%;
     }
+
     h1 {
       font-size: clamp(0.68rem, 2vw, 0.9rem);
       font-weight: 500;
@@ -66,20 +88,35 @@
       margin-bottom: 1.8rem;
       color: var(--muted);
     }
+
     .clock {
       font-size: clamp(2.8rem, 12vw, 5.8rem);
       font-weight: 300;
       letter-spacing: -0.04em;
       background: linear-gradient(130deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
       background-clip: text;
+      -webkit-text-fill-color: transparent;
       font-variant-numeric: tabular-nums;
       line-height: 0.9;
       margin-bottom: 0.4rem;
     }
-    .date { font-size: clamp(0.9rem, 2.4vw, 1.1rem); color: var(--muted); letter-spacing: 0.04em; margin-bottom: 0.8rem; }
-    .school { font-size: clamp(0.8rem, 2.1vw, 0.95rem); color: var(--accent); margin-bottom: 1.4rem; font-weight: 500; min-height: 1.3em; }
+
+    .date {
+      font-size: clamp(0.9rem, 2.4vw, 1.1rem);
+      color: var(--muted);
+      letter-spacing: 0.04em;
+      margin-bottom: 0.8rem;
+    }
+
+    .school {
+      font-size: clamp(0.8rem, 2.1vw, 0.95rem);
+      color: var(--accent);
+      margin-bottom: 1.4rem;
+      font-weight: 500;
+      min-height: 1.3em;
+    }
+
     .bits {
       display: flex;
       flex-wrap: wrap;
@@ -89,6 +126,7 @@
       margin: 0.8rem auto 0.6rem;
       padding: 0.5rem 0;
     }
+
     .bit {
       width: clamp(8px, 1.8vw, 12px);
       height: clamp(8px, 1.8vw, 12px);
@@ -96,12 +134,16 @@
       background: var(--off);
       transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     }
+
     .bit.on {
       background: var(--on);
-      box-shadow: 0 0 8px rgba(165,180,252,0.5);
+      box-shadow: 0 0 8px rgba(165, 180, 252, 0.5);
       transform: scale(1.05);
     }
-    #binary, #timestamp {
+
+    #binary,
+    #timestamp,
+    .binary-ratio {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
       font-size: clamp(0.6rem, 1.8vw, 0.78rem);
       color: var(--accent);
@@ -111,17 +153,18 @@
       max-width: 95%;
       margin: 0.3rem auto;
     }
+
     .meta { color: var(--dim); opacity: 1; }
 
-    /* Unified panel */
     .panel {
       margin-top: 2.2rem;
       padding: 1.3rem 1rem;
-      background: rgba(255,255,255,0.035);
+      background: rgba(255, 255, 255, 0.035);
       border-radius: 16px;
-      border: 1px solid rgba(139,164,255,0.18);
+      border: 1px solid rgba(139, 164, 255, 0.18);
       backdrop-filter: blur(4px);
     }
+
     .panel h2 {
       font-size: 0.82rem;
       letter-spacing: 0.14em;
@@ -129,6 +172,7 @@
       color: var(--muted);
       margin-bottom: 1rem;
     }
+
     .inputs {
       display: flex;
       gap: 0.8rem;
@@ -136,6 +180,7 @@
       flex-wrap: wrap;
       margin-bottom: 1rem;
     }
+
     .inputs label {
       display: flex;
       flex-direction: column;
@@ -143,6 +188,7 @@
       color: var(--muted);
       gap: 0.3rem;
     }
+
     .inputs input {
       background: #0d0d11;
       border: 1px solid #2d2d35;
@@ -155,24 +201,20 @@
       outline: none;
       transition: border-color 0.2s;
     }
+
     .inputs input:focus { border-color: var(--accent); }
+
     .ratio-display {
       font-size: clamp(1.6rem, 5vw, 2.2rem);
       font-weight: 500;
       margin: 0.5rem 0 0.3rem;
       font-variant-numeric: tabular-nums;
     }
+
     .ratio-display.good { color: var(--good); }
     .ratio-display.warn { color: var(--warn); }
     .ratio-display.bad  { color: var(--bad); }
-    .binary-ratio {
-      font-family: ui-monospace, monospace;
-      font-size: 0.75rem;
-      color: var(--accent);
-      opacity: 0.85;
-      word-break: break-all;
-      margin-top: 0.4rem;
-    }
+
     .note {
       margin-top: 1.8rem;
       font-size: 0.65rem;
@@ -205,13 +247,14 @@
         </label>
       </div>
       <div id="ratio" class="ratio-display">—</div>
-      <div id="binaryRatio" class="binary-ratio">Binary: —</div>
+      <div id="binaryRatio" class="binary-ratio">Binary (×1000): —</div>
     </div>
 
     <div class="note">
       Live Date.now() binary ticker with visual bits.<br>
       School status uses typical UK secondary times (08:45–15:30).<br>
-      Debt-to-Equity = Total Debt ÷ Total Equity. Green &lt; 1, Yellow 1–2, Red &gt; 2.
+      Debt-to-Equity = Total Debt ÷ Total Equity. Green &lt; 1, Yellow 1–2, Red &gt; 2.<br>
+      Ratio binary is the integer (ratio × 1000).
     </div>
   </div>
 
@@ -237,12 +280,15 @@
 
     let lastTs = null;
 
-    function pad(n, w = 2) { return String(n).padStart(w, "0"); }
+    function pad(n, w = 2) {
+      return String(n).padStart(w, "0");
+    }
 
     function getSchoolStatus(d) {
       const mins = d.getHours() * 60 + d.getMinutes();
       const start = 8 * 60 + 45;
       const end = 15 * 60 + 30;
+
       if (mins < start) {
         const left = start - mins;
         return `To school in ${Math.floor(left / 60)}h ${left % 60}m`;
@@ -256,18 +302,21 @@
     function updateDE() {
       const debt = parseFloat(debtInput.value) || 0;
       const equity = parseFloat(equityInput.value) || 0;
+
       if (equity <= 0) {
         ratioEl.textContent = "Equity must be > 0";
         ratioEl.className = "ratio-display";
-        binaryRatioEl.textContent = "Binary: —";
+        binaryRatioEl.textContent = "Binary (×1000): —";
         return;
       }
+
       const ratio = debt / equity;
       ratioEl.textContent = ratio.toFixed(3);
       ratioEl.className = "ratio-display " + (ratio < 1 ? "good" : ratio < 2 ? "warn" : "bad");
 
       const scaled = Math.round(ratio * 1000);
-      binaryRatioEl.textContent = `Binary (×1000): ${scaled.toString(2)}   →   ${scaled} / 1000`;
+      const bin = scaled.toString(2);
+      binaryRatioEl.textContent = `Binary (×1000): ${bin}   →   ${scaled} / 1000`;
     }
 
     debtInput.addEventListener("input", updateDE);
@@ -279,7 +328,12 @@
       const d = new Date(now);
 
       clockEl.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
-      dateEl.textContent = d.toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
+      dateEl.textContent = d.toLocaleDateString("en-GB", {
+        weekday: "long",
+        year: "numeric",
+        month: "long",
+        day: "numeric"
+      });
       schoolEl.textContent = getSchoolStatus(d);
 
       if (now !== lastTs) {
@@ -297,6 +351,7 @@
       timestampEl.textContent = "Date.now(): " + now;
       requestAnimationFrame(update);
     }
+
     update();
   </script>
 </body>
