@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Masterpiece Clock — Binary Ticker</title>
+  <title>Masterpiece — Binary Clock + Debt/Equity</title>
   <style>
     :root {
       --bg: #050508;
@@ -14,6 +14,9 @@
       --dim: #374151;
       --on: #a5b4fc;
       --off: #1f2937;
+      --good: #4ade80;
+      --warn: #fbbf24;
+      --bad: #f87171;
     }
     * { box-sizing: border-box; margin: 0; padding: 0; }
     body {
@@ -25,140 +28,190 @@
       display: flex;
       align-items: center;
       justify-content: center;
-      overflow: hidden;
+      overflow: auto;
       position: relative;
       background-image:
-        radial-gradient(circle at 20% 30%, rgba(139,164,255,0.07) 0%, transparent 45%),
-        radial-gradient(circle at 80% 70%, rgba(192,132,252,0.07) 0%, transparent 45%);
+        radial-gradient(circle at 20% 30%, rgba(139,164,255,0.08) 0%, transparent 50%),
+        radial-gradient(circle at 80% 70%, rgba(192,132,252,0.08) 0%, transparent 50%);
     }
     body::before, body::after {
       content: "";
       position: absolute;
       border-radius: 50%;
-      filter: blur(100px);
-      opacity: 0.22;
+      filter: blur(120px);
+      opacity: 0.25;
       z-index: 0;
-      animation: drift 28s infinite ease-in-out;
+      animation: drift 30s infinite ease-in-out;
+      pointer-events: none;
     }
-    body::before {
-      width: 50vw; height: 50vw;
-      background: radial-gradient(circle, var(--accent), transparent 70%);
-      top: -15%; left: -10%;
-    }
-    body::after {
-      width: 42vw; height: 42vw;
-      background: radial-gradient(circle, var(--accent-2), transparent 70%);
-      bottom: -10%; right: -6%;
-      animation-delay: -14s;
-    }
+    body::before { width: 55vw; height: 55vw; background: radial-gradient(circle, var(--accent), transparent 70%); top: -18%; left: -12%; }
+    body::after  { width: 45vw; height: 45vw; background: radial-gradient(circle, var(--accent-2), transparent 70%); bottom: -12%; right: -8%; animation-delay: -15s; }
     @keyframes drift {
       0%, 100% { transform: translate(0, 0) scale(1); }
-      50% { transform: translate(25px, -20px) scale(1.06); }
+      50% { transform: translate(30px, -25px) scale(1.08); }
     }
     .container {
       position: relative;
       z-index: 1;
       text-align: center;
-      padding: 1.5rem 1rem 2rem;
-      max-width: 780px;
+      padding: 2rem 1.2rem 2.5rem;
+      max-width: 820px;
       width: 100%;
     }
     h1 {
-      font-size: clamp(0.7rem, 2.2vw, 0.95rem);
+      font-size: clamp(0.68rem, 2vw, 0.9rem);
       font-weight: 500;
-      letter-spacing: 0.18em;
+      letter-spacing: 0.22em;
       text-transform: uppercase;
-      margin-bottom: 1.6rem;
+      margin-bottom: 1.8rem;
       color: var(--muted);
     }
     .clock {
-      font-size: clamp(2.6rem, 11vw, 5.4rem);
+      font-size: clamp(2.8rem, 12vw, 5.8rem);
       font-weight: 300;
-      letter-spacing: -0.035em;
-      background: linear-gradient(125deg, var(--accent) 0%, var(--accent-2) 100%);
+      letter-spacing: -0.04em;
+      background: linear-gradient(130deg, var(--accent) 0%, var(--accent-2) 100%);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
       background-clip: text;
       font-variant-numeric: tabular-nums;
-      line-height: 0.92;
-      margin-bottom: 0.45rem;
+      line-height: 0.9;
+      margin-bottom: 0.4rem;
     }
-    .date {
-      font-size: clamp(0.85rem, 2.3vw, 1.05rem);
-      color: var(--muted);
-      letter-spacing: 0.045em;
-      margin-bottom: 1.1rem;
-      font-weight: 450;
-    }
-    .school {
-      font-size: clamp(0.75rem, 2vw, 0.9rem);
-      color: var(--accent);
-      margin-bottom: 1.2rem;
-      font-weight: 500;
-      letter-spacing: 0.02em;
-      min-height: 1.2em;
-    }
+    .date { font-size: clamp(0.9rem, 2.4vw, 1.1rem); color: var(--muted); letter-spacing: 0.04em; margin-bottom: 0.8rem; }
+    .school { font-size: clamp(0.8rem, 2.1vw, 0.95rem); color: var(--accent); margin-bottom: 1.4rem; font-weight: 500; min-height: 1.3em; }
     .bits {
       display: flex;
       flex-wrap: wrap;
       justify-content: center;
-      gap: 3px;
-      max-width: 92%;
-      margin: 0.6rem auto 0.5rem;
-      padding: 0.4rem 0;
+      gap: 4px;
+      max-width: 94%;
+      margin: 0.8rem auto 0.6rem;
+      padding: 0.5rem 0;
     }
     .bit {
-      width: clamp(7px, 1.6vw, 11px);
-      height: clamp(7px, 1.6vw, 11px);
-      border-radius: 2px;
+      width: clamp(8px, 1.8vw, 12px);
+      height: clamp(8px, 1.8vw, 12px);
+      border-radius: 3px;
       background: var(--off);
-      transition: background 0.12s ease, transform 0.12s ease;
+      transition: background 0.15s ease, box-shadow 0.15s ease, transform 0.15s ease;
     }
     .bit.on {
       background: var(--on);
-      box-shadow: 0 0 6px rgba(165,180,252,0.4);
+      box-shadow: 0 0 8px rgba(165,180,252,0.5);
+      transform: scale(1.05);
     }
-    #binary {
+    #binary, #timestamp {
       font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
-      font-size: clamp(0.58rem, 1.7vw, 0.75rem);
+      font-size: clamp(0.6rem, 1.8vw, 0.78rem);
       color: var(--accent);
-      opacity: 0.7;
+      opacity: 0.75;
       word-break: break-all;
-      line-height: 1.4;
-      margin: 0.4rem auto 0.3rem;
-      max-width: 94%;
-      letter-spacing: 0.03em;
+      line-height: 1.45;
+      max-width: 95%;
+      margin: 0.3rem auto;
     }
-    .meta {
-      font-size: clamp(0.68rem, 1.9vw, 0.8rem);
-      color: var(--dim);
-      margin-top: 0.25rem;
+    .meta { color: var(--dim); opacity: 1; }
+
+    /* Unified panel */
+    .panel {
+      margin-top: 2.2rem;
+      padding: 1.3rem 1rem;
+      background: rgba(255,255,255,0.035);
+      border-radius: 16px;
+      border: 1px solid rgba(139,164,255,0.18);
+      backdrop-filter: blur(4px);
+    }
+    .panel h2 {
+      font-size: 0.82rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--muted);
+      margin-bottom: 1rem;
+    }
+    .inputs {
+      display: flex;
+      gap: 0.8rem;
+      justify-content: center;
+      flex-wrap: wrap;
+      margin-bottom: 1rem;
+    }
+    .inputs label {
+      display: flex;
+      flex-direction: column;
+      font-size: 0.72rem;
+      color: var(--muted);
+      gap: 0.3rem;
+    }
+    .inputs input {
+      background: #0d0d11;
+      border: 1px solid #2d2d35;
+      color: var(--text);
+      padding: 0.5rem 0.6rem;
+      border-radius: 8px;
+      width: 130px;
+      font-size: 1rem;
+      text-align: center;
+      outline: none;
+      transition: border-color 0.2s;
+    }
+    .inputs input:focus { border-color: var(--accent); }
+    .ratio-display {
+      font-size: clamp(1.6rem, 5vw, 2.2rem);
+      font-weight: 500;
+      margin: 0.5rem 0 0.3rem;
       font-variant-numeric: tabular-nums;
-      font-family: ui-monospace, SFMono-Regular, Consolas, monospace;
+    }
+    .ratio-display.good { color: var(--good); }
+    .ratio-display.warn { color: var(--warn); }
+    .ratio-display.bad  { color: var(--bad); }
+    .binary-ratio {
+      font-family: ui-monospace, monospace;
+      font-size: 0.75rem;
+      color: var(--accent);
+      opacity: 0.85;
+      word-break: break-all;
+      margin-top: 0.4rem;
     }
     .note {
-      margin-top: 1.6rem;
-      font-size: 0.62rem;
+      margin-top: 1.8rem;
+      font-size: 0.65rem;
       color: var(--dim);
-      max-width: 420px;
+      max-width: 460px;
       margin-left: auto;
       margin-right: auto;
-      line-height: 1.55;
+      line-height: 1.6;
     }
   </style>
 </head>
 <body>
   <div class="container">
-    <h1>Masterpiece Clock · Binary Ticker</h1>
+    <h1>Masterpiece · Binary Clock + Debt/Equity</h1>
     <div class="clock" id="clock">00:00:00.000</div>
     <div class="date" id="date">—</div>
     <div class="school" id="school">—</div>
     <div class="bits" id="bits"></div>
     <div id="binary">Binary (lower 48): —</div>
     <div id="timestamp" class="meta">Date.now(): —</div>
+
+    <div class="panel">
+      <h2>Debt-to-Equity Ratio</h2>
+      <div class="inputs">
+        <label>Total Debt
+          <input type="number" id="debt" value="50000" min="0" step="1000">
+        </label>
+        <label>Total Equity
+          <input type="number" id="equity" value="100000" min="0.01" step="1000">
+        </label>
+      </div>
+      <div id="ratio" class="ratio-display">—</div>
+      <div id="binaryRatio" class="binary-ratio">Binary: —</div>
+    </div>
+
     <div class="note">
-      Live to Date.now(). Visual bits + binary string update on every change.<br>
-      School status uses typical UK secondary times (edit in script if needed).
+      Live Date.now() binary ticker with visual bits.<br>
+      School status uses typical UK secondary times (08:45–15:30).<br>
+      Debt-to-Equity = Total Debt ÷ Total Equity. Green &lt; 1, Yellow 1–2, Red &gt; 2.
     </div>
   </div>
 
@@ -169,60 +222,72 @@
     const binaryEl = document.getElementById("binary");
     const timestampEl = document.getElementById("timestamp");
     const bitsEl = document.getElementById("bits");
+    const debtInput = document.getElementById("debt");
+    const equityInput = document.getElementById("equity");
+    const ratioEl = document.getElementById("ratio");
+    const binaryRatioEl = document.getElementById("binaryRatio");
 
     const BITS = 48;
-    // Create bit elements once
     for (let i = 0; i < BITS; i++) {
       const bit = document.createElement("div");
       bit.className = "bit";
       bitsEl.appendChild(bit);
     }
-    const bitEls = bitsEl.children;
+    const bitEls = Array.from(bitsEl.children);
 
     let lastTs = null;
 
     function pad(n, w = 2) { return String(n).padStart(w, "0"); }
 
     function getSchoolStatus(d) {
-      const h = d.getHours();
-      const m = d.getMinutes();
-      const mins = h * 60 + m;
-      const start = 8 * 60 + 45;   // 08:45
-      const end   = 15 * 60 + 30;  // 15:30
+      const mins = d.getHours() * 60 + d.getMinutes();
+      const start = 8 * 60 + 45;
+      const end = 15 * 60 + 30;
       if (mins < start) {
         const left = start - mins;
         return `To school in ${Math.floor(left / 60)}h ${left % 60}m`;
       } else if (mins < end) {
         const left = end - mins;
         return `School day · ${Math.floor(left / 60)}h ${left % 60}m left`;
-      } else {
-        return "After school";
       }
+      return "After school";
     }
+
+    function updateDE() {
+      const debt = parseFloat(debtInput.value) || 0;
+      const equity = parseFloat(equityInput.value) || 0;
+      if (equity <= 0) {
+        ratioEl.textContent = "Equity must be > 0";
+        ratioEl.className = "ratio-display";
+        binaryRatioEl.textContent = "Binary: —";
+        return;
+      }
+      const ratio = debt / equity;
+      ratioEl.textContent = ratio.toFixed(3);
+      ratioEl.className = "ratio-display " + (ratio < 1 ? "good" : ratio < 2 ? "warn" : "bad");
+
+      const scaled = Math.round(ratio * 1000);
+      binaryRatioEl.textContent = `Binary (×1000): ${scaled.toString(2)}   →   ${scaled} / 1000`;
+    }
+
+    debtInput.addEventListener("input", updateDE);
+    equityInput.addEventListener("input", updateDE);
+    updateDE();
 
     function update() {
       const now = Date.now();
       const d = new Date(now);
 
-      const hours = pad(d.getHours());
-      const minutes = pad(d.getMinutes());
-      const seconds = pad(d.getSeconds());
-      const ms = pad(d.getMilliseconds(), 3);
-
-      clockEl.textContent = `${hours}:${minutes}:${seconds}.${ms}`;
-
-      const options = { weekday: "long", year: "numeric", month: "long", day: "numeric" };
-      dateEl.textContent = d.toLocaleDateString("en-GB", options);
-
+      clockEl.textContent = `${pad(d.getHours())}:${pad(d.getMinutes())}:${pad(d.getSeconds())}.${pad(d.getMilliseconds(), 3)}`;
+      dateEl.textContent = d.toLocaleDateString("en-GB", { weekday: "long", year: "numeric", month: "long", day: "numeric" });
       schoolEl.textContent = getSchoolStatus(d);
 
       if (now !== lastTs) {
-        const mask = (1n << BigInt(BITS)) - 1n;
+        const mask = (1n << 48n) - 1n;
         const lower = BigInt(now) & mask;
         const bin = lower.toString(2).padStart(BITS, "0");
-        binaryEl.textContent = "Binary (lower " + BITS + "): " + bin;
+        binaryEl.textContent = "Binary (lower 48): " + bin;
 
-        // Update visual bits (MSB on the left)
         for (let i = 0; i < BITS; i++) {
           bitEls[i].classList.toggle("on", bin[i] === "1");
         }
