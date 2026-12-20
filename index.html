@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radio Scanner — Channel 19 (Always On)</title>
+  <title>CB Radio Scanner — Channel 19 (Always On)</title>
   <style>
     :root {
       --bg: #050508;
@@ -78,7 +78,7 @@
       width: min(480px, 94vw);
       text-align: center;
       backdrop-filter: blur(8px);
-      box-shadow: 0 20px 60px rgba(0,0,0,0.5);
+      box-shadow: 0 20px 60px rgba(0, 0, 0, 0.5);
     }
 
     h1 {
@@ -155,6 +155,7 @@
       justify-content: center;
       flex-wrap: wrap;
       margin-top: 1rem;
+      align-items: center;
     }
 
     button {
@@ -222,9 +223,9 @@
     </div>
 
     <div class="note">
-      Permanently locked to Channel 19.<br>
-      Runs in the background. Audio starts automatically when possible<br>
-      (or on first interaction if the browser blocks autoplay).
+      Permanently locked to Channel 19 (27.185 MHz) — the traditional trucker/highway channel.<br>
+      Runs continuously in the background. Audio starts automatically when the browser allows it<br>
+      (or on first click/tap if autoplay is blocked).
     </div>
   </div>
 
@@ -234,6 +235,7 @@
     const squelchBtn = document.getElementById("squelch");
     const volumeSlider = document.getElementById("volume");
 
+    // Create signal bars
     for (let i = 0; i < 12; i++) {
       const bar = document.createElement("div");
       bar.className = "bar";
@@ -250,8 +252,9 @@
 
     function createNoise() {
       if (audioStarted) return;
+
       audioCtx = new (window.AudioContext || window.webkitAudioContext)();
-      
+
       const bufferSize = audioCtx.sampleRate * 2;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
       const data = buffer.getChannelData(0);
@@ -275,12 +278,13 @@
       filter.connect(gainNode);
       gainNode.connect(audioCtx.destination);
       noiseSource.start();
+
       audioStarted = true;
       updateVolume();
     }
 
     function updateVolume() {
-      if (!gainNode) return;
+      if (!gainNode || !audioCtx) return;
       const vol = volumeSlider.value / 100;
       const target = squelch ? vol * 0.12 : vol * 0.4;
       gainNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.05);
@@ -297,8 +301,9 @@
       bars.forEach((bar, i) => {
         const h = i < activeBars ? 8 + Math.random() * 40 : 4;
         bar.style.height = h + "px";
-        bar.style.background = i < activeBars ? 
-          (strength > 0.65 ? "var(--on)" : "var(--accent)") : "var(--off)";
+        bar.style.background = i < activeBars
+          ? (strength > 0.65 ? "var(--on)" : "var(--accent)")
+          : "var(--off)";
       });
 
       if (strength > 0.5) {
@@ -312,7 +317,6 @@
       requestAnimationFrame(animate);
     }
 
-    // Try to start audio immediately
     function tryStartAudio() {
       if (audioStarted) return;
       createNoise();
@@ -324,7 +328,7 @@
     // Attempt autoplay on load
     window.addEventListener("load", tryStartAudio);
 
-    // Fallback: start on any user interaction
+    // Fallback for browsers that block autoplay
     ["click", "touchstart", "keydown"].forEach(evt => {
       document.addEventListener(evt, tryStartAudio, { once: true });
     });
@@ -337,7 +341,7 @@
 
     volumeSlider.addEventListener("input", updateVolume);
 
-    // Always-on visual animation
+    // Start the visual animation immediately
     animate();
   </script>
 </body>
