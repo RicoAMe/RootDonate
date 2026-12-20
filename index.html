@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Radio Scanner — Channel 19</title>
+  <title>Radio Scanner — Channel 19 (Always On)</title>
   <style>
     :root {
       --bg: #050508;
@@ -14,9 +14,6 @@
       --dim: #374151;
       --on: #4ade80;
       --off: #1f2937;
-      --good: #4ade80;
-      --warn: #fbbf24;
-      --bad: #f87171;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -160,7 +157,7 @@
       margin-top: 1rem;
     }
 
-    button, .knob {
+    button {
       background: #111116;
       border: 1px solid #333;
       color: var(--text);
@@ -171,15 +168,8 @@
       transition: all 0.15s;
     }
 
-    button:hover, .knob:hover {
-      border-color: var(--accent);
-      background: #16161d;
-    }
-
-    button.active {
-      border-color: var(--on);
-      color: var(--on);
-    }
+    button:hover { border-color: var(--accent); background: #16161d; }
+    button.active { border-color: var(--on); color: var(--on); }
 
     .volume {
       display: flex;
@@ -200,10 +190,19 @@
       color: var(--dim);
       line-height: 1.5;
     }
+
+    .always-on {
+      font-size: 0.7rem;
+      color: var(--on);
+      letter-spacing: 0.12em;
+      margin-bottom: 0.8rem;
+      opacity: 0.9;
+    }
   </style>
 </head>
 <body>
   <div class="scanner">
+    <div class="always-on">● ALWAYS ON · BACKGROUND</div>
     <h1>CB Radio Scanner</h1>
     <div class="channel">19</div>
     <div class="freq">27.185 MHz</div>
@@ -211,33 +210,30 @@
     <div class="display">
       <div class="signal-label">Signal Strength</div>
       <div class="bars" id="bars"></div>
-      <div class="status" id="status">SCANNING CH 19...</div>
+      <div class="status" id="status">MONITORING CH 19...</div>
     </div>
 
     <div class="controls">
-      <button id="power">POWER</button>
       <button id="squelch">SQUELCH</button>
       <div class="volume">
         VOL
-        <input type="range" id="volume" min="0" max="100" value="40">
+        <input type="range" id="volume" min="0" max="100" value="35">
       </div>
     </div>
 
     <div class="note">
-      Locked to Channel 19 (emergency / trucker channel).<br>
-      Audio is generated static + occasional simulated traffic.<br>
-      Click POWER to start. SQUELCH mutes weak signals.
+      Permanently locked to Channel 19.<br>
+      Runs in the background. Audio starts automatically when possible<br>
+      (or on first interaction if the browser blocks autoplay).
     </div>
   </div>
 
   <script>
     const barsEl = document.getElementById("bars");
     const statusEl = document.getElementById("status");
-    const powerBtn = document.getElementById("power");
     const squelchBtn = document.getElementById("squelch");
     const volumeSlider = document.getElementById("volume");
 
-    // Signal bars
     for (let i = 0; i < 12; i++) {
       const bar = document.createElement("div");
       bar.className = "bar";
@@ -246,15 +242,15 @@
     }
     const bars = Array.from(barsEl.children);
 
-    let powered = false;
     let squelch = false;
     let audioCtx = null;
     let noiseSource = null;
     let gainNode = null;
-    let filter = null;
+    let audioStarted = false;
 
     function createNoise() {
-      if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+      if (audioStarted) return;
+      audioCtx = new (window.AudioContext || window.webkitAudioContext)();
       
       const bufferSize = audioCtx.sampleRate * 2;
       const buffer = audioCtx.createBuffer(1, bufferSize, audioCtx.sampleRate);
@@ -267,7 +263,7 @@
       noiseSource.buffer = buffer;
       noiseSource.loop = true;
 
-      filter = audioCtx.createBiquadFilter();
+      const filter = audioCtx.createBiquadFilter();
       filter.type = "bandpass";
       filter.frequency.value = 1800;
       filter.Q.value = 0.7;
@@ -279,28 +275,22 @@
       filter.connect(gainNode);
       gainNode.connect(audioCtx.destination);
       noiseSource.start();
+      audioStarted = true;
+      updateVolume();
     }
 
     function updateVolume() {
-      if (gainNode && powered) {
-        const vol = volumeSlider.value / 100;
-        gainNode.gain.setTargetAtTime(squelch ? vol * 0.15 : vol * 0.45, audioCtx.currentTime, 0.05);
-      }
+      if (!gainNode) return;
+      const vol = volumeSlider.value / 100;
+      const target = squelch ? vol * 0.12 : vol * 0.4;
+      gainNode.gain.setTargetAtTime(target, audioCtx.currentTime, 0.05);
     }
 
     function randomSignal() {
-      return Math.random() * 0.7 + 0.15 + (Math.random() > 0.92 ? 0.4 : 0);
+      return Math.random() * 0.65 + 0.2 + (Math.random() > 0.9 ? 0.35 : 0);
     }
 
     function animate() {
-      if (!powered) {
-        bars.forEach(b => b.style.height = "4px");
-        statusEl.textContent = "POWER OFF";
-        statusEl.style.color = "#6b7280";
-        requestAnimationFrame(animate);
-        return;
-      }
-
       const strength = randomSignal();
       const activeBars = Math.floor(strength * 12);
 
@@ -308,33 +298,35 @@
         const h = i < activeBars ? 8 + Math.random() * 40 : 4;
         bar.style.height = h + "px";
         bar.style.background = i < activeBars ? 
-          (strength > 0.7 ? "var(--on)" : "var(--accent)") : "var(--off)";
+          (strength > 0.65 ? "var(--on)" : "var(--accent)") : "var(--off)";
       });
 
-      if (strength > 0.55) {
-        statusEl.textContent = squelch ? "SIGNAL (SQUELCHED)" : "SIGNAL ON CH 19";
+      if (strength > 0.5) {
+        statusEl.textContent = squelch ? "SIGNAL (SQUELCHED)" : "TRAFFIC ON CH 19";
         statusEl.style.color = "var(--on)";
       } else {
-        statusEl.textContent = "SCANNING CH 19...";
+        statusEl.textContent = "MONITORING CH 19...";
         statusEl.style.color = "var(--accent)";
       }
 
       requestAnimationFrame(animate);
     }
 
-    powerBtn.addEventListener("click", () => {
-      powered = !powered;
-      powerBtn.classList.toggle("active", powered);
-      powerBtn.textContent = powered ? "ON" : "POWER";
-
-      if (powered) {
-        if (!noiseSource) createNoise();
-        if (audioCtx.state === "suspended") audioCtx.resume();
-        updateVolume();
-        statusEl.textContent = "SCANNING CH 19...";
-      } else {
-        if (gainNode) gainNode.gain.setTargetAtTime(0, audioCtx.currentTime, 0.1);
+    // Try to start audio immediately
+    function tryStartAudio() {
+      if (audioStarted) return;
+      createNoise();
+      if (audioCtx && audioCtx.state === "suspended") {
+        audioCtx.resume().catch(() => {});
       }
+    }
+
+    // Attempt autoplay on load
+    window.addEventListener("load", tryStartAudio);
+
+    // Fallback: start on any user interaction
+    ["click", "touchstart", "keydown"].forEach(evt => {
+      document.addEventListener(evt, tryStartAudio, { once: true });
     });
 
     squelchBtn.addEventListener("click", () => {
@@ -345,6 +337,7 @@
 
     volumeSlider.addEventListener("input", updateVolume);
 
+    // Always-on visual animation
     animate();
   </script>
 </body>
