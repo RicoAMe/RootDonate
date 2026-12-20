@@ -37,11 +37,7 @@
       color: var(--on);
       margin-bottom: 0.8rem;
     }
-    h1 {
-      font-size: 1.4rem;
-      font-weight: 400;
-      margin-bottom: 0.4rem;
-    }
+    h1 { font-size: 1.4rem; font-weight: 400; margin-bottom: 0.4rem; }
     .status {
       color: var(--accent);
       font-size: 0.9rem;
@@ -77,8 +73,27 @@
       width: 100%;
       margin: 0.4rem 0;
     }
+    .search-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.1em;
+      color: var(--muted);
+      margin: 1.2rem 0 0.4rem;
+    }
+    .context-row {
+      display: flex;
+      gap: 0.4rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 0.6rem 0 1rem;
+    }
+    .context-row button {
+      padding: 0.45rem 0.65rem;
+      font-size: 0.72rem;
+      flex: 1;
+      min-width: 64px;
+    }
     .note {
-      margin-top: 1.4rem;
+      margin-top: 1rem;
       font-size: 0.65rem;
       color: #4b5563;
       line-height: 1.5;
@@ -89,10 +104,10 @@
   <div class="panel">
     <div class="always">● ALWAYS ON · SCANNER</div>
     <h1>Direct Escort Radio Scanner</h1>
-    <div class="status" id="status">Starting…</div>
+    <div class="status" id="status">Ready</div>
 
     <div class="controls">
-      <button id="playBtn" class="active">PAUSE</button>
+      <button id="playBtn">PLAY</button>
       <div style="display:flex;align-items:center;gap:0.5rem;font-size:0.8rem;color:var(--muted)">
         VOL <input type="range" id="volume" min="0" max="100" value="60">
       </div>
@@ -106,15 +121,25 @@
 
     <input type="text" id="customUrl" placeholder="Paste any direct stream URL (MP3/AAC) and press Enter">
 
+    <div class="search-label">EXTERNAL SEARCH (Apple Intelligence style)</div>
+    <input type="text" id="contextQuery" placeholder="Location, incident, call sign, street…">
+
+    <div class="context-row">
+      <button onclick="openContext('bbc')">BBC</button>
+      <button onclick="openContext('wiki')">Wikipedia</button>
+      <button onclick="openContext('x')">X</button>
+      <button onclick="openContext('yt')">YouTube</button>
+      <button onclick="openContext('news')">News</button>
+    </div>
+
     <div class="note">
-      Designed to keep playing in the background (tab switch / minimize).<br>
-      Browser autoplay rules may require one click the first time.<br>
-      Public scanner streams only — many UK/EU services are encrypted.<br>
-      For full local feeds use Broadcastify or apps (premium often needed for static URLs).
+      Live scanner audio cannot be fed into Apple Intelligence from a browser.<br>
+      Use the External Search box + buttons for instant context on BBC, Wikipedia, X, YouTube, and Google News.<br>
+      On iOS keep the tab open (or Add to Home Screen) for better background playback.
     </div>
   </div>
 
-  <audio id="audio" autoplay></audio>
+  <audio id="audio" playsinline></audio>
 
   <script>
     const audio = document.getElementById("audio");
@@ -123,23 +148,25 @@
     const volumeSlider = document.getElementById("volume");
     const stationSelect = document.getElementById("stationSelect");
     const customUrl = document.getElementById("customUrl");
+    const contextQuery = document.getElementById("contextQuery");
 
     audio.volume = 0.6;
+
+    function updateStatus(text) {
+      statusEl.textContent = text;
+    }
 
     function play(url, name) {
       if (!url) return;
       audio.src = url;
       audio.play().then(() => {
-        statusEl.textContent = "Scanning: " + (name || "Live feed");
+        updateStatus("Scanning: " + (name || "Live feed"));
         playBtn.textContent = "PAUSE";
         playBtn.classList.add("active");
       }).catch(() => {
-        statusEl.textContent = "Tap anywhere or press Play to start";
+        updateStatus("Tap Play to start (autoplay blocked)");
       });
     }
-
-    // Start with first station
-    play(stationSelect.value, stationSelect.options[stationSelect.selectedIndex].text);
 
     stationSelect.onchange = () => {
       const opt = stationSelect.options[stationSelect.selectedIndex];
@@ -154,15 +181,18 @@
 
     playBtn.onclick = () => {
       if (audio.paused) {
-        audio.play();
-        playBtn.textContent = "PAUSE";
-        playBtn.classList.add("active");
-        statusEl.textContent = statusEl.textContent.replace("Paused", "Scanning");
+        if (audio.src) {
+          audio.play();
+          playBtn.textContent = "PAUSE";
+          playBtn.classList.add("active");
+        } else {
+          play(stationSelect.value, stationSelect.options[stationSelect.selectedIndex].text);
+        }
       } else {
         audio.pause();
         playBtn.textContent = "PLAY";
         playBtn.classList.remove("active");
-        statusEl.textContent = statusEl.textContent.replace("Scanning", "Paused");
+        updateStatus("Paused");
       }
     };
 
@@ -170,13 +200,48 @@
       audio.volume = volumeSlider.value / 100;
     };
 
-    // Resume on any interaction if blocked
-    document.addEventListener("click", () => {
-      if (audio.paused && audio.src) audio.play().catch(() => {});
+    audio.onplay = () => {
+      if (statusEl.textContent.includes("Ready") || statusEl.textContent.includes("Tap")) {
+        updateStatus("Scanning");
+      }
+    };
+
+    audio.onerror = () => updateStatus("Stream error — try another feed or custom URL");
+
+    document.body.addEventListener("click", () => {
+      if (!audio.src) {
+        play(stationSelect.value, stationSelect.options[stationSelect.selectedIndex].text);
+      }
     }, { once: true });
 
-    audio.onplay = () => statusEl.textContent = statusEl.textContent.replace("Starting…", "Scanning");
-    audio.onerror = () => statusEl.textContent = "Stream error — try another feed or custom URL";
+    // External search (Apple Intelligence style substitute)
+    function openContext(type) {
+      const q = encodeURIComponent(contextQuery.value.trim() || "police scanner");
+      let url = "";
+      switch (type) {
+        case "bbc":
+          url = `https://www.bbc.co.uk/search?q=${q}`;
+          break;
+        case "wiki":
+          url = `https://en.wikipedia.org/wiki/Special:Search?search=${q}`;
+          break;
+        case "x":
+          url = `https://x.com/search?q=${q}&src=typed_query&f=live`;
+          break;
+        case "yt":
+          url = `https://www.youtube.com/results?search_query=${q}`;
+          break;
+        case "news":
+          url = `https://news.google.com/search?q=${q}`;
+          break;
+      }
+      if (url) window.open(url, "_blank");
+    }
+
+    // Allow Enter in search box to open X by default (most live)
+    contextQuery.onkeydown = e => {
+      if (e.key === "Enter") openContext("x");
+    };
   </script>
 </body>
 </html>
