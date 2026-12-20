@@ -3,12 +3,12 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Always-On Background Radio</title>
+  <title>Direct Escort Radio Scanner</title>
   <style>
     :root {
       --bg: #050508;
       --text: #eef0f6;
-      --accent: #8ba4ff;
+      --accent: #ff6b6b;
       --on: #4ade80;
       --muted: #6b7280;
     }
@@ -26,7 +26,7 @@
     .panel {
       width: min(420px, 100%);
       background: rgba(10,10,16,0.9);
-      border: 1px solid rgba(139,164,255,0.25);
+      border: 1px solid rgba(255,107,107,0.25);
       border-radius: 16px;
       padding: 1.8rem 1.4rem;
       text-align: center;
@@ -87,8 +87,8 @@
 </head>
 <body>
   <div class="panel">
-    <div class="always">● ALWAYS ON · BACKGROUND</div>
-    <h1>Live Radio</h1>
+    <div class="always">● ALWAYS ON · SCANNER</div>
+    <h1>Direct Escort Radio Scanner</h1>
     <div class="status" id="status">Starting…</div>
 
     <div class="controls">
@@ -99,19 +99,18 @@
     </div>
 
     <select id="stationSelect">
-      <option value="https://npr-ice.streamguys1.com/live.mp3">NPR News (US)</option>
-      <option value="https://stream.live.vc.bbcmedia.co.uk/bbc_world_service">BBC World Service</option>
-      <option value="https://icecast.omroep.nl/radio1-bb-mp3">NPO Radio 1 (NL)</option>
-      <option value="https://stream.radiojar.com/4ywdgup3bnzuv">France Inter</option>
-      <option value="">Custom URL below</option>
+      <option value="https://ice5.somafm.com/scanner-128-mp3">SomaFM SF Police/Fire Scanner (US)</option>
+      <option value="https://ice6.somafm.com/scanner-128-mp3">SomaFM SF Scanner (Alt)</option>
+      <option value="">Custom / Broadcastify / other URL below</option>
     </select>
 
-    <input type="text" id="customUrl" placeholder="Paste any stream URL and press Enter">
+    <input type="text" id="customUrl" placeholder="Paste any direct stream URL (MP3/AAC) and press Enter">
 
     <div class="note">
       Designed to keep playing in the background (tab switch / minimize).<br>
       Browser autoplay rules may require one click the first time.<br>
-      Streams are real live internet radio.
+      Public scanner streams only — many UK/EU services are encrypted.<br>
+      For full local feeds use Broadcastify or apps (premium often needed for static URLs).
     </div>
   </div>
 
@@ -131,7 +130,7 @@
       if (!url) return;
       audio.src = url;
       audio.play().then(() => {
-        statusEl.textContent = "Playing: " + (name || "Live stream");
+        statusEl.textContent = "Scanning: " + (name || "Live feed");
         playBtn.textContent = "PAUSE";
         playBtn.classList.add("active");
       }).catch(() => {
@@ -158,12 +157,12 @@
         audio.play();
         playBtn.textContent = "PAUSE";
         playBtn.classList.add("active");
-        statusEl.textContent = statusEl.textContent.replace("Paused", "Playing");
+        statusEl.textContent = statusEl.textContent.replace("Paused", "Scanning");
       } else {
         audio.pause();
         playBtn.textContent = "PLAY";
         playBtn.classList.remove("active");
-        statusEl.textContent = statusEl.textContent.replace("Playing", "Paused");
+        statusEl.textContent = statusEl.textContent.replace("Scanning", "Paused");
       }
     };
 
@@ -176,8 +175,8 @@
       if (audio.paused && audio.src) audio.play().catch(() => {});
     }, { once: true });
 
-    audio.onplay = () => statusEl.textContent = statusEl.textContent.replace("Starting…", "Playing");
-    audio.onerror = () => statusEl.textContent = "Stream error — try another station";
+    audio.onplay = () => statusEl.textContent = statusEl.textContent.replace("Starting…", "Scanning");
+    audio.onerror = () => statusEl.textContent = "Stream error — try another feed or custom URL";
   </script>
 </body>
 </html>
