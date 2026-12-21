@@ -24,11 +24,9 @@
       align-items: center;
       justify-content: center;
       padding: 1rem;
-      overflow: hidden;
       position: relative;
     }
-    body::before,
-    body::after {
+    body::before, body::after {
       content: "";
       position: absolute;
       border-radius: 50%;
@@ -48,8 +46,7 @@
       bottom: -100px; right: -80px;
     }
     .panel {
-      position: relative;
-      z-index: 1;
+      position: relative; z-index: 1;
       width: min(420px, 100%);
       background: var(--panel);
       backdrop-filter: blur(16px);
@@ -115,11 +112,7 @@
       color: #4b5563;
       line-height: 1.55;
     }
-    .donate-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 500;
-    }
+    .donate-link { color: var(--accent); text-decoration: none; font-weight: 500; }
   </style>
 </head>
 <body>
@@ -142,10 +135,10 @@
     </select>
     <input type="text" id="customUrl" placeholder="Paste direct stream URL and press Enter">
 
-    <div class="search-label">Email to receive code & search</div>
+    <div class="search-label">Your email (for code + search)</div>
     <input type="email" id="notifyEmail" placeholder="Enter your email" required>
 
-    <div class="search-label">Search query (donate 10p first)</div>
+    <div class="search-label">Search query</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign…">
 
     <div class="search-label">Enter 4-digit code from email</div>
@@ -160,11 +153,11 @@
     </div>
 
     <div class="note">
-      <strong>10p donation required per search.</strong><br>
-      1. Enter email + query, then click a search button → opens Monzo + prepares code email to yourself.<br>
-      2. Send that email, then enter the 4-digit code.<br>
-      3. Click the same button again → sends the search email and opens the results.<br>
-      <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">monzo.me/iandreme (10p)</a>
+      <strong>Donate 10p required to get email code for external search.</strong><br>
+      1. Enter email + query, click a button → opens Monzo donation + prepares code email to yourself.<br>
+      2. Send the code email, then enter the 4-digit code.<br>
+      3. Click the same button again → sends the external search email and opens results.<br>
+      <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">Donate 10p (Monzo)</a>
     </div>
   </div>
 
@@ -189,9 +182,7 @@
 
     audio.volume = 0.6;
 
-    function updateStatus(text) {
-      statusEl.textContent = text;
-    }
+    function updateStatus(text) { statusEl.textContent = text; }
 
     function play(url, name) {
       if (!url) return;
@@ -209,18 +200,12 @@
     };
 
     customUrl.onkeydown = e => {
-      if (e.key === "Enter" && customUrl.value.trim()) {
-        play(customUrl.value.trim(), "Custom");
-      }
+      if (e.key === "Enter" && customUrl.value.trim()) play(customUrl.value.trim(), "Custom");
     };
 
     playBtn.onclick = () => {
       if (audio.paused) {
-        if (audio.src) {
-          audio.play();
-        } else {
-          play(stationSelect.value);
-        }
+        audio.src ? audio.play() : play(stationSelect.value);
         playBtn.textContent = "PAUSE";
         playBtn.classList.add("active");
       } else {
@@ -231,9 +216,7 @@
       }
     };
 
-    volumeSlider.oninput = () => {
-      audio.volume = volumeSlider.value / 100;
-    };
+    volumeSlider.oninput = () => audio.volume = volumeSlider.value / 100;
 
     function openContext(type) {
       const rawQuery = contextQuery.value.trim() || "police scanner";
@@ -255,7 +238,7 @@
         return;
       }
 
-      // Step 1: No pending code → open donation + prepare code email
+      // Step 1: Donate 10p required → generate code + open donation + code email
       if (!pendingCode) {
         pendingCode = Math.floor(1000 + Math.random() * 9000).toString();
         pendingQuery = rawQuery;
@@ -266,28 +249,24 @@
         const codeSubject = encodeURIComponent("Your External Search Code");
         const codeBody = encodeURIComponent(
           `Your code for the search "${rawQuery}" is: ${pendingCode}\n\n` +
-          `Enter this code in the scanner, then click the same search button again.\n\n` +
-          `Donation link: ${DONATION_URL}`
+          `Enter this code in the scanner then click the same search button again.\n\n` +
+          `Donation: ${DONATION_URL}`
         );
-
-        // Opens email client to send the code to yourself
         window.open(`mailto:${email}?subject=${codeSubject}&body=${codeBody}`, "_blank");
 
-        updateStatus("Donation + code email opened — send the email, enter code, then click again");
+        updateStatus("Donate 10p + code email opened — send it, enter code, then click again");
         codeInput.value = "";
         codeInput.focus();
         return;
       }
 
-      // Step 2: Verify code
-      const entered = codeInput.value.trim();
-      if (entered !== pendingCode) {
-        updateStatus("Wrong code — check the email you just prepared");
+      // Step 2: Verify code then send external search email
+      if (codeInput.value.trim() !== pendingCode) {
+        updateStatus("Wrong code — check the email you prepared");
         codeInput.focus();
         return;
       }
 
-      // Code correct → send the real search email + open results
       const finalQuery = pendingQuery || rawQuery;
       const finalType = pendingType || type;
       const finalUrl = urls[finalType] || url;
@@ -300,18 +279,16 @@
       window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_blank");
       window.open(finalUrl, "_blank", "noopener");
 
-      updateStatus("Search email prepared and results opened");
+      updateStatus("External search email prepared + results opened");
 
-      // Reset for next search
+      // Reset for next search (requires new 10p donation)
       pendingCode = null;
       pendingQuery = "";
       pendingType = "";
       codeInput.value = "";
     }
 
-    contextQuery.onkeydown = e => {
-      if (e.key === "Enter") openContext("x");
-    };
+    contextQuery.onkeydown = e => { if (e.key === "Enter") openContext("x"); };
   </script>
 </body>
 </html>
