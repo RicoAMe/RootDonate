@@ -180,8 +180,8 @@
 
     <input type="text" id="customUrl" placeholder="Paste any direct stream URL (MP3/AAC) and press Enter">
 
-    <div class="search-label">Notification Email</div>
-    <input type="email" id="notifyEmail" placeholder="Email for donation notification">
+    <div class="search-label">Email to receive external search</div>
+    <input type="email" id="notifyEmail" placeholder="Enter email to receive the search">
 
     <div class="search-label">External Search (10p first)</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign, street…">
@@ -196,7 +196,7 @@
 
     <div class="note">
       Live scanner audio cannot be fed into Apple Intelligence from a browser.<br>
-      <strong>First click: Monzo 10p + email notification. Second click: open search.</strong><br>
+      <strong>First click: Monzo 10p + email the external search. Second click: open search.</strong><br>
       Direct link: <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">monzo.me/iandreme (10p)</a><br>
       On iOS keep the tab open (or Add to Home Screen) for better background playback.
     </div>
@@ -298,7 +298,7 @@
 
       if (!url) return;
 
-      // Second click → open the search
+      // Second click → open the external search
       if (donationPending && pendingSearchUrl) {
         window.open(pendingSearchUrl, "_blank", "noopener");
         updateStatus("Search opened");
@@ -306,10 +306,10 @@
         return;
       }
 
-      // First click: Monzo + email notification using the input field
+      // First click: email the external search + open Monzo
       const email = notifyEmailInput.value.trim();
       if (!email) {
-        updateStatus("Enter an email address first");
+        updateStatus("Enter email to receive the external search");
         notifyEmailInput.focus();
         return;
       }
@@ -318,7 +318,7 @@
 
       const subject = encodeURIComponent(`External Search – ${rawQuery}`);
       const body = encodeURIComponent(
-        `External search notification\n\n` +
+        `External search received\n\n` +
         `Query: ${rawQuery}\n` +
         `Source: ${type.toUpperCase()}\n` +
         `Search URL: ${url}\n\n` +
@@ -330,7 +330,7 @@
       donationPending = true;
       pendingSearchUrl = url;
 
-      updateStatus("Monzo opened + email notification — click again for search");
+      updateStatus("Email prepared with external search + Monzo opened — click again to open search");
 
       if (donationTimeout) clearTimeout(donationTimeout);
       donationTimeout = setTimeout(resetDonationState, 120000);
