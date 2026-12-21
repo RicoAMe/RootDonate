@@ -48,7 +48,8 @@
       bottom: -100px; right: -80px;
     }
     .panel {
-      position: relative; z-index: 1;
+      position: relative;
+      z-index: 1;
       width: min(420px, 100%);
       background: var(--panel);
       backdrop-filter: blur(16px);
@@ -62,21 +63,63 @@
     h1 { font-size: 1.45rem; font-weight: 500; margin-bottom: 0.5rem; }
     .status { color: var(--accent); font-size: 0.92rem; margin-bottom: 1.4rem; min-height: 1.2em; }
     .controls { display: flex; gap: 0.9rem; justify-content: center; align-items: center; flex-wrap: wrap; margin: 1.1rem 0; }
-    button { background: rgba(17,17,22,0.8); border: 1px solid #2a2a32; color: var(--text); padding: 0.65rem 1.2rem; border-radius: 10px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+    button {
+      background: rgba(17,17,22,0.8);
+      border: 1px solid #2a2a32;
+      color: var(--text);
+      padding: 0.65rem 1.2rem;
+      border-radius: 10px;
+      cursor: pointer;
+      font-size: 0.9rem;
+      transition: all 0.2s;
+    }
     button:hover { border-color: #444; transform: translateY(-1px); }
     button.active { border-color: var(--on); color: var(--on); background: rgba(74,222,128,0.08); }
     .volume-wrap { display: flex; align-items: center; gap: 0.55rem; font-size: 0.78rem; color: var(--muted); }
     input[type="range"] { width: 110px; accent-color: var(--accent); }
     select, input[type="text"], input[type="email"] {
-      background: rgba(17,17,22,0.85); border: 1px solid #2a2a32; color: var(--text);
-      padding: 0.55rem 0.7rem; border-radius: 10px; font-size: 0.85rem; width: 100%; margin: 0.45rem 0; outline: none;
+      background: rgba(17,17,22,0.85);
+      border: 1px solid #2a2a32;
+      color: var(--text);
+      padding: 0.55rem 0.7rem;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      width: 100%;
+      margin: 0.45rem 0;
+      outline: none;
     }
     select:focus, input:focus { border-color: var(--accent); }
-    .search-label { font-size: 0.68rem; letter-spacing: 0.12em; color: var(--muted); margin: 1.3rem 0 0.45rem; text-transform: uppercase; }
-    .context-row { display: flex; gap: 0.45rem; flex-wrap: wrap; justify-content: center; margin: 0.7rem 0 1.1rem; }
-    .context-row button { padding: 0.5rem 0.7rem; font-size: 0.72rem; flex: 1; min-width: 62px; }
-    .note { margin-top: 1.2rem; font-size: 0.65rem; color: #4b5563; line-height: 1.55; }
-    .donate-link { color: var(--accent); text-decoration: none; font-weight: 500; }
+    .search-label {
+      font-size: 0.68rem;
+      letter-spacing: 0.12em;
+      color: var(--muted);
+      margin: 1.3rem 0 0.45rem;
+      text-transform: uppercase;
+    }
+    .context-row {
+      display: flex;
+      gap: 0.45rem;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin: 0.7rem 0 1.1rem;
+    }
+    .context-row button {
+      padding: 0.5rem 0.7rem;
+      font-size: 0.72rem;
+      flex: 1;
+      min-width: 62px;
+    }
+    .note {
+      margin-top: 1.2rem;
+      font-size: 0.65rem;
+      color: #4b5563;
+      line-height: 1.55;
+    }
+    .donate-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
   </style>
 </head>
 <body>
@@ -99,13 +142,13 @@
     </select>
     <input type="text" id="customUrl" placeholder="Paste direct stream URL and press Enter">
 
-    <div class="search-label">Email to receive search</div>
-    <input type="email" id="notifyEmail" placeholder="Enter email" required>
+    <div class="search-label">Email to receive code & search</div>
+    <input type="email" id="notifyEmail" placeholder="Enter your email" required>
 
-    <div class="search-label">External Search (donate 10p first)</div>
+    <div class="search-label">Search query (donate 10p first)</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign…">
 
-    <div class="search-label">Enter code from email</div>
+    <div class="search-label">Enter 4-digit code from email</div>
     <input type="text" id="codeInput" placeholder="4-digit code" maxlength="4" inputmode="numeric">
 
     <div class="context-row">
@@ -118,10 +161,10 @@
 
     <div class="note">
       <strong>10p donation required per search.</strong><br>
-      1. First click opens Monzo + prepares a code email to yourself.<br>
-      2. Enter the 4-digit code from that email.<br>
-      3. Click the same button again to send the search email and open results.<br>
-      <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank">monzo.me/iandreme (10p)</a>
+      1. Enter email + query, then click a search button → opens Monzo + prepares code email to yourself.<br>
+      2. Send that email, then enter the 4-digit code below.<br>
+      3. Click the same button again → sends the search email and opens the results.<br>
+      <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">monzo.me/iandreme (10p)</a>
     </div>
   </div>
 
@@ -139,11 +182,16 @@
     const codeInput = document.getElementById("codeInput");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
+
     let pendingCode = null;
+    let pendingQuery = "";
+    let pendingType = "";
 
     audio.volume = 0.6;
 
-    function updateStatus(text) { statusEl.textContent = text; }
+    function updateStatus(text) {
+      statusEl.textContent = text;
+    }
 
     function play(url, name) {
       if (!url) return;
@@ -161,12 +209,18 @@
     };
 
     customUrl.onkeydown = e => {
-      if (e.key === "Enter" && customUrl.value.trim()) play(customUrl.value.trim(), "Custom");
+      if (e.key === "Enter" && customUrl.value.trim()) {
+        play(customUrl.value.trim(), "Custom");
+      }
     };
 
     playBtn.onclick = () => {
       if (audio.paused) {
-        audio.src ? audio.play() : play(stationSelect.value);
+        if (audio.src) {
+          audio.play();
+        } else {
+          play(stationSelect.value);
+        }
         playBtn.textContent = "PAUSE";
         playBtn.classList.add("active");
       } else {
@@ -177,7 +231,9 @@
       }
     };
 
-    volumeSlider.oninput = () => audio.volume = volumeSlider.value / 100;
+    volumeSlider.oninput = () => {
+      audio.volume = volumeSlider.value / 100;
+    };
 
     function openContext(type) {
       const rawQuery = contextQuery.value.trim() || "police scanner";
@@ -193,27 +249,32 @@
       if (!url) return;
 
       const email = notifyEmailInput.value.trim();
-      if (!email) {
-        updateStatus("Enter your email first");
+      if (!email || !email.includes("@")) {
+        updateStatus("Enter a valid email first");
         notifyEmailInput.focus();
         return;
       }
 
-      // Step 1: No code yet → generate code, open donation + code email
+      // Step 1: No pending code → open donation + prepare code email
       if (!pendingCode) {
         pendingCode = Math.floor(1000 + Math.random() * 9000).toString();
+        pendingQuery = rawQuery;
+        pendingType = type;
 
-        window.open(DONATION_URL, "_blank");
+        window.open(DONATION_URL, "_blank", "noopener");
 
         const codeSubject = encodeURIComponent("Your External Search Code");
         const codeBody = encodeURIComponent(
           `Your code for the search "${rawQuery}" is: ${pendingCode}\n\n` +
-          `Enter this code in the scanner to continue.\n\n` +
+          `Enter this code in the scanner, then click the same search button again.\n\n` +
           `Donation link: ${DONATION_URL}`
         );
+
+        // Opens email client to send the code to yourself
         window.open(`mailto:${email}?subject=${codeSubject}&body=${codeBody}`, "_blank");
 
-        updateStatus("Donation opened + code email prepared — enter code and click again");
+        updateStatus("Donation + code email opened — send the email, enter code, then click again");
+        codeInput.value = "";
         codeInput.focus();
         return;
       }
@@ -221,27 +282,36 @@
       // Step 2: Verify code
       const entered = codeInput.value.trim();
       if (entered !== pendingCode) {
-        updateStatus("Wrong code — check the email that was prepared");
+        updateStatus("Wrong code — check the email you just prepared");
         codeInput.focus();
         return;
       }
 
       // Code correct → send the real search email + open results
-      const subject = encodeURIComponent(`External Search – ${rawQuery}`);
+      const finalQuery = pendingQuery || rawQuery;
+      const finalType = pendingType || type;
+      const finalUrl = urls[finalType] || url;
+
+      const subject = encodeURIComponent(`External Search – ${finalQuery}`);
       const body = encodeURIComponent(
-        `External search\n\nQuery: ${rawQuery}\nSource: ${type.toUpperCase()}\nURL: ${url}\n\nDonation: ${DONATION_URL}`
+        `External search\n\nQuery: ${finalQuery}\nSource: ${finalType.toUpperCase()}\nURL: ${finalUrl}\n\nDonation: ${DONATION_URL}`
       );
+
       window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_blank");
-      window.open(url, "_blank");
+      window.open(finalUrl, "_blank", "noopener");
 
-      updateStatus("Email prepared and search opened");
+      updateStatus("Search email prepared and results opened");
 
-      // Reset so next search requires a new donation + code
+      // Reset for next search
       pendingCode = null;
+      pendingQuery = "";
+      pendingType = "";
       codeInput.value = "";
     }
 
-    contextQuery.onkeydown = e => { if (e.key === "Enter") openContext("x"); };
+    contextQuery.onkeydown = e => {
+      if (e.key === "Enter") openContext("x");
+    };
   </script>
 </body>
 </html>
