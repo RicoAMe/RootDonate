@@ -15,11 +15,7 @@
       --border: rgba(255, 107, 107, 0.18);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
@@ -34,9 +30,7 @@
       position: relative;
     }
 
-    /* Abstract background blobs */
-    body::before,
-    body::after {
+    body::before, body::after {
       content: "";
       position: absolute;
       border-radius: 50%;
@@ -47,19 +41,15 @@
     }
 
     body::before {
-      width: 420px;
-      height: 420px;
+      width: 420px; height: 420px;
       background: radial-gradient(circle, #ff6b6b 0%, transparent 70%);
-      top: -120px;
-      left: -100px;
+      top: -120px; left: -100px;
     }
 
     body::after {
-      width: 380px;
-      height: 380px;
+      width: 380px; height: 380px;
       background: radial-gradient(circle, #4ade80 0%, transparent 70%);
-      bottom: -100px;
-      right: -80px;
+      bottom: -100px; right: -80px;
     }
 
     .panel {
@@ -144,8 +134,7 @@
       cursor: pointer;
     }
 
-    select,
-    input[type="text"] {
+    select, input[type="text"] {
       background: rgba(17, 17, 22, 0.85);
       border: 1px solid #2a2a32;
       color: var(--text);
@@ -158,8 +147,7 @@
       transition: border-color 0.2s;
     }
 
-    select:focus,
-    input[type="text"]:focus {
+    select:focus, input[type="text"]:focus {
       border-color: var(--accent);
     }
 
@@ -192,6 +180,16 @@
       color: #4b5563;
       line-height: 1.55;
     }
+
+    .donate-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    .donate-link:hover {
+      text-decoration: underline;
+    }
   </style>
 </head>
 <body>
@@ -216,7 +214,7 @@
 
     <input type="text" id="customUrl" placeholder="Paste any direct stream URL (MP3/AAC) and press Enter">
 
-    <div class="search-label">External Search</div>
+    <div class="search-label">External Search (10p compulsory)</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign, street…">
 
     <div class="context-row">
@@ -229,7 +227,8 @@
 
     <div class="note">
       Live scanner audio cannot be fed into Apple Intelligence from a browser.<br>
-      Use the External Search box + buttons for instant context on BBC, Wikipedia, X, YouTube, and Google News.<br>
+      <strong>One tap: Compulsory 10p Monzo donation opens first, then search.</strong><br>
+      Direct link: <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">monzo.me/iandreme (10p)</a><br>
       On iOS keep the tab open (or Add to Home Screen) for better background playback.
     </div>
   </div>
@@ -244,6 +243,8 @@
     const stationSelect = document.getElementById("stationSelect");
     const customUrl = document.getElementById("customUrl");
     const contextQuery = document.getElementById("contextQuery");
+
+    const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
 
     audio.volume = 0.6;
 
@@ -313,23 +314,24 @@
       const q = encodeURIComponent(contextQuery.value.trim() || "police scanner");
       let url = "";
       switch (type) {
-        case "bbc":
-          url = `https://www.bbc.co.uk/search?q=${q}`;
-          break;
-        case "wiki":
-          url = `https://en.wikipedia.org/wiki/Special:Search?search=${q}`;
-          break;
-        case "x":
-          url = `https://x.com/search?q=${q}&src=typed_query&f=live`;
-          break;
-        case "yt":
-          url = `https://www.youtube.com/results?search_query=${q}`;
-          break;
-        case "news":
-          url = `https://news.google.com/search?q=${q}`;
-          break;
+        case "bbc": url = `https://www.bbc.co.uk/search?q=${q}`; break;
+        case "wiki": url = `https://en.wikipedia.org/wiki/Special:Search?search=${q}`; break;
+        case "x": url = `https://x.com/search?q=${q}&src=typed_query&f=live`; break;
+        case "yt": url = `https://www.youtube.com/results?search_query=${q}`; break;
+        case "news": url = `https://news.google.com/search?q=${q}`; break;
       }
-      if (url) window.open(url, "_blank");
+
+      if (!url) return;
+
+      // One tap: compulsory donation first
+      window.open(DONATION_URL, "_blank", "noopener");
+      updateStatus("10p donation opened — search follows");
+
+      // Then open the search after a short delay
+      setTimeout(() => {
+        window.open(url, "_blank", "noopener");
+        updateStatus("Search opened (donation required)");
+      }, 800);
     }
 
     contextQuery.onkeydown = (e) => {
