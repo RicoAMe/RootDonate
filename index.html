@@ -14,9 +14,7 @@
       --muted: #6b7280;
       --border: rgba(255, 107, 107, 0.18);
     }
-
     * { box-sizing: border-box; margin: 0; padding: 0; }
-
     body {
       min-height: 100vh;
       background: var(--bg);
@@ -29,7 +27,6 @@
       overflow: hidden;
       position: relative;
     }
-
     body::before, body::after {
       content: "";
       position: absolute;
@@ -39,19 +36,16 @@
       z-index: 0;
       pointer-events: none;
     }
-
     body::before {
       width: 420px; height: 420px;
       background: radial-gradient(circle, #ff6b6b 0%, transparent 70%);
       top: -120px; left: -100px;
     }
-
     body::after {
       width: 380px; height: 380px;
       background: radial-gradient(circle, #4ade80 0%, transparent 70%);
       bottom: -100px; right: -80px;
     }
-
     .panel {
       position: relative;
       z-index: 1;
@@ -65,7 +59,6 @@
       text-align: center;
       box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
     }
-
     .always {
       font-size: 0.68rem;
       letter-spacing: 0.18em;
@@ -73,14 +66,12 @@
       margin-bottom: 0.9rem;
       font-weight: 500;
     }
-
     h1 {
       font-size: 1.45rem;
       font-weight: 500;
       margin-bottom: 0.5rem;
       letter-spacing: -0.01em;
     }
-
     .status {
       color: var(--accent);
       font-size: 0.92rem;
@@ -88,7 +79,6 @@
       min-height: 1.2em;
       font-weight: 450;
     }
-
     .controls {
       display: flex;
       gap: 0.9rem;
@@ -97,7 +87,6 @@
       flex-wrap: wrap;
       margin: 1.1rem 0;
     }
-
     button {
       background: rgba(17, 17, 22, 0.8);
       border: 1px solid #2a2a32;
@@ -108,18 +97,12 @@
       font-size: 0.9rem;
       transition: all 0.2s ease;
     }
-
-    button:hover {
-      border-color: #444;
-      transform: translateY(-1px);
-    }
-
+    button:hover { border-color: #444; transform: translateY(-1px); }
     button.active {
       border-color: var(--on);
       color: var(--on);
       background: rgba(74, 222, 128, 0.08);
     }
-
     .volume-wrap {
       display: flex;
       align-items: center;
@@ -127,14 +110,8 @@
       font-size: 0.78rem;
       color: var(--muted);
     }
-
-    input[type="range"] {
-      width: 110px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-
-    select, input[type="text"] {
+    input[type="range"] { width: 110px; accent-color: var(--accent); cursor: pointer; }
+    select, input[type="text"], input[type="email"] {
       background: rgba(17, 17, 22, 0.85);
       border: 1px solid #2a2a32;
       color: var(--text);
@@ -146,11 +123,7 @@
       outline: none;
       transition: border-color 0.2s;
     }
-
-    select:focus, input[type="text"]:focus {
-      border-color: var(--accent);
-    }
-
+    select:focus, input[type="text"]:focus, input[type="email"]:focus { border-color: var(--accent); }
     .search-label {
       font-size: 0.68rem;
       letter-spacing: 0.12em;
@@ -158,7 +131,6 @@
       margin: 1.3rem 0 0.45rem;
       text-transform: uppercase;
     }
-
     .context-row {
       display: flex;
       gap: 0.45rem;
@@ -166,30 +138,24 @@
       justify-content: center;
       margin: 0.7rem 0 1.1rem;
     }
-
     .context-row button {
       padding: 0.5rem 0.7rem;
       font-size: 0.72rem;
       flex: 1;
       min-width: 62px;
     }
-
     .note {
       margin-top: 1.2rem;
       font-size: 0.65rem;
       color: #4b5563;
       line-height: 1.55;
     }
-
     .donate-link {
       color: var(--accent);
       text-decoration: none;
       font-weight: 500;
     }
-
-    .donate-link:hover {
-      text-decoration: underline;
-    }
+    .donate-link:hover { text-decoration: underline; }
   </style>
 </head>
 <body>
@@ -214,6 +180,9 @@
 
     <input type="text" id="customUrl" placeholder="Paste any direct stream URL (MP3/AAC) and press Enter">
 
+    <div class="search-label">Notification Email</div>
+    <input type="email" id="notifyEmail" placeholder="Email for donation notification">
+
     <div class="search-label">External Search (10p first)</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign, street…">
 
@@ -227,7 +196,7 @@
 
     <div class="note">
       Live scanner audio cannot be fed into Apple Intelligence from a browser.<br>
-      <strong>Click once to donate 10p (Monzo + email notification). Click again to open search.</strong><br>
+      <strong>First click: Monzo 10p + email notification. Second click: open search.</strong><br>
       Direct link: <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">monzo.me/iandreme (10p)</a><br>
       On iOS keep the tab open (or Add to Home Screen) for better background playback.
     </div>
@@ -243,9 +212,9 @@
     const stationSelect = document.getElementById("stationSelect");
     const customUrl = document.getElementById("customUrl");
     const contextQuery = document.getElementById("contextQuery");
+    const notifyEmailInput = document.getElementById("notifyEmail");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
-    const NOTIFY_EMAIL = "your-email@example.com"; // ← replace with the address that should receive the notification
 
     let donationPending = false;
     let pendingSearchUrl = null;
@@ -316,7 +285,8 @@
     }, { once: true });
 
     function openContext(type) {
-      const q = encodeURIComponent(contextQuery.value.trim() || "police scanner");
+      const rawQuery = contextQuery.value.trim() || "police scanner";
+      const q = encodeURIComponent(rawQuery);
       let url = "";
       switch (type) {
         case "bbc": url = `https://www.bbc.co.uk/search?q=${q}`; break;
@@ -328,35 +298,40 @@
 
       if (!url) return;
 
-      // Second click: donation already triggered → open search
+      // Second click → open the search
       if (donationPending && pendingSearchUrl) {
         window.open(pendingSearchUrl, "_blank", "noopener");
-        updateStatus("Search opened after 10p donation");
+        updateStatus("Search opened");
         resetDonationState();
         return;
       }
 
-      // First click: open Monzo donation + email notification
+      // First click: Monzo + email notification using the input field
+      const email = notifyEmailInput.value.trim();
+      if (!email) {
+        updateStatus("Enter an email address first");
+        notifyEmailInput.focus();
+        return;
+      }
+
       window.open(DONATION_URL, "_blank", "noopener");
 
-      // Build mailto notification
-      const queryText = contextQuery.value.trim() || "police scanner";
-      const subject = encodeURIComponent("10p External Search Donation");
+      const subject = encodeURIComponent(`External Search – ${rawQuery}`);
       const body = encodeURIComponent(
-        `10p donation for external search.\n\n` +
-        `Query: ${queryText}\n` +
-        `Intended search: ${url}\n\n` +
-        `Monzo link: ${DONATION_URL}`
+        `External search notification\n\n` +
+        `Query: ${rawQuery}\n` +
+        `Source: ${type.toUpperCase()}\n` +
+        `Search URL: ${url}\n\n` +
+        `10p donation: ${DONATION_URL}`
       );
-      const mailtoUrl = `mailto:${NOTIFY_EMAIL}?subject=${subject}&body=${body}`;
+      const mailtoUrl = `mailto:${email}?subject=${subject}&body=${body}`;
       window.open(mailtoUrl, "_blank");
 
       donationPending = true;
       pendingSearchUrl = url;
 
-      updateStatus("10p donation opened (Monzo + email) — click button again to open search");
+      updateStatus("Monzo opened + email notification — click again for search");
 
-      // Auto-reset after 2 minutes if not used
       if (donationTimeout) clearTimeout(donationTimeout);
       donationTimeout = setTimeout(resetDonationState, 120000);
     }
