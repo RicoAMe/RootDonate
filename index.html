@@ -214,7 +214,7 @@
 
     <input type="text" id="customUrl" placeholder="Paste any direct stream URL (MP3/AAC) and press Enter">
 
-    <div class="search-label">External Search (10p compulsory)</div>
+    <div class="search-label">External Search (10p first)</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign, street…">
 
     <div class="context-row">
@@ -227,7 +227,7 @@
 
     <div class="note">
       Live scanner audio cannot be fed into Apple Intelligence from a browser.<br>
-      <strong>One tap: Compulsory 10p Monzo donation opens first, then search.</strong><br>
+      <strong>Click once to donate 10p. Click again to open search.</strong><br>
       Direct link: <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">monzo.me/iandreme (10p)</a><br>
       On iOS keep the tab open (or Add to Home Screen) for better background playback.
     </div>
@@ -245,6 +245,10 @@
     const contextQuery = document.getElementById("contextQuery");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
+
+    let donationPending = false;
+    let pendingSearchUrl = null;
+    let donationTimeout = null;
 
     audio.volume = 0.6;
 
@@ -323,15 +327,33 @@
 
       if (!url) return;
 
-      // One tap: compulsory donation first
-      window.open(DONATION_URL, "_blank", "noopener");
-      updateStatus("10p donation opened — search follows");
+      // Second click: donation already triggered → open search
+      if (donationPending && pendingSearchUrl) {
+        window.open(pendingSearchUrl, "_blank", "noopener");
+        updateStatus("Search opened after 10p donation");
+        resetDonationState();
+        return;
+      }
 
-      // Then open the search after a short delay
-      setTimeout(() => {
-        window.open(url, "_blank", "noopener");
-        updateStatus("Search opened (donation required)");
-      }, 800);
+      // First click: open donation only. Search stays closed.
+      window.open(DONATION_URL, "_blank", "noopener");
+      donationPending = true;
+      pendingSearchUrl = url;
+
+      updateStatus("10p donation opened — click button again to open search");
+
+      // Auto-reset after 2 minutes if not used
+      if (donationTimeout) clearTimeout(donationTimeout);
+      donationTimeout = setTimeout(resetDonationState, 120000);
+    }
+
+    function resetDonationState() {
+      donationPending = false;
+      pendingSearchUrl = null;
+      if (donationTimeout) {
+        clearTimeout(donationTimeout);
+        donationTimeout = null;
+      }
     }
 
     contextQuery.onkeydown = (e) => {
