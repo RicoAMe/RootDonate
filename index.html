@@ -105,6 +105,9 @@
     <div class="search-label">External Search (donate 10p first)</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign…">
 
+    <div class="search-label">Enter code from email</div>
+    <input type="text" id="codeInput" placeholder="4-digit code" maxlength="4" inputmode="numeric">
+
     <div class="context-row">
       <button onclick="openContext('bbc')">BBC</button>
       <button onclick="openContext('wiki')">Wikipedia</button>
@@ -114,8 +117,10 @@
     </div>
 
     <div class="note">
-      <strong>You must donate 10p before you can send the email.</strong><br>
-      First click opens Monzo. Second click sends the email with the search code and opens the search.<br>
+      <strong>10p donation required per search.</strong><br>
+      1. First click opens Monzo + prepares a code email to yourself.<br>
+      2. Enter the 4-digit code from that email.<br>
+      3. Click the same button again to send the search email and open results.<br>
       <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank">monzo.me/iandreme (10p)</a>
     </div>
   </div>
@@ -131,9 +136,10 @@
     const customUrl = document.getElementById("customUrl");
     const contextQuery = document.getElementById("contextQuery");
     const notifyEmailInput = document.getElementById("notifyEmail");
+    const codeInput = document.getElementById("codeInput");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
-    let hasDonated = false;
+    let pendingCode = null;
 
     audio.volume = 0.6;
 
@@ -193,22 +199,46 @@
         return;
       }
 
-      // Must donate before email can be sent
-      if (!hasDonated) {
+      // Step 1: No code yet → generate code, open donation + code email
+      if (!pendingCode) {
+        pendingCode = Math.floor(1000 + Math.random() * 9000).toString();
+
         window.open(DONATION_URL, "_blank");
-        hasDonated = true;
-        updateStatus("10p donation opened — click again to send email");
+
+        const codeSubject = encodeURIComponent("Your External Search Code");
+        const codeBody = encodeURIComponent(
+          `Your code for the search "${rawQuery}" is: ${pendingCode}\n\n` +
+          `Enter this code in the scanner to continue.\n\n` +
+          `Donation link: ${DONATION_URL}`
+        );
+        window.open(`mailto:${email}?subject=${codeSubject}&body=${codeBody}`, "_blank");
+
+        updateStatus("Donation opened + code email prepared — enter code and click again");
+        codeInput.focus();
         return;
       }
 
-      // Donation done → send email + open search
+      // Step 2: Verify code
+      const entered = codeInput.value.trim();
+      if (entered !== pendingCode) {
+        updateStatus("Wrong code — check the email that was prepared");
+        codeInput.focus();
+        return;
+      }
+
+      // Code correct → send the real search email + open results
       const subject = encodeURIComponent(`External Search – ${rawQuery}`);
       const body = encodeURIComponent(
         `External search\n\nQuery: ${rawQuery}\nSource: ${type.toUpperCase()}\nURL: ${url}\n\nDonation: ${DONATION_URL}`
       );
       window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_blank");
       window.open(url, "_blank");
+
       updateStatus("Email prepared and search opened");
+
+      // Reset so next search requires a new donation + code
+      pendingCode = null;
+      codeInput.value = "";
     }
 
     contextQuery.onkeydown = e => { if (e.key === "Enter") openContext("x"); };
