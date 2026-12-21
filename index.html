@@ -153,10 +153,10 @@
     </div>
 
     <div class="note">
-      <strong>Donate 10p required to get email code for external search.</strong><br>
-      1. Enter email + query, click a button → opens Monzo donation + prepares code email to yourself.<br>
-      2. Send the code email, then enter the 4-digit code.<br>
-      3. Click the same button again → sends the external search email and opens results.<br>
+      <strong>Donate 10p to get email code too.</strong><br>
+      1. Enter email + query, click a button → opens Monzo 10p + prepares code email to yourself.<br>
+      2. Send the code email, enter the 4-digit code.<br>
+      3. Click the same button again to send the external search email and open results.<br>
       <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">Donate 10p (Monzo)</a>
     </div>
   </div>
@@ -238,7 +238,7 @@
         return;
       }
 
-      // Step 1: Donate 10p required → generate code + open donation + code email
+      // Donate 10p to get email code too
       if (!pendingCode) {
         pendingCode = Math.floor(1000 + Math.random() * 9000).toString();
         pendingQuery = rawQuery;
@@ -254,13 +254,13 @@
         );
         window.open(`mailto:${email}?subject=${codeSubject}&body=${codeBody}`, "_blank");
 
-        updateStatus("Donate 10p + code email opened — send it, enter code, then click again");
+        updateStatus("Donate 10p to get email code — send the prepared email, enter code, then click again");
         codeInput.value = "";
         codeInput.focus();
         return;
       }
 
-      // Step 2: Verify code then send external search email
+      // Verify code then send external search
       if (codeInput.value.trim() !== pendingCode) {
         updateStatus("Wrong code — check the email you prepared");
         codeInput.focus();
@@ -281,7 +281,6 @@
 
       updateStatus("External search email prepared + results opened");
 
-      // Reset for next search (requires new 10p donation)
       pendingCode = null;
       pendingQuery = "";
       pendingType = "";
