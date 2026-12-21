@@ -227,7 +227,7 @@
 
     <div class="note">
       Live scanner audio cannot be fed into Apple Intelligence from a browser.<br>
-      <strong>Click once to donate 10p. Click again to open search.</strong><br>
+      <strong>Click once to donate 10p (Monzo + email notification). Click again to open search.</strong><br>
       Direct link: <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">monzo.me/iandreme (10p)</a><br>
       On iOS keep the tab open (or Add to Home Screen) for better background playback.
     </div>
@@ -245,6 +245,7 @@
     const contextQuery = document.getElementById("contextQuery");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
+    const NOTIFY_EMAIL = "your-email@example.com"; // ← replace with the address that should receive the notification
 
     let donationPending = false;
     let pendingSearchUrl = null;
@@ -335,12 +336,25 @@
         return;
       }
 
-      // First click: open donation only. Search stays closed.
+      // First click: open Monzo donation + email notification
       window.open(DONATION_URL, "_blank", "noopener");
+
+      // Build mailto notification
+      const queryText = contextQuery.value.trim() || "police scanner";
+      const subject = encodeURIComponent("10p External Search Donation");
+      const body = encodeURIComponent(
+        `10p donation for external search.\n\n` +
+        `Query: ${queryText}\n` +
+        `Intended search: ${url}\n\n` +
+        `Monzo link: ${DONATION_URL}`
+      );
+      const mailtoUrl = `mailto:${NOTIFY_EMAIL}?subject=${subject}&body=${body}`;
+      window.open(mailtoUrl, "_blank");
+
       donationPending = true;
       pendingSearchUrl = url;
 
-      updateStatus("10p donation opened — click button again to open search");
+      updateStatus("10p donation opened (Monzo + email) — click button again to open search");
 
       // Auto-reset after 2 minutes if not used
       if (donationTimeout) clearTimeout(donationTimeout);
