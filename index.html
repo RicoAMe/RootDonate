@@ -153,9 +153,9 @@
     </div>
 
     <div class="note">
-      <strong>To get the email code Donate 10p.</strong><br>
+      <strong>To enter email code donate 10p.</strong><br>
       1. Enter email + query, click a button → opens Monzo 10p + prepares code email to yourself.<br>
-      2. Send the code email, enter the 4-digit code.<br>
+      2. Send the code email, then enter the 4-digit code.<br>
       3. Click the same button again to send the external search email and open results.<br>
       <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">Donate 10p (Monzo)</a>
     </div>
@@ -238,7 +238,7 @@
         return;
       }
 
-      // To get the email code Donate 10p
+      // To enter email code donate 10p
       if (!pendingCode) {
         pendingCode = Math.floor(1000 + Math.random() * 9000).toString();
         pendingQuery = rawQuery;
@@ -254,7 +254,7 @@
         );
         window.open(`mailto:${email}?subject=${codeSubject}&body=${codeBody}`, "_blank");
 
-        updateStatus("To get the email code Donate 10p — send the prepared email, enter code, then click again");
+        updateStatus("To enter email code donate 10p — send the prepared email, enter code, then click again");
         codeInput.value = "";
         codeInput.focus();
         return;
