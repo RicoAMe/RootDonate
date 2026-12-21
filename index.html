@@ -38,144 +38,45 @@
       pointer-events: none;
     }
     body::before {
-      width: 420px;
-      height: 420px;
+      width: 420px; height: 420px;
       background: radial-gradient(circle, #ff6b6b 0%, transparent 70%);
-      top: -120px;
-      left: -100px;
+      top: -120px; left: -100px;
     }
     body::after {
-      width: 380px;
-      height: 380px;
+      width: 380px; height: 380px;
       background: radial-gradient(circle, #4ade80 0%, transparent 70%);
-      bottom: -100px;
-      right: -80px;
+      bottom: -100px; right: -80px;
     }
     .panel {
-      position: relative;
-      z-index: 1;
+      position: relative; z-index: 1;
       width: min(420px, 100%);
       background: var(--panel);
       backdrop-filter: blur(16px);
-      -webkit-backdrop-filter: blur(16px);
       border: 1px solid var(--border);
       border-radius: 20px;
       padding: 2rem 1.6rem;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
+      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
     }
-    .always {
-      font-size: 0.68rem;
-      letter-spacing: 0.18em;
-      color: var(--on);
-      margin-bottom: 0.9rem;
-      font-weight: 500;
+    .always { font-size: 0.68rem; letter-spacing: 0.18em; color: var(--on); margin-bottom: 0.9rem; }
+    h1 { font-size: 1.45rem; font-weight: 500; margin-bottom: 0.5rem; }
+    .status { color: var(--accent); font-size: 0.92rem; margin-bottom: 1.4rem; min-height: 1.2em; }
+    .controls { display: flex; gap: 0.9rem; justify-content: center; align-items: center; flex-wrap: wrap; margin: 1.1rem 0; }
+    button { background: rgba(17,17,22,0.8); border: 1px solid #2a2a32; color: var(--text); padding: 0.65rem 1.2rem; border-radius: 10px; cursor: pointer; font-size: 0.9rem; transition: all 0.2s; }
+    button:hover { border-color: #444; transform: translateY(-1px); }
+    button.active { border-color: var(--on); color: var(--on); background: rgba(74,222,128,0.08); }
+    .volume-wrap { display: flex; align-items: center; gap: 0.55rem; font-size: 0.78rem; color: var(--muted); }
+    input[type="range"] { width: 110px; accent-color: var(--accent); }
+    select, input[type="text"], input[type="email"] {
+      background: rgba(17,17,22,0.85); border: 1px solid #2a2a32; color: var(--text);
+      padding: 0.55rem 0.7rem; border-radius: 10px; font-size: 0.85rem; width: 100%; margin: 0.45rem 0; outline: none;
     }
-    h1 {
-      font-size: 1.45rem;
-      font-weight: 500;
-      margin-bottom: 0.5rem;
-      letter-spacing: -0.01em;
-    }
-    .status {
-      color: var(--accent);
-      font-size: 0.92rem;
-      margin-bottom: 1.4rem;
-      min-height: 1.2em;
-      font-weight: 450;
-    }
-    .controls {
-      display: flex;
-      gap: 0.9rem;
-      justify-content: center;
-      align-items: center;
-      flex-wrap: wrap;
-      margin: 1.1rem 0;
-    }
-    button {
-      background: rgba(17, 17, 22, 0.8);
-      border: 1px solid #2a2a32;
-      color: var(--text);
-      padding: 0.65rem 1.2rem;
-      border-radius: 10px;
-      cursor: pointer;
-      font-size: 0.9rem;
-      transition: all 0.2s ease;
-    }
-    button:hover {
-      border-color: #444;
-      transform: translateY(-1px);
-    }
-    button.active {
-      border-color: var(--on);
-      color: var(--on);
-      background: rgba(74, 222, 128, 0.08);
-    }
-    .volume-wrap {
-      display: flex;
-      align-items: center;
-      gap: 0.55rem;
-      font-size: 0.78rem;
-      color: var(--muted);
-    }
-    input[type="range"] {
-      width: 110px;
-      accent-color: var(--accent);
-      cursor: pointer;
-    }
-    select,
-    input[type="text"],
-    input[type="email"] {
-      background: rgba(17, 17, 22, 0.85);
-      border: 1px solid #2a2a32;
-      color: var(--text);
-      padding: 0.55rem 0.7rem;
-      border-radius: 10px;
-      font-size: 0.85rem;
-      width: 100%;
-      margin: 0.45rem 0;
-      outline: none;
-      transition: border-color 0.2s;
-    }
-    select:focus,
-    input[type="text"]:focus,
-    input[type="email"]:focus {
-      border-color: var(--accent);
-    }
-    .search-label {
-      font-size: 0.68rem;
-      letter-spacing: 0.12em;
-      color: var(--muted);
-      margin: 1.3rem 0 0.45rem;
-      text-transform: uppercase;
-    }
-    .context-row {
-      display: flex;
-      gap: 0.45rem;
-      flex-wrap: wrap;
-      justify-content: center;
-      margin: 0.7rem 0 1.1rem;
-    }
-    .context-row button {
-      padding: 0.5rem 0.7rem;
-      font-size: 0.72rem;
-      flex: 1;
-      min-width: 62px;
-    }
-    .note {
-      margin-top: 1.2rem;
-      font-size: 0.65rem;
-      color: #4b5563;
-      line-height: 1.55;
-    }
-    .donate-link {
-      color: var(--accent);
-      text-decoration: none;
-      font-weight: 500;
-    }
-    .donate-link:hover {
-      text-decoration: underline;
-    }
+    select:focus, input:focus { border-color: var(--accent); }
+    .search-label { font-size: 0.68rem; letter-spacing: 0.12em; color: var(--muted); margin: 1.3rem 0 0.45rem; text-transform: uppercase; }
+    .context-row { display: flex; gap: 0.45rem; flex-wrap: wrap; justify-content: center; margin: 0.7rem 0 1.1rem; }
+    .context-row button { padding: 0.5rem 0.7rem; font-size: 0.72rem; flex: 1; min-width: 62px; }
+    .note { margin-top: 1.2rem; font-size: 0.65rem; color: #4b5563; line-height: 1.55; }
+    .donate-link { color: var(--accent); text-decoration: none; font-weight: 500; }
   </style>
 </head>
 <body>
@@ -187,24 +88,22 @@
     <div class="controls">
       <button id="playBtn">PLAY</button>
       <div class="volume-wrap">
-        VOL
-        <input type="range" id="volume" min="0" max="100" value="60" aria-label="Volume">
+        VOL <input type="range" id="volume" min="0" max="100" value="60">
       </div>
     </div>
 
     <select id="stationSelect">
       <option value="https://ice5.somafm.com/scanner-128-mp3">SomaFM SF Police/Fire Scanner (US)</option>
       <option value="https://ice6.somafm.com/scanner-128-mp3">SomaFM SF Scanner (Alt)</option>
-      <option value="">Custom / Broadcastify / other URL below</option>
+      <option value="">Custom URL below</option>
     </select>
+    <input type="text" id="customUrl" placeholder="Paste direct stream URL and press Enter">
 
-    <input type="text" id="customUrl" placeholder="Paste any direct stream URL (MP3/AAC) and press Enter">
+    <div class="search-label">Email to receive search</div>
+    <input type="email" id="notifyEmail" placeholder="Enter email" required>
 
-    <div class="search-label">Email to receive external search</div>
-    <input type="email" id="notifyEmail" placeholder="Enter email to receive the search">
-
-    <div class="search-label">External Search (10p first)</div>
-    <input type="text" id="contextQuery" placeholder="Location, incident, call sign, street…">
+    <div class="search-label">External Search (donate 10p first)</div>
+    <input type="text" id="contextQuery" placeholder="Location, incident, call sign…">
 
     <div class="context-row">
       <button onclick="openContext('bbc')">BBC</button>
@@ -215,10 +114,9 @@
     </div>
 
     <div class="note">
-      Live scanner audio cannot be fed into Apple Intelligence from a browser.<br>
-      <strong>First click: open Monzo 10p donation. Second click: email the external search (and open it).</strong><br>
-      Direct link: <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">monzo.me/iandreme (10p)</a><br>
-      On iOS keep the tab open (or Add to Home Screen) for better background playback.
+      <strong>You must donate 10p before you can send the email.</strong><br>
+      First click opens Monzo. Second click sends the email with the search code and opens the search.<br>
+      <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank">monzo.me/iandreme (10p)</a>
     </div>
   </div>
 
@@ -235,27 +133,20 @@
     const notifyEmailInput = document.getElementById("notifyEmail");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
-
-    let donationPending = false;
-    let pendingSearchUrl = null;
-    let donationTimeout = null;
+    let hasDonated = false;
 
     audio.volume = 0.6;
 
-    function updateStatus(text) {
-      statusEl.textContent = text;
-    }
+    function updateStatus(text) { statusEl.textContent = text; }
 
     function play(url, name) {
       if (!url) return;
       audio.src = url;
       audio.play().then(() => {
-        updateStatus("Scanning: " + (name || "Live feed"));
+        updateStatus("Scanning: " + (name || "Live"));
         playBtn.textContent = "PAUSE";
         playBtn.classList.add("active");
-      }).catch(() => {
-        updateStatus("Tap Play to start (autoplay blocked)");
-      });
+      }).catch(() => updateStatus("Tap Play to start"));
     }
 
     stationSelect.onchange = () => {
@@ -263,21 +154,15 @@
       if (opt.value) play(opt.value, opt.text);
     };
 
-    customUrl.onkeydown = (e) => {
-      if (e.key === "Enter" && customUrl.value.trim()) {
-        play(customUrl.value.trim(), "Custom");
-      }
+    customUrl.onkeydown = e => {
+      if (e.key === "Enter" && customUrl.value.trim()) play(customUrl.value.trim(), "Custom");
     };
 
     playBtn.onclick = () => {
       if (audio.paused) {
-        if (audio.src) {
-          audio.play();
-          playBtn.textContent = "PAUSE";
-          playBtn.classList.add("active");
-        } else {
-          play(stationSelect.value, stationSelect.options[stationSelect.selectedIndex].text);
-        }
+        audio.src ? audio.play() : play(stationSelect.value);
+        playBtn.textContent = "PAUSE";
+        playBtn.classList.add("active");
       } else {
         audio.pause();
         playBtn.textContent = "PLAY";
@@ -286,95 +171,47 @@
       }
     };
 
-    volumeSlider.oninput = () => {
-      audio.volume = volumeSlider.value / 100;
-    };
-
-    audio.onplay = () => {
-      if (statusEl.textContent.includes("Ready") || statusEl.textContent.includes("Tap")) {
-        updateStatus("Scanning");
-      }
-    };
-
-    audio.onerror = () => updateStatus("Stream error — try another feed or custom URL");
-
-    document.body.addEventListener("click", () => {
-      if (!audio.src) {
-        play(stationSelect.value, stationSelect.options[stationSelect.selectedIndex].text);
-      }
-    }, { once: true });
+    volumeSlider.oninput = () => audio.volume = volumeSlider.value / 100;
 
     function openContext(type) {
       const rawQuery = contextQuery.value.trim() || "police scanner";
       const q = encodeURIComponent(rawQuery);
-      let url = "";
-      switch (type) {
-        case "bbc": url = `https://www.bbc.co.uk/search?q=${q}`; break;
-        case "wiki": url = `https://en.wikipedia.org/wiki/Special:Search?search=${q}`; break;
-        case "x": url = `https://x.com/search?q=${q}&src=typed_query&f=live`; break;
-        case "yt": url = `https://www.youtube.com/results?search_query=${q}`; break;
-        case "news": url = `https://news.google.com/search?q=${q}`; break;
-      }
-
+      const urls = {
+        bbc: `https://www.bbc.co.uk/search?q=${q}`,
+        wiki: `https://en.wikipedia.org/wiki/Special:Search?search=${q}`,
+        x: `https://x.com/search?q=${q}&src=typed_query&f=live`,
+        yt: `https://www.youtube.com/results?search_query=${q}`,
+        news: `https://news.google.com/search?q=${q}`
+      };
+      const url = urls[type];
       if (!url) return;
 
-      // Second click: email the external search then open it
-      if (donationPending && pendingSearchUrl) {
-        const email = notifyEmailInput.value.trim();
-        if (!email) {
-          updateStatus("Enter email to receive the external search");
-          notifyEmailInput.focus();
-          return;
-        }
-
-        const subject = encodeURIComponent(`External Search – ${rawQuery}`);
-        const body = encodeURIComponent(
-          `External search received\n\n` +
-          `Query: ${rawQuery}\n` +
-          `Source: ${type.toUpperCase()}\n` +
-          `Search URL: ${pendingSearchUrl}\n\n` +
-          `10p donation: ${DONATION_URL}`
-        );
-        const mailtoUrl = `mailto:${email}?subject=${subject}&body=${body}`;
-        window.open(mailtoUrl, "_blank");
-
-        window.open(pendingSearchUrl, "_blank", "noopener");
-        updateStatus("External search emailed and opened");
-        resetDonationState();
-        return;
-      }
-
-      // First click: open Monzo donation only
       const email = notifyEmailInput.value.trim();
       if (!email) {
-        updateStatus("Enter email to receive the external search");
+        updateStatus("Enter your email first");
         notifyEmailInput.focus();
         return;
       }
 
-      window.open(DONATION_URL, "_blank", "noopener");
-
-      donationPending = true;
-      pendingSearchUrl = url;
-
-      updateStatus("Donation opened — click again to email the external search");
-
-      if (donationTimeout) clearTimeout(donationTimeout);
-      donationTimeout = setTimeout(resetDonationState, 120000);
-    }
-
-    function resetDonationState() {
-      donationPending = false;
-      pendingSearchUrl = null;
-      if (donationTimeout) {
-        clearTimeout(donationTimeout);
-        donationTimeout = null;
+      // Must donate before email can be sent
+      if (!hasDonated) {
+        window.open(DONATION_URL, "_blank");
+        hasDonated = true;
+        updateStatus("10p donation opened — click again to send email");
+        return;
       }
+
+      // Donation done → send email + open search
+      const subject = encodeURIComponent(`External Search – ${rawQuery}`);
+      const body = encodeURIComponent(
+        `External search\n\nQuery: ${rawQuery}\nSource: ${type.toUpperCase()}\nURL: ${url}\n\nDonation: ${DONATION_URL}`
+      );
+      window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_blank");
+      window.open(url, "_blank");
+      updateStatus("Email prepared and search opened");
     }
 
-    contextQuery.onkeydown = (e) => {
-      if (e.key === "Enter") openContext("x");
-    };
+    contextQuery.onkeydown = e => { if (e.key === "Enter") openContext("x"); };
   </script>
 </body>
 </html>
