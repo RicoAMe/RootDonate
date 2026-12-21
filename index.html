@@ -113,6 +113,15 @@
       line-height: 1.55;
     }
     .donate-link { color: var(--accent); text-decoration: none; font-weight: 500; }
+    #codeSection { display: none; }
+    #donateBtn {
+      background: rgba(255, 107, 107, 0.12);
+      border-color: var(--accent);
+      color: var(--accent);
+      font-weight: 500;
+      width: 100%;
+      margin: 0.8rem 0;
+    }
   </style>
 </head>
 <body>
@@ -141,8 +150,14 @@
     <div class="search-label">Search query</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign…">
 
-    <div class="search-label">Enter 4-digit code from email</div>
-    <input type="text" id="codeInput" placeholder="4-digit code" maxlength="4" inputmode="numeric">
+    <!-- Donate button unlocks the code section -->
+    <button id="donateBtn">Donate 10p to unhide email code</button>
+
+    <!-- Code section hidden until donation -->
+    <div id="codeSection">
+      <div class="search-label">Enter 4-digit code from email</div>
+      <input type="text" id="codeInput" placeholder="4-digit code" maxlength="4" inputmode="numeric">
+    </div>
 
     <div class="context-row">
       <button onclick="openContext('bbc')">BBC</button>
@@ -153,10 +168,10 @@
     </div>
 
     <div class="note">
-      <strong>To enter email code donate 10p.</strong><br>
-      1. Enter email + query, click a button → opens Monzo 10p + prepares code email to yourself.<br>
+      <strong>Donate 10p to unhide email code.</strong><br>
+      1. Enter email + query, click Donate 10p → opens Monzo + prepares code email to yourself.<br>
       2. Send the code email, then enter the 4-digit code.<br>
-      3. Click the same button again to send the external search email and open results.<br>
+      3. Click a search button to open results + send the external search email.<br>
       <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">Donate 10p (Monzo)</a>
     </div>
   </div>
@@ -173,12 +188,14 @@
     const contextQuery = document.getElementById("contextQuery");
     const notifyEmailInput = document.getElementById("notifyEmail");
     const codeInput = document.getElementById("codeInput");
+    const codeSection = document.getElementById("codeSection");
+    const donateBtn = document.getElementById("donateBtn");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
 
     let pendingCode = null;
     let pendingQuery = "";
-    let pendingType = "";
+    let unlocked = false;
 
     audio.volume = 0.6;
 
@@ -218,8 +235,47 @@
 
     volumeSlider.oninput = () => audio.volume = volumeSlider.value / 100;
 
-    function openContext(type) {
+    // Donate 10p unlocks the code section
+    donateBtn.onclick = () => {
+      const email = notifyEmailInput.value.trim();
       const rawQuery = contextQuery.value.trim() || "police scanner";
+
+      if (!email || !email.includes("@")) {
+        updateStatus("Enter a valid email first");
+        notifyEmailInput.focus();
+        return;
+      }
+
+      pendingCode = Math.floor(1000 + Math.random() * 9000).toString();
+      pendingQuery = rawQuery;
+
+      window.open(DONATION_URL, "_blank", "noopener");
+
+      const codeSubject = encodeURIComponent("Your External Search Code");
+      const codeBody = encodeURIComponent(
+        `Your code for the search "${rawQuery}" is: ${pendingCode}\n\n` +
+        `Enter this code in the scanner then click a search button.\n\n` +
+        `Donation: ${DONATION_URL}`
+      );
+      window.open(`mailto:${email}?subject=${codeSubject}&body=${codeBody}`, "_blank");
+
+      // Unhide code section after donation click
+      codeSection.style.display = "block";
+      unlocked = true;
+      donateBtn.textContent = "Code unlocked — enter it below";
+      donateBtn.disabled = true;
+      updateStatus("Code email prepared. Send it, then enter the 4-digit code.");
+      codeInput.value = "";
+      codeInput.focus();
+    };
+
+    function openContext(type) {
+      if (!unlocked || !pendingCode) {
+        updateStatus("Donate 10p first to unhide email code");
+        return;
+      }
+
+      const rawQuery = contextQuery.value.trim() || pendingQuery || "police scanner";
       const q = encodeURIComponent(rawQuery);
       const urls = {
         bbc: `https://www.bbc.co.uk/search?q=${q}`,
@@ -238,53 +294,28 @@
         return;
       }
 
-      // To enter email code donate 10p
-      if (!pendingCode) {
-        pendingCode = Math.floor(1000 + Math.random() * 9000).toString();
-        pendingQuery = rawQuery;
-        pendingType = type;
-
-        window.open(DONATION_URL, "_blank", "noopener");
-
-        const codeSubject = encodeURIComponent("Your External Search Code");
-        const codeBody = encodeURIComponent(
-          `Your code for the search "${rawQuery}" is: ${pendingCode}\n\n` +
-          `Enter this code in the scanner then click the same search button again.\n\n` +
-          `Donation: ${DONATION_URL}`
-        );
-        window.open(`mailto:${email}?subject=${codeSubject}&body=${codeBody}`, "_blank");
-
-        updateStatus("To enter email code donate 10p — send the prepared email, enter code, then click again");
-        codeInput.value = "";
-        codeInput.focus();
-        return;
-      }
-
-      // Verify code then send external search
       if (codeInput.value.trim() !== pendingCode) {
         updateStatus("Wrong code — check the email you prepared");
         codeInput.focus();
         return;
       }
 
-      const finalQuery = pendingQuery || rawQuery;
-      const finalType = pendingType || type;
-      const finalUrl = urls[finalType] || url;
-
-      const subject = encodeURIComponent(`External Search – ${finalQuery}`);
+      const subject = encodeURIComponent(`External Search – ${rawQuery}`);
       const body = encodeURIComponent(
-        `External search\n\nQuery: ${finalQuery}\nSource: ${finalType.toUpperCase()}\nURL: ${finalUrl}\n\nDonation: ${DONATION_URL}`
+        `External search\n\nQuery: ${rawQuery}\nSource: ${type.toUpperCase()}\nURL: ${url}\n\nDonation: ${DONATION_URL}`
       );
 
       window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_blank");
-      window.open(finalUrl, "_blank", "noopener");
+      window.open(url, "_blank", "noopener");
 
       updateStatus("External search email prepared + results opened");
 
       pendingCode = null;
-      pendingQuery = "";
-      pendingType = "";
+      unlocked = false;
       codeInput.value = "";
+      codeSection.style.display = "none";
+      donateBtn.disabled = false;
+      donateBtn.textContent = "Donate 10p to unhide email code";
     }
 
     contextQuery.onkeydown = e => { if (e.key === "Enter") openContext("x"); };
