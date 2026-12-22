@@ -159,13 +159,14 @@
       line-height: 1.55;
     }
 
-    .donate-link, #optionalDonate {
+    #optionalDonate {
+      background: transparent;
+      border: 1px dashed var(--accent);
       color: var(--accent);
-      text-decoration: none;
-      font-weight: 500;
+      width: 100%;
+      margin: 0.4rem 0 0.8rem;
+      font-size: 0.85rem;
     }
-
-    #codeSection { display: none; }
 
     #requestBtn {
       background: rgba(255, 107, 107, 0.12);
@@ -176,14 +177,7 @@
       margin: 0.4rem 0;
     }
 
-    #optionalDonate {
-      background: transparent;
-      border: 1px dashed var(--accent);
-      color: var(--accent);
-      width: 100%;
-      margin: 0.4rem 0 0.8rem;
-      font-size: 0.85rem;
-    }
+    #codeSection { display: none; }
   </style>
 </head>
 <body>
@@ -207,17 +201,17 @@
     </select>
     <input type="text" id="customUrl" placeholder="Paste direct stream URL and press Enter" aria-label="Custom stream URL">
 
-    <div class="search-label">Your email (for code + search)</div>
-    <input type="email" id="notifyEmail" placeholder="Enter your email" required aria-label="Email">
+    <div class="search-label">Your email (optional)</div>
+    <input type="email" id="notifyEmail" placeholder="Enter your email" aria-label="Email">
 
     <div class="search-label">Search query</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign…" aria-label="Search query">
 
-    <button id="requestBtn" type="button">Request email code to unlock searches</button>
+    <button id="requestBtn" type="button">Request code to unlock searches</button>
     <button id="optionalDonate" type="button">Donate 10p (optional)</button>
 
     <div id="codeSection">
-      <div class="search-label">Enter 4-digit code from email</div>
+      <div class="search-label">Enter 4-digit code</div>
       <input type="text" id="codeInput" placeholder="4-digit code" maxlength="4" inputmode="numeric" aria-label="4-digit code">
     </div>
 
@@ -230,9 +224,9 @@
     </div>
 
     <div class="note">
-      <strong>Request code to unlock searches.</strong><br>
-      1. Enter email + query → click “Request email code”.<br>
-      2. Enter the 4-digit code from your email.<br>
+      <strong>Frontend-only demo.</strong><br>
+      1. Click “Request code” (code appears in status).<br>
+      2. Enter the 4-digit code shown.<br>
       3. Click a search button to open results.<br>
       Donation is completely optional.
     </div>
@@ -255,10 +249,8 @@
     const optionalDonate = document.getElementById("optionalDonate");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
-    // Change this to your real backend URL
-    const API = "https://YOUR-BACKEND-URL.com";
 
-    let pendingQuery = "";
+    let generatedCode = "";
     let unlocked = false;
 
     audio.volume = 0.6;
@@ -306,53 +298,53 @@
       audio.volume = volumeSlider.value / 100;
     };
 
-    // Optional donation button
     optionalDonate.onclick = () => {
       window.open(DONATION_URL, "_blank", "noopener");
     };
 
-    // Request code (no forced donation)
-    requestBtn.onclick = async () => {
+    // Generate code on the client (no backend)
+    requestBtn.onclick = () => {
       const email = notifyEmailInput.value.trim();
       const rawQuery = contextQuery.value.trim() || "police scanner";
 
-      if (!email || !email.includes("@")) {
-        updateStatus("Enter a valid email first");
+      // Optional email check (can be removed if you want)
+      if (email && !email.includes("@")) {
+        updateStatus("Enter a valid email or leave blank");
         notifyEmailInput.focus();
         return;
       }
 
-      updateStatus("Sending code…");
+      // Generate random 4-digit code
+      generatedCode = Math.floor(1000 + Math.random() * 9000).toString();
+      unlocked = false;
 
-      try {
-        const res = await fetch(`${API}/api/request-code`, {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({ email, query: rawQuery })
-        });
-        const data = await res.json();
-        if (!res.ok) throw new Error(data.error || "Failed to send code");
+      codeSection.style.display = "block";
+      codeInput.value = "";
+      codeInput.focus();
 
-        pendingQuery = rawQuery;
-        unlocked = true;
-        codeSection.style.display = "block";
-        requestBtn.textContent = "Code sent — enter it below";
-        requestBtn.disabled = true;
-        updateStatus("Code emailed. Enter the 4-digit code.");
-        codeInput.value = "";
-        codeInput.focus();
-      } catch (err) {
-        updateStatus("Could not send code: " + err.message);
-      }
+      requestBtn.disabled = true;
+      requestBtn.textContent = "Code generated";
+
+      updateStatus(`Your code: ${generatedCode}`);
     };
 
     function openContext(type) {
-      if (!unlocked) {
-        updateStatus("Request a code first to unlock");
+      const rawQuery = contextQuery.value.trim() || "police scanner";
+      const entered = codeInput.value.trim();
+
+      if (!generatedCode) {
+        updateStatus("Request a code first");
         return;
       }
 
-      const rawQuery = contextQuery.value.trim() || pendingQuery || "police scanner";
+      if (entered !== generatedCode) {
+        updateStatus("Incorrect code");
+        codeInput.focus();
+        return;
+      }
+
+      unlocked = true;
+
       const q = encodeURIComponent(rawQuery);
       const urls = {
         bbc: `https://www.bbc.co.uk/search?q=${q}`,
@@ -364,34 +356,16 @@
       const url = urls[type];
       if (!url) return;
 
-      const email = notifyEmailInput.value.trim();
-      if (!email || !email.includes("@")) {
-        updateStatus("Enter a valid email first");
-        notifyEmailInput.focus();
-        return;
-      }
-
-      if (codeInput.value.trim().length !== 4) {
-        updateStatus("Enter the 4-digit code from your email");
-        codeInput.focus();
-        return;
-      }
-
-      fetch(`${API}/api/notify-search`, {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ email, query: rawQuery, type, url })
-      }).catch(() => {});
-
       window.open(url, "_blank", "noopener");
       updateStatus("Results opened");
 
       // Reset
+      generatedCode = "";
       unlocked = false;
       codeInput.value = "";
       codeSection.style.display = "none";
       requestBtn.disabled = false;
-      requestBtn.textContent = "Request email code to unlock searches";
+      requestBtn.textContent = "Request code to unlock searches";
     }
 
     document.querySelectorAll(".context-row button").forEach((btn) => {
