@@ -15,11 +15,7 @@
       --border: rgba(255, 107, 107, 0.18);
     }
 
-    * {
-      box-sizing: border-box;
-      margin: 0;
-      padding: 0;
-    }
+    * { box-sizing: border-box; margin: 0; padding: 0; }
 
     body {
       min-height: 100vh;
@@ -45,19 +41,15 @@
     }
 
     body::before {
-      width: 420px;
-      height: 420px;
+      width: 420px; height: 420px;
       background: radial-gradient(circle, #ff6b6b 0%, transparent 70%);
-      top: -120px;
-      left: -100px;
+      top: -120px; left: -100px;
     }
 
     body::after {
-      width: 380px;
-      height: 380px;
+      width: 380px; height: 380px;
       background: radial-gradient(circle, #4ade80 0%, transparent 70%);
-      bottom: -100px;
-      right: -80px;
+      bottom: -100px; right: -80px;
     }
 
     .panel {
@@ -80,11 +72,7 @@
       margin-bottom: 0.9rem;
     }
 
-    h1 {
-      font-size: 1.45rem;
-      font-weight: 500;
-      margin-bottom: 0.5rem;
-    }
+    h1 { font-size: 1.45rem; font-weight: 500; margin-bottom: 0.5rem; }
 
     .status {
       color: var(--accent);
@@ -113,21 +101,9 @@
       transition: all 0.2s;
     }
 
-    button:hover {
-      border-color: #444;
-      transform: translateY(-1px);
-    }
-
-    button.active {
-      border-color: var(--on);
-      color: var(--on);
-      background: rgba(74, 222, 128, 0.08);
-    }
-
-    button:disabled {
-      opacity: 0.5;
-      cursor: not-allowed;
-    }
+    button:hover { border-color: #444; transform: translateY(-1px); }
+    button.active { border-color: var(--on); color: var(--on); background: rgba(74, 222, 128, 0.08); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
 
     .volume-wrap {
       display: flex;
@@ -137,14 +113,9 @@
       color: var(--muted);
     }
 
-    input[type="range"] {
-      width: 110px;
-      accent-color: var(--accent);
-    }
+    input[type="range"] { width: 110px; accent-color: var(--accent); }
 
-    select,
-    input[type="text"],
-    input[type="email"] {
+    select, input[type="text"], input[type="email"] {
       background: rgba(17, 17, 22, 0.85);
       border: 1px solid #2a2a32;
       color: var(--text);
@@ -156,10 +127,7 @@
       outline: none;
     }
 
-    select:focus,
-    input:focus {
-      border-color: var(--accent);
-    }
+    select:focus, input:focus { border-color: var(--accent); }
 
     .search-label {
       font-size: 0.68rem;
@@ -191,23 +159,30 @@
       line-height: 1.55;
     }
 
-    .donate-link {
+    .donate-link, #optionalDonate {
       color: var(--accent);
       text-decoration: none;
       font-weight: 500;
     }
 
-    #codeSection {
-      display: none;
-    }
+    #codeSection { display: none; }
 
-    #donateBtn {
+    #requestBtn {
       background: rgba(255, 107, 107, 0.12);
       border-color: var(--accent);
       color: var(--accent);
       font-weight: 500;
       width: 100%;
-      margin: 0.8rem 0;
+      margin: 0.4rem 0;
+    }
+
+    #optionalDonate {
+      background: transparent;
+      border: 1px dashed var(--accent);
+      color: var(--accent);
+      width: 100%;
+      margin: 0.4rem 0 0.8rem;
+      font-size: 0.85rem;
     }
   </style>
 </head>
@@ -238,7 +213,8 @@
     <div class="search-label">Search query</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign…" aria-label="Search query">
 
-    <button id="donateBtn" type="button">Donate 10p to unhide email code</button>
+    <button id="requestBtn" type="button">Request email code to unlock searches</button>
+    <button id="optionalDonate" type="button">Donate 10p (optional)</button>
 
     <div id="codeSection">
       <div class="search-label">Enter 4-digit code from email</div>
@@ -254,11 +230,11 @@
     </div>
 
     <div class="note">
-      <strong>Donate 10p to unhide email code.</strong><br>
-      1. Enter email + query, click Donate 10p → opens Monzo + sends code email.<br>
+      <strong>Request code to unlock searches.</strong><br>
+      1. Enter email + query → click “Request email code”.<br>
       2. Enter the 4-digit code from your email.<br>
       3. Click a search button to open results.<br>
-      <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">Donate 10p (Monzo)</a>
+      Donation is completely optional.
     </div>
   </div>
 
@@ -275,11 +251,12 @@
     const notifyEmailInput = document.getElementById("notifyEmail");
     const codeInput = document.getElementById("codeInput");
     const codeSection = document.getElementById("codeSection");
-    const donateBtn = document.getElementById("donateBtn");
+    const requestBtn = document.getElementById("requestBtn");
+    const optionalDonate = document.getElementById("optionalDonate");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
-    // Change this to your deployed backend URL (no trailing slash)
-    const API = "https://monzo.com";
+    // Change this to your real backend URL
+    const API = "https://YOUR-BACKEND-URL.com";
 
     let pendingQuery = "";
     let unlocked = false;
@@ -313,11 +290,8 @@
 
     playBtn.onclick = () => {
       if (audio.paused) {
-        if (audio.src) {
-          audio.play();
-        } else {
-          play(stationSelect.value);
-        }
+        if (audio.src) audio.play();
+        else play(stationSelect.value);
         playBtn.textContent = "PAUSE";
         playBtn.classList.add("active");
       } else {
@@ -332,7 +306,13 @@
       audio.volume = volumeSlider.value / 100;
     };
 
-    donateBtn.onclick = async () => {
+    // Optional donation button
+    optionalDonate.onclick = () => {
+      window.open(DONATION_URL, "_blank", "noopener");
+    };
+
+    // Request code (no forced donation)
+    requestBtn.onclick = async () => {
       const email = notifyEmailInput.value.trim();
       const rawQuery = contextQuery.value.trim() || "police scanner";
 
@@ -356,13 +336,11 @@
         pendingQuery = rawQuery;
         unlocked = true;
         codeSection.style.display = "block";
-        donateBtn.textContent = "Code sent — enter it below";
-        donateBtn.disabled = true;
+        requestBtn.textContent = "Code sent — enter it below";
+        requestBtn.disabled = true;
         updateStatus("Code emailed. Enter the 4-digit code.");
         codeInput.value = "";
         codeInput.focus();
-
-        window.open(DONATION_URL, "_blank", "noopener");
       } catch (err) {
         updateStatus("Could not send code: " + err.message);
       }
@@ -370,7 +348,7 @@
 
     function openContext(type) {
       if (!unlocked) {
-        updateStatus("Donate 10p first to unlock");
+        updateStatus("Request a code first to unlock");
         return;
       }
 
@@ -399,7 +377,6 @@
         return;
       }
 
-      // Optional notify
       fetch(`${API}/api/notify-search`, {
         method: "POST",
         headers: { "Content-Type": "application/json" },
@@ -413,8 +390,8 @@
       unlocked = false;
       codeInput.value = "";
       codeSection.style.display = "none";
-      donateBtn.disabled = false;
-      donateBtn.textContent = "Donate 10p to unhide email code";
+      requestBtn.disabled = false;
+      requestBtn.textContent = "Request email code to unlock searches";
     }
 
     document.querySelectorAll(".context-row button").forEach((btn) => {
