@@ -14,7 +14,13 @@
       --muted: #6b7280;
       --border: rgba(255, 107, 107, 0.18);
     }
-    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
     body {
       min-height: 100vh;
       background: var(--bg);
@@ -26,7 +32,9 @@
       padding: 1rem;
       position: relative;
     }
-    body::before, body::after {
+
+    body::before,
+    body::after {
       content: "";
       position: absolute;
       border-radius: 50%;
@@ -35,18 +43,26 @@
       z-index: 0;
       pointer-events: none;
     }
+
     body::before {
-      width: 420px; height: 420px;
+      width: 420px;
+      height: 420px;
       background: radial-gradient(circle, #ff6b6b 0%, transparent 70%);
-      top: -120px; left: -100px;
+      top: -120px;
+      left: -100px;
     }
+
     body::after {
-      width: 380px; height: 380px;
+      width: 380px;
+      height: 380px;
       background: radial-gradient(circle, #4ade80 0%, transparent 70%);
-      bottom: -100px; right: -80px;
+      bottom: -100px;
+      right: -80px;
     }
+
     .panel {
-      position: relative; z-index: 1;
+      position: relative;
+      z-index: 1;
       width: min(420px, 100%);
       background: var(--panel);
       backdrop-filter: blur(16px);
@@ -54,14 +70,40 @@
       border-radius: 20px;
       padding: 2rem 1.6rem;
       text-align: center;
-      box-shadow: 0 20px 50px rgba(0,0,0,0.4);
+      box-shadow: 0 20px 50px rgba(0, 0, 0, 0.4);
     }
-    .always { font-size: 0.68rem; letter-spacing: 0.18em; color: var(--on); margin-bottom: 0.9rem; }
-    h1 { font-size: 1.45rem; font-weight: 500; margin-bottom: 0.5rem; }
-    .status { color: var(--accent); font-size: 0.92rem; margin-bottom: 1.4rem; min-height: 1.2em; }
-    .controls { display: flex; gap: 0.9rem; justify-content: center; align-items: center; flex-wrap: wrap; margin: 1.1rem 0; }
+
+    .always {
+      font-size: 0.68rem;
+      letter-spacing: 0.18em;
+      color: var(--on);
+      margin-bottom: 0.9rem;
+    }
+
+    h1 {
+      font-size: 1.45rem;
+      font-weight: 500;
+      margin-bottom: 0.5rem;
+    }
+
+    .status {
+      color: var(--accent);
+      font-size: 0.92rem;
+      margin-bottom: 1.4rem;
+      min-height: 1.2em;
+    }
+
+    .controls {
+      display: flex;
+      gap: 0.9rem;
+      justify-content: center;
+      align-items: center;
+      flex-wrap: wrap;
+      margin: 1.1rem 0;
+    }
+
     button {
-      background: rgba(17,17,22,0.8);
+      background: rgba(17, 17, 22, 0.8);
       border: 1px solid #2a2a32;
       color: var(--text);
       padding: 0.65rem 1.2rem;
@@ -70,13 +112,40 @@
       font-size: 0.9rem;
       transition: all 0.2s;
     }
-    button:hover { border-color: #444; transform: translateY(-1px); }
-    button.active { border-color: var(--on); color: var(--on); background: rgba(74,222,128,0.08); }
-    button:disabled { opacity: 0.5; cursor: not-allowed; }
-    .volume-wrap { display: flex; align-items: center; gap: 0.55rem; font-size: 0.78rem; color: var(--muted); }
-    input[type="range"] { width: 110px; accent-color: var(--accent); }
-    select, input[type="text"], input[type="email"] {
-      background: rgba(17,17,22,0.85);
+
+    button:hover {
+      border-color: #444;
+      transform: translateY(-1px);
+    }
+
+    button.active {
+      border-color: var(--on);
+      color: var(--on);
+      background: rgba(74, 222, 128, 0.08);
+    }
+
+    button:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+
+    .volume-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.55rem;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    input[type="range"] {
+      width: 110px;
+      accent-color: var(--accent);
+    }
+
+    select,
+    input[type="text"],
+    input[type="email"] {
+      background: rgba(17, 17, 22, 0.85);
       border: 1px solid #2a2a32;
       color: var(--text);
       padding: 0.55rem 0.7rem;
@@ -86,7 +155,12 @@
       margin: 0.45rem 0;
       outline: none;
     }
-    select:focus, input:focus { border-color: var(--accent); }
+
+    select:focus,
+    input:focus {
+      border-color: var(--accent);
+    }
+
     .search-label {
       font-size: 0.68rem;
       letter-spacing: 0.12em;
@@ -94,6 +168,7 @@
       margin: 1.3rem 0 0.45rem;
       text-transform: uppercase;
     }
+
     .context-row {
       display: flex;
       gap: 0.45rem;
@@ -101,20 +176,31 @@
       justify-content: center;
       margin: 0.7rem 0 1.1rem;
     }
+
     .context-row button {
       padding: 0.5rem 0.7rem;
       font-size: 0.72rem;
       flex: 1;
       min-width: 62px;
     }
+
     .note {
       margin-top: 1.2rem;
       font-size: 0.65rem;
       color: #4b5563;
       line-height: 1.55;
     }
-    .donate-link { color: var(--accent); text-decoration: none; font-weight: 500; }
-    #codeSection { display: none; }
+
+    .donate-link {
+      color: var(--accent);
+      text-decoration: none;
+      font-weight: 500;
+    }
+
+    #codeSection {
+      display: none;
+    }
+
     #donateBtn {
       background: rgba(255, 107, 107, 0.12);
       border-color: var(--accent);
@@ -134,36 +220,37 @@
     <div class="controls">
       <button id="playBtn">PLAY</button>
       <div class="volume-wrap">
-        VOL <input type="range" id="volume" min="0" max="100" value="60">
+        <label for="volume">VOL</label>
+        <input type="range" id="volume" min="0" max="100" value="60" aria-label="Volume">
       </div>
     </div>
 
-    <select id="stationSelect">
+    <select id="stationSelect" aria-label="Station select">
       <option value="https://ice5.somafm.com/scanner-128-mp3">SomaFM SF Police/Fire Scanner (US)</option>
       <option value="https://ice6.somafm.com/scanner-128-mp3">SomaFM SF Scanner (Alt)</option>
       <option value="">Custom URL below</option>
     </select>
-    <input type="text" id="customUrl" placeholder="Paste direct stream URL and press Enter">
+    <input type="text" id="customUrl" placeholder="Paste direct stream URL and press Enter" aria-label="Custom stream URL">
 
     <div class="search-label">Your email (for code + search)</div>
-    <input type="email" id="notifyEmail" placeholder="Enter your email" required>
+    <input type="email" id="notifyEmail" placeholder="Enter your email" required aria-label="Email">
 
     <div class="search-label">Search query</div>
-    <input type="text" id="contextQuery" placeholder="Location, incident, call sign…">
+    <input type="text" id="contextQuery" placeholder="Location, incident, call sign…" aria-label="Search query">
 
-    <button id="donateBtn">Donate 10p to unhide email code</button>
+    <button id="donateBtn" type="button">Donate 10p to unhide email code</button>
 
     <div id="codeSection">
       <div class="search-label">Enter 4-digit code from email</div>
-      <input type="text" id="codeInput" placeholder="4-digit code" maxlength="4" inputmode="numeric">
+      <input type="text" id="codeInput" placeholder="4-digit code" maxlength="4" inputmode="numeric" aria-label="4-digit code">
     </div>
 
     <div class="context-row">
-      <button onclick="openContext('bbc')">BBC</button>
-      <button onclick="openContext('wiki')">Wikipedia</button>
-      <button onclick="openContext('x')">X</button>
-      <button onclick="openContext('yt')">YouTube</button>
-      <button onclick="openContext('news')">News</button>
+      <button type="button" data-type="bbc">BBC</button>
+      <button type="button" data-type="wiki">Wikipedia</button>
+      <button type="button" data-type="x">X</button>
+      <button type="button" data-type="yt">YouTube</button>
+      <button type="button" data-type="news">News</button>
     </div>
 
     <div class="note">
@@ -191,14 +278,17 @@
     const donateBtn = document.getElementById("donateBtn");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
-    const API = "https://buy.stripe.com/6oUfZg3PndyCbEPc4nbV600"; // ← change to your deployed backend URL
+    // Change this to your real deployed backend URL
+    const API = "https://buy.stripe.com/6oUfZg3PndyCbEPc4nbV600";
 
     let pendingQuery = "";
     let unlocked = false;
 
     audio.volume = 0.6;
 
-    function updateStatus(text) { statusEl.textContent = text; }
+    function updateStatus(text) {
+      statusEl.textContent = text;
+    }
 
     function play(url, name) {
       if (!url) return;
@@ -215,13 +305,19 @@
       if (opt.value) play(opt.value, opt.text);
     };
 
-    customUrl.onkeydown = e => {
-      if (e.key === "Enter" && customUrl.value.trim()) play(customUrl.value.trim(), "Custom");
+    customUrl.onkeydown = (e) => {
+      if (e.key === "Enter" && customUrl.value.trim()) {
+        play(customUrl.value.trim(), "Custom");
+      }
     };
 
     playBtn.onclick = () => {
       if (audio.paused) {
-        audio.src ? audio.play() : play(stationSelect.value);
+        if (audio.src) {
+          audio.play();
+        } else {
+          play(stationSelect.value);
+        }
         playBtn.textContent = "PAUSE";
         playBtn.classList.add("active");
       } else {
@@ -232,7 +328,9 @@
       }
     };
 
-    volumeSlider.oninput = () => audio.volume = volumeSlider.value / 100;
+    volumeSlider.oninput = () => {
+      audio.volume = volumeSlider.value / 100;
+    };
 
     donateBtn.onclick = async () => {
       const email = notifyEmailInput.value.trim();
@@ -319,7 +417,14 @@
       donateBtn.textContent = "Donate 10p to unhide email code";
     }
 
-    contextQuery.onkeydown = e => { if (e.key === "Enter") openContext("x"); };
+    // Attach context buttons via data attributes (cleaner than inline onclick)
+    document.querySelectorAll(".context-row button").forEach((btn) => {
+      btn.onclick = () => openContext(btn.dataset.type);
+    });
+
+    contextQuery.onkeydown = (e) => {
+      if (e.key === "Enter") openContext("x");
+    };
   </script>
 </body>
 </html>
