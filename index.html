@@ -72,6 +72,7 @@
     }
     button:hover { border-color: #444; transform: translateY(-1px); }
     button.active { border-color: var(--on); color: var(--on); background: rgba(74,222,128,0.08); }
+    button:disabled { opacity: 0.5; cursor: not-allowed; }
     .volume-wrap { display: flex; align-items: center; gap: 0.55rem; font-size: 0.78rem; color: var(--muted); }
     input[type="range"] { width: 110px; accent-color: var(--accent); }
     select, input[type="text"], input[type="email"] {
@@ -150,10 +151,8 @@
     <div class="search-label">Search query</div>
     <input type="text" id="contextQuery" placeholder="Location, incident, call sign…">
 
-    <!-- Donate button unlocks the code section -->
     <button id="donateBtn">Donate 10p to unhide email code</button>
 
-    <!-- Code section hidden until donation -->
     <div id="codeSection">
       <div class="search-label">Enter 4-digit code from email</div>
       <input type="text" id="codeInput" placeholder="4-digit code" maxlength="4" inputmode="numeric">
@@ -169,9 +168,9 @@
 
     <div class="note">
       <strong>Donate 10p to unhide email code.</strong><br>
-      1. Enter email + query, click Donate 10p → opens Monzo + prepares code email to yourself.<br>
-      2. Send the code email, then enter the 4-digit code.<br>
-      3. Click a search button to open results + send the external search email.<br>
+      1. Enter email + query, click Donate 10p → opens Monzo + sends code email.<br>
+      2. Enter the 4-digit code from your email.<br>
+      3. Click a search button to open results.<br>
       <a class="donate-link" href="https://monzo.me/iandreme/0.10?d=External%20search%20donation" target="_blank" rel="noopener">Donate 10p (Monzo)</a>
     </div>
   </div>
@@ -192,8 +191,8 @@
     const donateBtn = document.getElementById("donateBtn");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
+    const API = "http://localhost:3000"; // ← change to your deployed backend URL
 
-    let pendingCode = null;
     let pendingQuery = "";
     let unlocked = false;
 
@@ -235,8 +234,7 @@
 
     volumeSlider.oninput = () => audio.volume = volumeSlider.value / 100;
 
-    // Donate 10p unlocks the code section
-    donateBtn.onclick = () => {
+    donateBtn.onclick = async () => {
       const email = notifyEmailInput.value.trim();
       const rawQuery = contextQuery.value.trim() || "police scanner";
 
@@ -246,32 +244,35 @@
         return;
       }
 
-      pendingCode = Math.floor(1000 + Math.random() * 9000).toString();
-      pendingQuery = rawQuery;
+      updateStatus("Sending code…");
 
-      window.open(DONATION_URL, "_blank", "noopener");
+      try {
+        const res = await fetch(`${API}/api/request-code`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ email, query: rawQuery })
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || "Failed to send code");
 
-      const codeSubject = encodeURIComponent("Your External Search Code");
-      const codeBody = encodeURIComponent(
-        `Your code for the search "${rawQuery}" is: ${pendingCode}\n\n` +
-        `Enter this code in the scanner then click a search button.\n\n` +
-        `Donation: ${DONATION_URL}`
-      );
-      window.open(`mailto:${email}?subject=${codeSubject}&body=${codeBody}`, "_blank");
+        pendingQuery = rawQuery;
+        unlocked = true;
+        codeSection.style.display = "block";
+        donateBtn.textContent = "Code sent — enter it below";
+        donateBtn.disabled = true;
+        updateStatus("Code emailed. Enter the 4-digit code.");
+        codeInput.value = "";
+        codeInput.focus();
 
-      // Unhide code section after donation click
-      codeSection.style.display = "block";
-      unlocked = true;
-      donateBtn.textContent = "Code unlocked — enter it below";
-      donateBtn.disabled = true;
-      updateStatus("Code email prepared. Send it, then enter the 4-digit code.");
-      codeInput.value = "";
-      codeInput.focus();
+        window.open(DONATION_URL, "_blank", "noopener");
+      } catch (err) {
+        updateStatus("Could not send code: " + err.message);
+      }
     };
 
     function openContext(type) {
-      if (!unlocked || !pendingCode) {
-        updateStatus("Donate 10p first to unhide email code");
+      if (!unlocked) {
+        updateStatus("Donate 10p first to unlock");
         return;
       }
 
@@ -294,23 +295,23 @@
         return;
       }
 
-      if (codeInput.value.trim() !== pendingCode) {
-        updateStatus("Wrong code — check the email you prepared");
+      if (codeInput.value.trim().length !== 4) {
+        updateStatus("Enter the 4-digit code from your email");
         codeInput.focus();
         return;
       }
 
-      const subject = encodeURIComponent(`External Search – ${rawQuery}`);
-      const body = encodeURIComponent(
-        `External search\n\nQuery: ${rawQuery}\nSource: ${type.toUpperCase()}\nURL: ${url}\n\nDonation: ${DONATION_URL}`
-      );
+      // Optional notify
+      fetch(`${API}/api/notify-search`, {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ email, query: rawQuery, type, url })
+      }).catch(() => {});
 
-      window.open(`mailto:${email}?subject=${subject}&body=${body}`, "_blank");
       window.open(url, "_blank", "noopener");
+      updateStatus("Results opened");
 
-      updateStatus("External search email prepared + results opened");
-
-      pendingCode = null;
+      // Reset
       unlocked = false;
       codeInput.value = "";
       codeSection.style.display = "none";
