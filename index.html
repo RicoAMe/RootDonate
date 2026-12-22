@@ -278,8 +278,8 @@
     const donateBtn = document.getElementById("donateBtn");
 
     const DONATION_URL = "https://monzo.me/iandreme/0.10?d=External%20search%20donation";
-    // Change this to your real deployed backend URL
-    const API = "https://api.monzo.com";
+    // Change this to your deployed backend URL (no trailing slash)
+    const API = "https://monzo.com";
 
     let pendingQuery = "";
     let unlocked = false;
@@ -417,7 +417,6 @@
       donateBtn.textContent = "Donate 10p to unhide email code";
     }
 
-    // Attach context buttons via data attributes (cleaner than inline onclick)
     document.querySelectorAll(".context-row button").forEach((btn) => {
       btn.onclick = () => openContext(btn.dataset.type);
     });
