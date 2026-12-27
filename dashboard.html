@@ -27,7 +27,7 @@
       transition: background 0.15s;
     }
     .icon:hover { background: rgba(255,255,255,0.08); }
-    .icon img, .icon .emoji { font-size: 32px; display: block; margin: 0 auto 4px; }
+    .icon .emoji { font-size: 32px; display: block; margin: 0 auto 4px; }
     .icon span { font-size: 12px; text-shadow: 0 1px 2px #000; }
 
     /* Windows */
@@ -142,19 +142,6 @@
       font-weight: 600;
     }
     .chat-input button:disabled { opacity: 0.6; }
-
-    .tool-card {
-      background: #1e293b;
-      border: 1px solid #334155;
-      border-radius: 10px;
-      padding: 14px;
-      margin-bottom: 10px;
-      cursor: pointer;
-      transition: all 0.15s;
-    }
-    .tool-card:hover { border-color: #38bdf8; transform: translateY(-1px); }
-    .tool-card h4 { color: #38bdf8; margin-bottom: 4px; }
-    .tool-card p { color: #94a3b8; font-size: 13px; }
   </style>
 </head>
 <body>
@@ -164,23 +151,11 @@
       <div class="emoji">🤖</div>
       <span>AI Assistant</span>
     </div>
-    <div class="icon" style="top: 140px; left: 40px;" onclick="openWindow('tools')">
-      <div class="emoji">🛠️</div>
-      <span>AI Tools</span>
-    </div>
-    <div class="icon" style="top: 240px; left: 40px;" onclick="openWindow('focus')">
-      <div class="emoji">💡</div>
-      <span>Daily Focus</span>
-    </div>
-    <div class="icon" style="top: 340px; left: 40px;" onclick="openWindow('settings')">
-      <div class="emoji">⚙️</div>
-      <span>Settings</span>
-    </div>
   </div>
 
   <!-- Taskbar -->
   <div class="taskbar">
-    <button class="start-btn" onclick="toggleStartMenu()">⊞</button>
+    <button class="start-btn" onclick="openWindow('ai')">⊞</button>
     <div class="taskbar-apps" id="taskbarApps"></div>
     <div class="user-area">
       <span id="userName">Loading...</span>
@@ -206,14 +181,6 @@
     };
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
-
-    const tips = [
-      "Build a simple state machine for enemy AI today.",
-      "Try generating procedural content with noise + AI rules.",
-      "Experiment with basic behavior trees for smarter NPCs.",
-      "Use AI to create dynamic difficulty adjustment.",
-      "Prototype a utility-based AI decision system."
-    ];
 
     let windows = {};
     let zIndex = 100;
@@ -242,47 +209,21 @@
       const win = document.createElement('div');
       win.className = 'window';
       win.id = `win-${type}`;
-      win.style.width = type === 'ai' ? '520px' : '420px';
-      win.style.height = type === 'ai' ? '560px' : '380px';
+      win.style.width = '520px';
+      win.style.height = '560px';
       win.style.left = (120 + Object.keys(windows).length * 40) + 'px';
       win.style.top = (80 + Object.keys(windows).length * 30) + 'px';
       win.style.zIndex = ++zIndex;
 
-      let title = '', content = '';
-
-      if (type === 'ai') {
-        title = 'AI Assistant';
-        content = `
-          <div class="chat-messages">
-            <div id="chatMessages"></div>
-            <div class="chat-input">
-              <input type="text" id="chatInput" placeholder="Ask about AI game development...">
-              <button id="sendBtn">Send</button>
-            </div>
-          </div>`;
-      } else if (type === 'tools') {
-        title = 'AI Tools';
-        content = `
-          <div class="tool-card" onclick="focusChat('Generate a simple enemy AI behavior in JavaScript')">
-            <h4>Code Generator</h4><p>Generate game AI snippets</p>
+      const title = 'AI Assistant';
+      const content = `
+        <div class="chat-messages">
+          <div id="chatMessages"></div>
+          <div class="chat-input">
+            <input type="text" id="chatInput" placeholder="Ask about AI game development...">
+            <button id="sendBtn">Send</button>
           </div>
-          <div class="tool-card" onclick="focusChat('Give me 5 ideas for AI-powered game mechanics')">
-            <h4>Idea Generator</h4><p>Brainstorm AI game features</p>
-          </div>
-          <div class="tool-card" onclick="focusChat('Explain pathfinding for beginners')">
-            <h4>Explain Concept</h4><p>Break down AI techniques</p>
-          </div>
-          <div class="tool-card" onclick="focusChat('Create a behavior tree example for an NPC')">
-            <h4>Behavior Tree</h4><p>NPC decision systems</p>
-          </div>`;
-      } else if (type === 'focus') {
-        title = 'Today’s AI Focus';
-        const tip = tips[Math.floor(Math.random() * tips.length)];
-        content = `<h3 style="margin-bottom:12px;">Welcome back!</h3><p>${tip}</p>`;
-      } else if (type === 'settings') {
-        title = 'Settings';
-        content = `<p>AI Gaming OS v1.0</p><p style="margin-top:12px;color:#94a3b8;">More settings coming soon.</p>`;
-      }
+        </div>`;
 
       win.innerHTML = `
         <div class="window-header">
@@ -343,7 +284,7 @@
       Object.keys(windows).forEach(type => {
         const btn = document.createElement('div');
         btn.className = 'task-app';
-        btn.textContent = type === 'ai' ? '🤖 AI' : type === 'tools' ? '🛠️ Tools' : type === 'focus' ? '💡 Focus' : '⚙️ Settings';
+        btn.textContent = '🤖 AI';
         btn.onclick = () => focusWindow(type);
         bar.appendChild(btn);
       });
@@ -411,22 +352,6 @@
       btn.onclick = send;
       input.onkeypress = e => { if (e.key === 'Enter') send(); };
       renderHistory();
-    }
-
-    function focusChat(prompt) {
-      openWindow('ai');
-      setTimeout(() => {
-        const input = document.getElementById('chatInput');
-        if (input) {
-          input.value = prompt;
-          input.focus();
-        }
-      }, 50);
-    }
-
-    function toggleStartMenu() {
-      // Simple placeholder – could expand later
-      openWindow('tools');
     }
   </script>
 </body>
