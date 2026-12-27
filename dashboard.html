@@ -8,255 +8,191 @@
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
       font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, sans-serif;
-      background: #0f172a;
+      background: #0a0e1a url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1920') center/cover no-repeat fixed;
       color: #e2e8f0;
-      min-height: 100vh;
-      display: flex;
+      height: 100vh;
+      overflow: hidden;
+      user-select: none;
     }
-    .sidebar {
-      width: 220px;
-      background: #1e293b;
-      border-right: 1px solid #334155;
-      padding: 1.25rem 1rem;
-      display: flex;
-      flex-direction: column;
-      gap: 0.5rem;
-    }
-    .sidebar h2 {
-      font-size: 1.05rem;
-      color: #38bdf8;
-      margin-bottom: 1rem;
-      font-weight: 600;
-    }
-    .sidebar a, .sidebar button {
-      display: block;
-      padding: 0.7rem 1rem;
-      border-radius: 8px;
-      text-decoration: none;
-      color: #cbd5e1;
-      background: transparent;
-      border: 1px solid transparent;
-      text-align: left;
+    .desktop { position: relative; width: 100%; height: calc(100vh - 48px); }
+
+    /* Desktop Icons */
+    .icon {
+      position: absolute;
+      width: 80px;
+      text-align: center;
       cursor: pointer;
-      font-size: 0.92rem;
-      transition: all 0.2s;
+      padding: 8px;
+      border-radius: 8px;
+      transition: background 0.15s;
     }
-    .sidebar a:hover, .sidebar button:hover {
-      background: #334155;
-    }
-    .sidebar .active {
-      background: #3b82f6;
-      color: white;
-    }
-    .main-content {
-      flex: 1;
+    .icon:hover { background: rgba(255,255,255,0.08); }
+    .icon img, .icon .emoji { font-size: 32px; display: block; margin: 0 auto 4px; }
+    .icon span { font-size: 12px; text-shadow: 0 1px 2px #000; }
+
+    /* Windows */
+    .window {
+      position: absolute;
+      background: rgba(15, 23, 42, 0.92);
+      backdrop-filter: blur(16px);
+      border: 1px solid rgba(51, 65, 85, 0.8);
+      border-radius: 12px;
+      box-shadow: 0 20px 40px rgba(0,0,0,0.5);
       display: flex;
       flex-direction: column;
+      min-width: 320px;
+      min-height: 200px;
+      overflow: hidden;
     }
-    header {
-      background: #1e293b;
-      padding: 1rem 1.75rem;
+    .window-header {
+      background: rgba(30, 41, 59, 0.9);
+      padding: 10px 14px;
       display: flex;
       justify-content: space-between;
       align-items: center;
+      cursor: move;
       border-bottom: 1px solid #334155;
     }
-    header h1 {
-      background: linear-gradient(90deg, #38bdf8, #818cf8);
-      -webkit-background-clip: text;
-      -webkit-text-fill-color: transparent;
-      font-size: 1.45rem;
-      font-weight: 700;
+    .window-header h3 { font-size: 14px; font-weight: 600; }
+    .window-controls { display: flex; gap: 6px; }
+    .window-controls button {
+      width: 28px; height: 22px; border: none; border-radius: 4px;
+      background: transparent; color: #94a3b8; cursor: pointer; font-size: 14px;
     }
-    .user-info {
+    .window-controls button:hover { background: #334155; color: white; }
+    .window-controls .close:hover { background: #ef4444; }
+    .window-content { flex: 1; overflow: auto; padding: 16px; }
+
+    /* Taskbar */
+    .taskbar {
+      position: fixed;
+      bottom: 0; left: 0; right: 0;
+      height: 48px;
+      background: rgba(15, 23, 42, 0.95);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid #334155;
       display: flex;
       align-items: center;
-      gap: 1rem;
+      padding: 0 12px;
+      gap: 8px;
+      z-index: 1000;
     }
-    #userName { font-weight: 500; color: #cbd5e1; }
-    .btn {
+    .start-btn {
       background: #3b82f6;
-      color: white;
       border: none;
-      padding: 0.45rem 0.9rem;
+      color: white;
+      width: 36px; height: 36px;
       border-radius: 8px;
       cursor: pointer;
-      font-weight: 600;
+      font-size: 18px;
+      display: flex; align-items: center; justify-content: center;
     }
-    .btn.outline {
+    .start-btn:hover { background: #2563eb; }
+    .taskbar-apps { display: flex; gap: 6px; flex: 1; }
+    .task-app {
+      padding: 6px 12px;
+      border-radius: 6px;
+      background: rgba(255,255,255,0.05);
+      cursor: pointer;
+      font-size: 13px;
+      display: flex; align-items: center; gap: 6px;
+    }
+    .task-app.active { background: #3b82f6; }
+    .user-area { display: flex; align-items: center; gap: 12px; font-size: 13px; }
+    .logout-btn {
       background: transparent;
       border: 1px solid #475569;
       color: #cbd5e1;
-    }
-    .btn.outline:hover { background: #334155; }
-    main {
-      flex: 1;
-      padding: 1.75rem;
-      overflow-y: auto;
-    }
-    section { margin-bottom: 2rem; }
-    h2 {
-      font-size: 1.3rem;
-      margin-bottom: 0.85rem;
-      color: #38bdf8;
-    }
-    .daily-card, .card, .chat-panel, .tool-card {
-      background: #1e293b;
-      padding: 1.25rem 1.5rem;
-      border-radius: 12px;
-      border: 1px solid #334155;
-    }
-    .action-grid, .tools-grid {
-      display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
-      gap: 1rem;
-    }
-    .tool-card {
+      padding: 4px 10px;
+      border-radius: 6px;
       cursor: pointer;
-      transition: all 0.2s;
     }
-    .tool-card:hover {
-      border-color: #38bdf8;
-      transform: translateY(-2px);
-    }
-    .tool-card h3 { color: #38bdf8; margin-bottom: 0.3rem; font-size: 1.05rem; }
-    .tool-card p { color: #94a3b8; font-size: 0.9rem; }
-    .chat-panel {
-      display: flex;
-      flex-direction: column;
-      height: 480px;
-    }
-    #chatMessages {
-      flex: 1;
-      overflow-y: auto;
-      margin-bottom: 1rem;
-      padding-right: 0.5rem;
-    }
+    .logout-btn:hover { background: #334155; }
+
+    /* Chat styles */
+    .chat-messages { height: 100%; display: flex; flex-direction: column; }
+    #chatMessages { flex: 1; overflow-y: auto; margin-bottom: 12px; padding-right: 4px; }
     .message {
-      margin-bottom: 0.75rem;
-      padding: 0.7rem 1rem;
-      border-radius: 10px;
-      max-width: 82%;
-      line-height: 1.4;
+      margin-bottom: 10px;
+      padding: 10px 14px;
+      border-radius: 12px;
+      max-width: 85%;
+      line-height: 1.45;
       white-space: pre-wrap;
+      word-wrap: break-word;
     }
-    .message.user {
-      background: #3b82f6;
-      margin-left: auto;
-    }
-    .message.ai {
-      background: #334155;
-    }
-    .chat-input {
-      display: flex;
-      gap: 0.5rem;
-    }
+    .message.user { background: #3b82f6; margin-left: auto; }
+    .message.ai { background: #1e293b; }
+    .chat-input { display: flex; gap: 8px; }
     .chat-input input {
       flex: 1;
-      padding: 0.75rem 1rem;
+      padding: 10px 14px;
       border-radius: 8px;
       border: 1px solid #475569;
       background: #0f172a;
       color: #e2e8f0;
-      font-size: 0.95rem;
     }
     .chat-input button {
       background: #3b82f6;
       color: white;
       border: none;
-      padding: 0 1.25rem;
+      padding: 0 18px;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
     }
-    .chat-input button:disabled {
-      opacity: 0.6;
-      cursor: not-allowed;
+    .chat-input button:disabled { opacity: 0.6; }
+
+    .tool-card {
+      background: #1e293b;
+      border: 1px solid #334155;
+      border-radius: 10px;
+      padding: 14px;
+      margin-bottom: 10px;
+      cursor: pointer;
+      transition: all 0.15s;
     }
-    @media (max-width: 768px) {
-      body { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 0.75rem; }
-      .sidebar a, .sidebar button { white-space: nowrap; }
-    }
+    .tool-card:hover { border-color: #38bdf8; transform: translateY(-1px); }
+    .tool-card h4 { color: #38bdf8; margin-bottom: 4px; }
+    .tool-card p { color: #94a3b8; font-size: 13px; }
   </style>
 </head>
 <body>
-  <aside class="sidebar">
-    <h2>AI Gaming OS</h2>
-    <button id="aiChatBtn" class="active">AI Assistant</button>
-    <a href="pages/playground.html">Playground</a>
-    <a href="pages/courses.html">Courses</a>
-    <a href="#">AI Tools</a>
-    <a href="#">Settings</a>
-  </aside>
-
-  <div class="main-content">
-    <header>
-      <h1>AI Gaming OS</h1>
-      <div class="user-info">
-        <span id="userName">Loading...</span>
-        <button id="logoutBtn" class="btn outline">Logout</button>
-      </div>
-    </header>
-
-    <main>
-      <section>
-        <h2>Today’s AI Focus</h2>
-        <div id="dailyContent" class="daily-card">
-          <p>Loading AI tip...</p>
-        </div>
-      </section>
-
-      <section>
-        <h2>AI Tools</h2>
-        <div class="tools-grid">
-          <div class="tool-card" onclick="focusChat('Generate a simple enemy AI behavior in JavaScript')">
-            <h3>Code Generator</h3>
-            <p>Generate game AI snippets</p>
-          </div>
-          <div class="tool-card" onclick="focusChat('Give me 5 ideas for AI-powered game mechanics')">
-            <h3>Idea Generator</h3>
-            <p>Brainstorm AI game features</p>
-          </div>
-          <div class="tool-card" onclick="focusChat('Explain pathfinding for beginners')">
-            <h3>Explain Concept</h3>
-            <p>Break down AI techniques</p>
-          </div>
-          <div class="tool-card">
-            <h3>Prompt Library</h3>
-            <p>Ready-made gaming prompts (coming soon)</p>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h2>AI Assistant <small style="color:#94a3b8;font-size:0.8rem;">(real internet AI)</small></h2>
-        <div class="chat-panel">
-          <div id="chatMessages">
-            <div class="message ai">Hi! I'm your AI Gaming Assistant. Ask me anything about AI game development. Responses come from a real internet AI.</div>
-          </div>
-          <div class="chat-input">
-            <input type="text" id="chatInput" placeholder="Ask anything about AI game development...">
-            <button id="sendBtn">Send</button>
-          </div>
-        </div>
-      </section>
-
-      <section>
-        <h2>Continue Learning</h2>
-        <div class="action-grid">
-          <div class="card">
-            <h3>Introduction to AI Game Dev</h3>
-            <p>Start your first lesson</p>
-          </div>
-        </div>
-      </section>
-    </main>
+  <div class="desktop" id="desktop">
+    <!-- Desktop Icons -->
+    <div class="icon" style="top: 40px; left: 40px;" onclick="openWindow('ai')">
+      <div class="emoji">🤖</div>
+      <span>AI Assistant</span>
+    </div>
+    <div class="icon" style="top: 140px; left: 40px;" onclick="openWindow('tools')">
+      <div class="emoji">🛠️</div>
+      <span>AI Tools</span>
+    </div>
+    <div class="icon" style="top: 240px; left: 40px;" onclick="openWindow('focus')">
+      <div class="emoji">💡</div>
+      <span>Daily Focus</span>
+    </div>
+    <div class="icon" style="top: 340px; left: 40px;" onclick="openWindow('settings')">
+      <div class="emoji">⚙️</div>
+      <span>Settings</span>
+    </div>
   </div>
+
+  <!-- Taskbar -->
+  <div class="taskbar">
+    <button class="start-btn" onclick="toggleStartMenu()">⊞</button>
+    <div class="taskbar-apps" id="taskbarApps"></div>
+    <div class="user-area">
+      <span id="userName">Loading...</span>
+      <button class="logout-btn" id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <!-- Windows Container -->
+  <div id="windows"></div>
 
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
-
   <script>
     const firebaseConfig = {
       apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
@@ -268,95 +204,230 @@
       appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
       measurementId: "G-0SC5R5ELT1"
     };
-
     firebase.initializeApp(firebaseConfig);
     const auth = firebase.auth();
 
     const tips = [
-      "Focus: Build a simple state machine for enemy AI today.",
+      "Build a simple state machine for enemy AI today.",
       "Try generating procedural content with noise + AI rules.",
       "Experiment with basic behavior trees for smarter NPCs.",
-      "Use AI to create dynamic difficulty adjustment."
+      "Use AI to create dynamic difficulty adjustment.",
+      "Prototype a utility-based AI decision system."
     ];
 
-    auth.onAuthStateChanged((user) => {
+    let windows = {};
+    let zIndex = 100;
+    let chatHistory = JSON.parse(localStorage.getItem('aiGamingChat') || '[]');
+
+    auth.onAuthStateChanged(user => {
       if (!user) {
         window.location.href = 'login.html';
-      } else {
-        document.getElementById('userName').textContent = user.displayName || user.email;
-        const tip = tips[Math.floor(Math.random() * tips.length)];
-        document.getElementById('dailyContent').innerHTML = `
-          <h3>Welcome back!</h3>
-          <p>${tip}</p>
-        `;
+        return;
       }
+      document.getElementById('userName').textContent = user.displayName || user.email.split('@')[0];
+      openWindow('ai'); // Auto-open AI on login
     });
 
-    document.getElementById('logoutBtn').addEventListener('click', async () => {
+    document.getElementById('logoutBtn').onclick = async () => {
       await auth.signOut();
       window.location.href = 'index.html';
-    });
+    };
 
-    const chatMessages = document.getElementById('chatMessages');
-    const chatInput = document.getElementById('chatInput');
-    const sendBtn = document.getElementById('sendBtn');
+    function openWindow(type) {
+      if (windows[type]) {
+        focusWindow(type);
+        return;
+      }
 
-    function addMessage(text, isUser) {
-      const div = document.createElement('div');
-      div.className = `message ${isUser ? 'user' : 'ai'}`;
-      div.textContent = text;
-      chatMessages.appendChild(div);
-      chatMessages.scrollTop = chatMessages.scrollHeight;
+      const win = document.createElement('div');
+      win.className = 'window';
+      win.id = `win-${type}`;
+      win.style.width = type === 'ai' ? '520px' : '420px';
+      win.style.height = type === 'ai' ? '560px' : '380px';
+      win.style.left = (120 + Object.keys(windows).length * 40) + 'px';
+      win.style.top = (80 + Object.keys(windows).length * 30) + 'px';
+      win.style.zIndex = ++zIndex;
+
+      let title = '', content = '';
+
+      if (type === 'ai') {
+        title = 'AI Assistant';
+        content = `
+          <div class="chat-messages">
+            <div id="chatMessages"></div>
+            <div class="chat-input">
+              <input type="text" id="chatInput" placeholder="Ask about AI game development...">
+              <button id="sendBtn">Send</button>
+            </div>
+          </div>`;
+      } else if (type === 'tools') {
+        title = 'AI Tools';
+        content = `
+          <div class="tool-card" onclick="focusChat('Generate a simple enemy AI behavior in JavaScript')">
+            <h4>Code Generator</h4><p>Generate game AI snippets</p>
+          </div>
+          <div class="tool-card" onclick="focusChat('Give me 5 ideas for AI-powered game mechanics')">
+            <h4>Idea Generator</h4><p>Brainstorm AI game features</p>
+          </div>
+          <div class="tool-card" onclick="focusChat('Explain pathfinding for beginners')">
+            <h4>Explain Concept</h4><p>Break down AI techniques</p>
+          </div>
+          <div class="tool-card" onclick="focusChat('Create a behavior tree example for an NPC')">
+            <h4>Behavior Tree</h4><p>NPC decision systems</p>
+          </div>`;
+      } else if (type === 'focus') {
+        title = 'Today’s AI Focus';
+        const tip = tips[Math.floor(Math.random() * tips.length)];
+        content = `<h3 style="margin-bottom:12px;">Welcome back!</h3><p>${tip}</p>`;
+      } else if (type === 'settings') {
+        title = 'Settings';
+        content = `<p>AI Gaming OS v1.0</p><p style="margin-top:12px;color:#94a3b8;">More settings coming soon.</p>`;
+      }
+
+      win.innerHTML = `
+        <div class="window-header">
+          <h3>${title}</h3>
+          <div class="window-controls">
+            <button onclick="closeWindow('${type}')" class="close">✕</button>
+          </div>
+        </div>
+        <div class="window-content">${content}</div>`;
+
+      document.getElementById('windows').appendChild(win);
+      windows[type] = win;
+      makeDraggable(win);
+      updateTaskbar();
+
+      if (type === 'ai') initChat();
     }
 
-    async function handleSend() {
-      const text = chatInput.value.trim();
-      if (!text) return;
-
-      addMessage(text, true);
-      chatInput.value = '';
-      sendBtn.disabled = true;
-      sendBtn.textContent = 'Thinking...';
-
-      try {
-        const response = await fetch('https://api.apiaifree.com/v1/chat/completions', {
-          method: 'POST',
-          headers: {
-            'Content-Type': 'application/json'
-          },
-          body: JSON.stringify({
-            model: 'free-ai',
-            messages: [
-              { role: 'system', content: 'You are a helpful AI assistant specialized in AI game development, JavaScript, and game mechanics. Keep answers practical and code-focused when relevant.' },
-              { role: 'user', content: text }
-            ],
-            temperature: 0.7
-          })
-        });
-
-        if (!response.ok) throw new Error('API request failed');
-
-        const data = await response.json();
-        const reply = data.choices?.[0]?.message?.content || 'No response received.';
-        addMessage(reply, false);
-      } catch (err) {
-        addMessage('Sorry, the AI service is temporarily unavailable. Please try again.', false);
-        console.error(err);
-      } finally {
-        sendBtn.disabled = false;
-        sendBtn.textContent = 'Send';
+    function closeWindow(type) {
+      if (windows[type]) {
+        windows[type].remove();
+        delete windows[type];
+        updateTaskbar();
       }
+    }
+
+    function focusWindow(type) {
+      if (!windows[type]) return;
+      windows[type].style.zIndex = ++zIndex;
+    }
+
+    function makeDraggable(win) {
+      const header = win.querySelector('.window-header');
+      let isDragging = false, offsetX, offsetY;
+
+      header.onpointerdown = (e) => {
+        if (e.target.closest('.window-controls')) return;
+        isDragging = true;
+        const rect = win.getBoundingClientRect();
+        offsetX = e.clientX - rect.left;
+        offsetY = e.clientY - rect.top;
+        header.setPointerCapture(e.pointerId);
+        focusWindow(win.id.replace('win-', ''));
+      };
+
+      header.onpointermove = (e) => {
+        if (!isDragging) return;
+        win.style.left = (e.clientX - offsetX) + 'px';
+        win.style.top = (e.clientY - offsetY) + 'px';
+      };
+
+      header.onpointerup = () => isDragging = false;
+    }
+
+    function updateTaskbar() {
+      const bar = document.getElementById('taskbarApps');
+      bar.innerHTML = '';
+      Object.keys(windows).forEach(type => {
+        const btn = document.createElement('div');
+        btn.className = 'task-app';
+        btn.textContent = type === 'ai' ? '🤖 AI' : type === 'tools' ? '🛠️ Tools' : type === 'focus' ? '💡 Focus' : '⚙️ Settings';
+        btn.onclick = () => focusWindow(type);
+        bar.appendChild(btn);
+      });
+    }
+
+    function initChat() {
+      const messagesEl = document.getElementById('chatMessages');
+      const input = document.getElementById('chatInput');
+      const btn = document.getElementById('sendBtn');
+
+      function renderHistory() {
+        messagesEl.innerHTML = '';
+        if (chatHistory.length === 0) {
+          addMessage("Hi! I'm your AI Gaming Assistant. Ask me anything about AI game development.", false);
+        } else {
+          chatHistory.forEach(m => addMessage(m.content, m.role === 'user', false));
+        }
+      }
+
+      function addMessage(text, isUser, save = true) {
+        const div = document.createElement('div');
+        div.className = `message ${isUser ? 'user' : 'ai'}`;
+        div.textContent = text;
+        messagesEl.appendChild(div);
+        messagesEl.scrollTop = messagesEl.scrollHeight;
+        if (save) {
+          chatHistory.push({ role: isUser ? 'user' : 'assistant', content: text });
+          localStorage.setItem('aiGamingChat', JSON.stringify(chatHistory.slice(-40)));
+        }
+      }
+
+      async function send() {
+        const text = input.value.trim();
+        if (!text) return;
+        addMessage(text, true);
+        input.value = '';
+        btn.disabled = true;
+        btn.textContent = 'Thinking...';
+
+        try {
+          const res = await fetch('https://api.apiaifree.com/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              model: 'free-ai',
+              messages: [
+                { role: 'system', content: 'You are a helpful AI assistant specialized in AI game development, JavaScript, and game mechanics. Keep answers practical and code-focused when relevant.' },
+                ...chatHistory.slice(-8)
+              ],
+              temperature: 0.7
+            })
+          });
+          if (!res.ok) throw new Error();
+          const data = await res.json();
+          const reply = data.choices?.[0]?.message?.content || 'No response.';
+          addMessage(reply, false);
+        } catch {
+          addMessage('Sorry, the AI service is temporarily unavailable.', false);
+        } finally {
+          btn.disabled = false;
+          btn.textContent = 'Send';
+        }
+      }
+
+      btn.onclick = send;
+      input.onkeypress = e => { if (e.key === 'Enter') send(); };
+      renderHistory();
     }
 
     function focusChat(prompt) {
-      chatInput.value = prompt;
-      chatInput.focus();
+      openWindow('ai');
+      setTimeout(() => {
+        const input = document.getElementById('chatInput');
+        if (input) {
+          input.value = prompt;
+          input.focus();
+        }
+      }, 50);
     }
 
-    sendBtn.addEventListener('click', handleSend);
-    chatInput.addEventListener('keypress', (e) => {
-      if (e.key === 'Enter') handleSend();
-    });
+    function toggleStartMenu() {
+      // Simple placeholder – could expand later
+      openWindow('tools');
+    }
   </script>
 </body>
 </html>
