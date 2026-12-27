@@ -5,28 +5,18 @@
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>AI Gaming School</title>
   <style>
-    * {
-      margin: 0;
-      padding: 0;
-      box-sizing: border-box;
-    }
-
+    * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
-      font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Oxygen, Ubuntu, sans-serif;
+      font-family: system-ui, -apple-system, sans-serif;
       background: #0f172a;
       color: #e2e8f0;
-      line-height: 1.6;
     }
-
     header {
       background: #1e293b;
       padding: 1rem 2rem;
       position: sticky;
       top: 0;
-      z-index: 100;
-      box-shadow: 0 2px 10px rgba(0,0,0,0.3);
     }
-
     nav {
       display: flex;
       justify-content: space-between;
@@ -34,117 +24,72 @@
       max-width: 1200px;
       margin: 0 auto;
     }
-
     .logo h1 {
-      font-size: 1.5rem;
       background: linear-gradient(90deg, #38bdf8, #818cf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
     .nav-links a {
       color: #cbd5e1;
       text-decoration: none;
       margin-left: 1.5rem;
-      font-weight: 500;
     }
-
-    .nav-links a:hover {
-      color: #38bdf8;
-    }
-
     .btn {
       background: #3b82f6;
       color: white !important;
       padding: 0.6rem 1.2rem;
       border-radius: 8px;
+      text-decoration: none;
       font-weight: 600;
-      transition: 0.3s;
     }
-
-    .btn:hover {
-      background: #2563eb;
-    }
-
     .btn.big {
-      font-size: 1.1rem;
       padding: 0.9rem 2rem;
+      font-size: 1.1rem;
     }
-
     .hero {
       text-align: center;
       padding: 6rem 2rem 4rem;
       max-width: 800px;
       margin: 0 auto;
     }
-
     .hero h2 {
       font-size: 3rem;
-      margin-bottom: 1rem;
       background: linear-gradient(90deg, #38bdf8, #a78bfa);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
     }
-
     .hero p {
       font-size: 1.25rem;
       color: #94a3b8;
-      margin-bottom: 2rem;
+      margin: 1rem 0 2rem;
     }
-
     .features {
       display: grid;
       grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
       gap: 2rem;
       max-width: 1100px;
-      margin: 4rem auto;
+      margin: 3rem auto;
       padding: 0 2rem;
     }
-
     .card {
       background: #1e293b;
       padding: 2rem;
       border-radius: 12px;
       border: 1px solid #334155;
-      transition: transform 0.3s, border-color 0.3s;
     }
-
-    .card:hover {
-      transform: translateY(-5px);
-      border-color: #38bdf8;
-    }
-
-    .card h3 {
-      font-size: 1.4rem;
-      margin-bottom: 0.75rem;
-      color: #38bdf8;
-    }
-
+    .card h3 { color: #38bdf8; margin-bottom: 0.5rem; }
     footer {
       text-align: center;
       padding: 2rem;
       color: #64748b;
-      border-top: 1px solid #1e293b;
       margin-top: 4rem;
-    }
-
-    @media (max-width: 768px) {
-      .hero h2 {
-        font-size: 2.2rem;
-      }
-      nav {
-        flex-direction: column;
-        gap: 1rem;
-      }
     }
   </style>
 </head>
 <body>
   <header>
     <nav>
-      <div class="logo">
-        <h1>AI Gaming School</h1>
-      </div>
+      <div class="logo"><h1>AI Gaming School</h1></div>
       <div class="nav-links">
         <a href="login.html">Login</a>
         <a href="signup.html" class="btn">Get Started</a>
@@ -155,32 +100,59 @@
   <main>
     <section class="hero">
       <h2>Learn to Build Games with AI</h2>
-      <p>Interactive lessons, daily updates, AI-powered internet search, and a live coding playground — all in your browser.</p>
+      <p>Daily lessons • AI Internet Search • Live Coding Playground</p>
       <a href="signup.html" class="btn big">Start Learning Free</a>
     </section>
 
     <section class="features">
       <div class="card">
         <h3>Daily Updates</h3>
-        <p>Fresh AI gaming lessons and challenges added every day so you always have something new to learn.</p>
+        <p>New AI gaming content every day</p>
       </div>
       <div class="card">
-        <h3>AI Internet Access</h3>
-        <p>Ask questions and get answers powered by real-time web search inside the platform.</p>
+        <h3>AI Internet</h3>
+        <p>AI that can search the web</p>
       </div>
       <div class="card">
         <h3>Live Playground</h3>
-        <p>Write HTML, CSS, and JavaScript games and see them run instantly in the browser.</p>
-      </div>
-      <div class="card">
-        <h3>Progress Tracking</h3>
-        <p>Save your progress, track completed lessons, and continue learning from any device.</p>
+        <p>Code and test games instantly</p>
       </div>
     </section>
   </main>
 
   <footer>
-    <p>&copy; 2026 AI Gaming School. All rights reserved.</p>
+    <p>&copy; 2026 AI Gaming School</p>
   </footer>
+
+  <!-- Firebase SDK -->
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
+  <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
+
+  <!-- Your Firebase Config (replace with your own) -->
+  <script>
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
+  authDomain: "rootdonate-61e61.firebaseapp.com",
+  databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
+  projectId: "rootdonate-61e61",
+  storageBucket: "rootdonate-61e61.firebasestorage.app",
+  messagingSenderId: "754240963907",
+  appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
+  measurementId: "G-0SC5R5ELT1"
+};
+
+    // Initialize Firebase
+    firebase.initializeApp(firebaseConfig);
+    const auth = firebase.auth();
+
+    // Optional: Check if user is already logged in
+    auth.onAuthStateChanged((user) => {
+      if (user) {
+        console.log("User is logged in:", user.email);
+        // You can change the button to "Go to Dashboard" here if you want
+      }
+    });
+  </script>
 </body>
 </html>
