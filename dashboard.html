@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Dashboard - AI Gaming School</title>
+  <title>AI Gaming OS</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -13,24 +13,24 @@
       min-height: 100vh;
       display: flex;
     }
-    /* Sidebar (OS-style) */
     .sidebar {
-      width: 240px;
+      width: 220px;
       background: #1e293b;
       border-right: 1px solid #334155;
-      padding: 1.5rem 1rem;
+      padding: 1.25rem 1rem;
       display: flex;
       flex-direction: column;
-      gap: 0.75rem;
+      gap: 0.5rem;
     }
     .sidebar h2 {
-      font-size: 1.1rem;
+      font-size: 1.05rem;
       color: #38bdf8;
       margin-bottom: 1rem;
+      font-weight: 600;
     }
     .sidebar a, .sidebar button {
       display: block;
-      padding: 0.75rem 1rem;
+      padding: 0.7rem 1rem;
       border-radius: 8px;
       text-decoration: none;
       color: #cbd5e1;
@@ -38,18 +38,16 @@
       border: 1px solid transparent;
       text-align: left;
       cursor: pointer;
-      font-size: 0.95rem;
+      font-size: 0.92rem;
       transition: all 0.2s;
     }
     .sidebar a:hover, .sidebar button:hover {
       background: #334155;
-      border-color: #475569;
     }
     .sidebar .active {
       background: #3b82f6;
       color: white;
     }
-    /* Main content */
     .main-content {
       flex: 1;
       display: flex;
@@ -57,7 +55,7 @@
     }
     header {
       background: #1e293b;
-      padding: 1rem 2rem;
+      padding: 1rem 1.75rem;
       display: flex;
       justify-content: space-between;
       align-items: center;
@@ -67,7 +65,8 @@
       background: linear-gradient(90deg, #38bdf8, #818cf8);
       -webkit-background-clip: text;
       -webkit-text-fill-color: transparent;
-      font-size: 1.5rem;
+      font-size: 1.45rem;
+      font-weight: 700;
     }
     .user-info {
       display: flex;
@@ -79,7 +78,7 @@
       background: #3b82f6;
       color: white;
       border: none;
-      padding: 0.5rem 1rem;
+      padding: 0.45rem 0.9rem;
       border-radius: 8px;
       cursor: pointer;
       font-weight: 600;
@@ -92,47 +91,40 @@
     .btn.outline:hover { background: #334155; }
     main {
       flex: 1;
-      padding: 2rem;
+      padding: 1.75rem;
       overflow-y: auto;
     }
-    section { margin-bottom: 2.5rem; }
+    section { margin-bottom: 2rem; }
     h2 {
-      font-size: 1.4rem;
-      margin-bottom: 1rem;
+      font-size: 1.3rem;
+      margin-bottom: 0.85rem;
       color: #38bdf8;
     }
-    .daily-card, .card, .chat-panel {
+    .daily-card, .card, .chat-panel, .tool-card {
       background: #1e293b;
-      padding: 1.5rem;
+      padding: 1.25rem 1.5rem;
       border-radius: 12px;
       border: 1px solid #334155;
     }
-    .action-grid {
+    .action-grid, .tools-grid {
       display: grid;
-      grid-template-columns: repeat(auto-fit, minmax(240px, 1fr));
-      gap: 1.2rem;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+      gap: 1rem;
     }
-    .action-card {
-      background: #1e293b;
-      padding: 1.5rem;
-      border-radius: 12px;
-      border: 1px solid #334155;
-      text-decoration: none;
-      color: inherit;
-      display: block;
-      transition: border-color 0.2s, transform 0.2s;
+    .tool-card {
+      cursor: pointer;
+      transition: all 0.2s;
     }
-    .action-card:hover {
+    .tool-card:hover {
       border-color: #38bdf8;
-      transform: translateY(-3px);
+      transform: translateY(-2px);
     }
-    .action-card h3 { margin-bottom: 0.4rem; color: #38bdf8; }
-    .action-card p { color: #94a3b8; font-size: 0.95rem; }
-    /* AI Chat panel */
+    .tool-card h3 { color: #38bdf8; margin-bottom: 0.3rem; font-size: 1.05rem; }
+    .tool-card p { color: #94a3b8; font-size: 0.9rem; }
     .chat-panel {
       display: flex;
       flex-direction: column;
-      height: 420px;
+      height: 480px;
     }
     #chatMessages {
       flex: 1;
@@ -142,9 +134,10 @@
     }
     .message {
       margin-bottom: 0.75rem;
-      padding: 0.75rem 1rem;
-      border-radius: 8px;
-      max-width: 80%;
+      padding: 0.7rem 1rem;
+      border-radius: 10px;
+      max-width: 82%;
+      line-height: 1.4;
     }
     .message.user {
       background: #3b82f6;
@@ -164,6 +157,7 @@
       border: 1px solid #475569;
       background: #0f172a;
       color: #e2e8f0;
+      font-size: 0.95rem;
     }
     .chat-input button {
       background: #3b82f6;
@@ -172,27 +166,28 @@
       padding: 0 1.25rem;
       border-radius: 8px;
       cursor: pointer;
+      font-weight: 600;
     }
     @media (max-width: 768px) {
       body { flex-direction: column; }
-      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 1rem; }
+      .sidebar { width: 100%; flex-direction: row; overflow-x: auto; padding: 0.75rem; }
       .sidebar a, .sidebar button { white-space: nowrap; }
     }
   </style>
 </head>
 <body>
-  <!-- Sidebar OS launcher -->
   <aside class="sidebar">
     <h2>AI Gaming OS</h2>
+    <button id="aiChatBtn" class="active">AI Assistant</button>
     <a href="pages/playground.html">Playground</a>
     <a href="pages/courses.html">Courses</a>
-    <button id="aiChatBtn" class="active">AI Assistant</button>
+    <a href="#">AI Tools</a>
     <a href="#">Settings</a>
   </aside>
 
   <div class="main-content">
     <header>
-      <h1>AI Gaming School</h1>
+      <h1>AI Gaming OS</h1>
       <div class="user-info">
         <span id="userName">Loading...</span>
         <button id="logoutBtn" class="btn outline">Logout</button>
@@ -200,51 +195,51 @@
     </header>
 
     <main>
-      <!-- Daily Update -->
       <section>
-        <h2>Today's AI Tip</h2>
+        <h2>Today’s AI Focus</h2>
         <div id="dailyContent" class="daily-card">
-          <p>Loading today's AI gaming lesson...</p>
+          <p>Loading AI tip...</p>
         </div>
       </section>
 
-      <!-- Quick Actions -->
       <section>
-        <h2>Quick Start</h2>
-        <div class="action-grid">
-          <a href="pages/playground.html" class="action-card">
-            <h3>Open Playground</h3>
-            <p>Code and test HTML5 games live</p>
-          </a>
-          <a href="pages/courses.html" class="action-card">
-            <h3>Browse Courses</h3>
-            <p>Explore AI game development lessons</p>
-          </a>
-          <div class="action-card">
-            <h3>AI Internet Search</h3>
-            <p>Ask AI questions with web access (coming soon)</p>
+        <h2>AI Tools</h2>
+        <div class="tools-grid">
+          <div class="tool-card" onclick="focusChat('Generate a simple enemy AI behavior in JavaScript')">
+            <h3>Code Generator</h3>
+            <p>Generate game AI snippets</p>
+          </div>
+          <div class="tool-card" onclick="focusChat('Give me 5 ideas for AI-powered game mechanics')">
+            <h3>Idea Generator</h3>
+            <p>Brainstorm AI game features</p>
+          </div>
+          <div class="tool-card" onclick="focusChat('Explain pathfinding for beginners')">
+            <h3>Explain Concept</h3>
+            <p>Break down AI techniques</p>
+          </div>
+          <div class="tool-card">
+            <h3>Prompt Library</h3>
+            <p>Ready-made gaming prompts (coming soon)</p>
           </div>
         </div>
       </section>
 
-      <!-- AI Chat Panel -->
       <section>
         <h2>AI Assistant</h2>
         <div class="chat-panel">
           <div id="chatMessages">
-            <div class="message ai">Hi! I'm your AI Gaming Assistant. Ask me about game mechanics, code snippets, or AI ideas.</div>
+            <div class="message ai">Hi! I'm your AI Gaming Assistant. Ask me for code, ideas, explanations, or debugging help.</div>
           </div>
           <div class="chat-input">
-            <input type="text" id="chatInput" placeholder="Ask about AI game dev...">
+            <input type="text" id="chatInput" placeholder="Ask anything about AI game development...">
             <button id="sendBtn">Send</button>
           </div>
         </div>
       </section>
 
-      <!-- Continue Learning -->
       <section>
         <h2>Continue Learning</h2>
-        <div id="courseList" class="action-grid">
+        <div class="action-grid">
           <div class="card">
             <h3>Introduction to AI Game Dev</h3>
             <p>Start your first lesson</p>
@@ -254,7 +249,6 @@
     </main>
   </div>
 
-  <!-- Firebase SDK -->
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-app-compat.js"></script>
   <script src="https://www.gstatic.com/firebasejs/10.12.0/firebase-auth-compat.js"></script>
 
@@ -274,10 +268,10 @@
     const auth = firebase.auth();
 
     const tips = [
-      "Today's focus: Building simple AI-powered game mechanics with JavaScript.",
-      "Try adding a basic pathfinding algorithm to your next game prototype.",
-      "Experiment with procedural generation for levels using noise functions.",
-      "Use AI to generate dynamic dialogue or enemy behaviors."
+      "Focus: Build a simple state machine for enemy AI today.",
+      "Try generating procedural content with noise + AI rules.",
+      "Experiment with basic behavior trees for smarter NPCs.",
+      "Use AI to create dynamic difficulty adjustment."
     ];
 
     auth.onAuthStateChanged((user) => {
@@ -298,7 +292,6 @@
       window.location.href = 'index.html';
     });
 
-    // Simple AI Chat placeholder (wire to your backend later)
     const chatMessages = document.getElementById('chatMessages');
     const chatInput = document.getElementById('chatInput');
     const sendBtn = document.getElementById('sendBtn');
@@ -316,10 +309,14 @@
       if (!text) return;
       addMessage(text, true);
       chatInput.value = '';
-      // Placeholder AI reply
       setTimeout(() => {
-        addMessage("Got it! (This is a placeholder — connect your AI API here for real responses.)", false);
-      }, https://www.grok.com);
+        addMessage("Placeholder reply — connect your AI API (Grok, OpenAI, etc.) here for real responses.", false);
+      }, 600);
+    }
+
+    function focusChat(prompt) {
+      chatInput.value = prompt;
+      chatInput.focus();
     }
 
     sendBtn.addEventListener('click', handleSend);
