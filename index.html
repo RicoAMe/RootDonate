@@ -61,11 +61,11 @@ body {
 }
 .task-app.active { background:#3b82f6; }
 .user-area { display:flex; align-items:center; gap:12px; font-size:13px; }
-.logout-btn {
+.logout-btn, .auth-btn {
   background:transparent; border:1px solid #475569; color:#cbd5e1;
   padding:4px 10px; border-radius:6px; cursor:pointer;
 }
-.logout-btn:hover { background:#334155; }
+.logout-btn:hover, .auth-btn:hover { background:#334155; }
 .clock { font-size:13px; padding:0 8px; }
 .start-menu {
   position:fixed; bottom:56px; left:10px; width:280px;
@@ -101,9 +101,51 @@ body {
 .file-item:hover, .note-item:hover { background:rgba(255,255,255,0.1); }
 input, textarea, button { font-family:inherit; }
 textarea { width:100%; min-height:180px; padding:10px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; resize:vertical; }
+
+/* Auth Overlay */
+#authOverlay {
+  position: fixed; inset: 0; background: rgba(10,14,26,0.85);
+  backdrop-filter: blur(12px); z-index: 20000;
+  display: flex; align-items: center; justify-content: center;
+}
+.auth-box {
+  background: rgba(15,23,42,0.95); border: 1px solid #334155;
+  border-radius: 16px; padding: 32px; width: 360px; max-width: 90%;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.6);
+}
+.auth-box h2 { margin-bottom: 8px; font-size: 22px; }
+.auth-box p { color: #94a3b8; margin-bottom: 20px; font-size: 14px; }
+.auth-box input {
+  width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 8px;
+  border: 1px solid #475569; background: #0f172a; color: #e2e8f0;
+}
+.auth-box button.primary {
+  width: 100%; padding: 12px; background: #3b82f6; color: white; border: none;
+  border-radius: 8px; cursor: pointer; font-weight: 600; margin-bottom: 10px;
+}
+.auth-box button.primary:hover { background: #2563eb; }
+.auth-toggle { text-align: center; color: #94a3b8; font-size: 14px; margin-top: 8px; }
+.auth-toggle span { color: #3b82f6; cursor: pointer; }
+#authError { color: #f87171; font-size: 13px; min-height: 20px; margin-bottom: 8px; }
+.hidden { display: none !important; }
 </style>
 </head>
 <body>
+<!-- Auth Overlay -->
+<div id="authOverlay">
+  <div class="auth-box">
+    <h2 id="authTitle">Welcome back</h2>
+    <p id="authSubtitle">Sign in to your AI Gaming OS</p>
+    <div id="authError"></div>
+    <input type="email" id="authEmail" placeholder="Email" autocomplete="email">
+    <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password">
+    <button class="primary" id="authSubmit">Sign In</button>
+    <div class="auth-toggle">
+      <span id="toggleAuthMode">Need an account? Sign up</span>
+    </div>
+  </div>
+</div>
+
 <div class="desktop" id="desktop">
   <div class="icon" style="top:30px;left:30px;" onclick="openApp('ai')"><div class="emoji">🤖</div><span>AI Assistant</span></div>
   <div class="icon" style="top:140px;left:30px;" onclick="openApp('files')"><div class="emoji">📁</div><span>Files</span></div>
@@ -118,6 +160,7 @@ textarea { width:100%; min-height:180px; padding:10px; border-radius:6px; border
   <div class="taskbar-apps" id="taskbarApps"></div>
   <div class="user-area">
     <span id="userName">Guest</span>
+    <button class="logout-btn" id="logoutBtn" onclick="logout()">Logout</button>
     <button class="logout-btn" onclick="resetAll()">Reset</button>
   </div>
   <div class="clock" id="clock">--:--</div>
@@ -149,8 +192,6 @@ let zIndex = 100;
 let chatHistory = JSON.parse(localStorage.getItem('aiGamingChat') || '[]');
 let notes = JSON.parse(localStorage.getItem('notes') || '["Welcome to AI Gaming OS\\n\\nType game ideas here."]');
 let files = JSON.parse(localStorage.getItem('files') || '{"readme.txt":"AI Gaming OS\\n\\nLocal virtual filesystem.\\nAll data stays in your browser.","game_idea.md":"# Game Idea\\n\\nProcedural dungeon + AI NPCs"}');
-
-document.getElementById('userName').textContent = localStorage.getItem('osUser') || 'Guest';
 
 function updateClock() {
   document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
@@ -373,7 +414,7 @@ function initTerminal() {
     help: () => 'Commands: help, clear, echo [text], date, whoami, ls, cat [file], about',
     clear: () => { out.textContent = ''; return ''; },
     date: () => new Date().toString(),
-    whoami: () => localStorage.getItem('osUser') || 'Guest',
+    whoami: () => document.getElementById('userName').textContent || 'Guest',
     ls: () => Object.keys(files).join('  ') || '(empty)',
     about: () => 'AI Gaming OS — single-file browser desktop with free AI chat.',
     echo: (args) => args.join(' '),
@@ -438,8 +479,99 @@ function resetAll() {
   }
 }
 
-// Open AI by default
-setTimeout(() => openApp('ai'), 300);
+// Open AI by default once logged in
+window.openAIOnLogin = () => setTimeout(() => openApp('ai'), 300);
+</script>
+
+<!-- Firebase Auth Module -->
+<script type="module">
+  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
+  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
+
+  // ========== REPLACE WITH YOUR FIREBASE CONFIG ==========
+// For Firebase JS SDK v7.20.0 and later, measurementId is optional
+const firebaseConfig = {
+  apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
+  authDomain: "rootdonate-61e61.firebaseapp.com",
+  databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
+  projectId: "rootdonate-61e61",
+  storageBucket: "rootdonate-61e61.firebasestorage.app",
+  messagingSenderId: "754240963907",
+  appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
+  measurementId: "G-0SC5R5ELT1"
+};
+  // ========================================================
+
+  const app = initializeApp(firebaseConfig);
+  const auth = getAuth(app);
+
+  let isSignUp = false;
+  const overlay = document.getElementById('authOverlay');
+  const titleEl = document.getElementById('authTitle');
+  const subEl = document.getElementById('authSubtitle');
+  const submitBtn = document.getElementById('authSubmit');
+  const toggleEl = document.getElementById('toggleAuthMode');
+  const errorEl = document.getElementById('authError');
+  const emailEl = document.getElementById('authEmail');
+  const passEl = document.getElementById('authPassword');
+  const userNameEl = document.getElementById('userName');
+
+  function showError(msg) {
+    errorEl.textContent = msg || '';
+  }
+
+  function setMode(signUp) {
+    isSignUp = signUp;
+    titleEl.textContent = signUp ? 'Create account' : 'Welcome back';
+    subEl.textContent = signUp ? 'Sign up for AI Gaming OS' : 'Sign in to your AI Gaming OS';
+    submitBtn.textContent = signUp ? 'Sign Up' : 'Sign In';
+    toggleEl.textContent = signUp ? 'Already have an account? Sign in' : 'Need an account? Sign up';
+    showError('');
+  }
+
+  toggleEl.onclick = () => setMode(!isSignUp);
+
+  submitBtn.onclick = async () => {
+    const email = emailEl.value.trim();
+    const password = passEl.value;
+    if (!email || !password) return showError('Email and password required');
+    showError('');
+    submitBtn.disabled = true;
+    try {
+      if (isSignUp) {
+        await createUserWithEmailAndPassword(auth, email, password);
+      } else {
+        await signInWithEmailAndPassword(auth, email, password);
+      }
+    } catch (err) {
+      showError(err.message.replace('Firebase: ', ''));
+    } finally {
+      submitBtn.disabled = false;
+    }
+  };
+
+  // Global logout function
+  window.logout = async () => {
+    await signOut(auth);
+  };
+
+  onAuthStateChanged(auth, (user) => {
+    if (user) {
+      overlay.classList.add('hidden');
+      userNameEl.textContent = user.email || 'User';
+      // Open AI once after login
+      if (window.openAIOnLogin && !window._aiOpened) {
+        window.openAIOnLogin();
+        window._aiOpened = true;
+      }
+    } else {
+      overlay.classList.remove('hidden');
+      userNameEl.textContent = 'Guest';
+      // Close all windows on logout
+      Object.keys(windows).forEach(closeWindow);
+      window._aiOpened = false;
+    }
+  });
 </script>
 </body>
 </html>
