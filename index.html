@@ -3,175 +3,133 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>AI Gaming OS</title>
+<title>Transport OS AI</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
-  background: #0a0e1a url('https://images.unsplash.com/photo-1618005182384-a83a8bd57fbe?w=1920') center/cover fixed;
+  background: #070b14 url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1920') center/cover fixed;
   color: #e2e8f0;
   height: 100vh;
   overflow: hidden;
   user-select: none;
 }
-.desktop { position:relative; width:100%; height:calc(100vh - 48px); }
+.desktop { position:relative; width:100%; height:calc(100vh - 54px); }
 .icon {
-  position:absolute; width:90px; text-align:center; cursor:pointer;
-  padding:10px 6px; border-radius:10px; transition:background .15s;
+  position:absolute; width:92px; text-align:center; cursor:pointer;
+  padding:12px 8px; border-radius:14px; transition:all .18s ease;
 }
-.icon:hover { background:rgba(255,255,255,0.12); }
-.icon .emoji { font-size:36px; display:block; margin-bottom:4px; }
-.icon span { font-size:12px; text-shadow:0 1px 3px #000; }
+.icon:hover { background:rgba(255,255,255,0.15); transform:translateY(-3px); }
+.icon .emoji { font-size:36px; display:block; margin-bottom:6px; }
+.icon span { font-size:12.5px; text-shadow:0 1px 4px #000; font-weight:500; }
 .window {
-  position:absolute; background:rgba(15,23,42,0.94);
-  backdrop-filter:blur(20px); border:1px solid #334155;
-  border-radius:12px; box-shadow:0 25px 50px rgba(0,0,0,0.6);
-  display:flex; flex-direction:column; min-width:360px; min-height:220px;
+  position:absolute; background:rgba(15,23,42,0.93);
+  backdrop-filter:blur(28px); border:1px solid #334155;
+  border-radius:16px; box-shadow:0 32px 64px rgba(0,0,0,0.7);
+  display:flex; flex-direction:column; min-width:400px; min-height:260px;
   overflow:hidden; resize:both;
 }
 .window-header {
-  background:rgba(30,41,59,0.95); padding:10px 14px;
+  background:rgba(30,41,59,0.96); padding:12px 18px;
   display:flex; justify-content:space-between; align-items:center;
   cursor:move; border-bottom:1px solid #334155; flex-shrink:0;
 }
-.window-header h3 { font-size:14px; font-weight:600; pointer-events:none; }
-.window-controls { display:flex; gap:4px; }
+.window-header h3 { font-size:15px; font-weight:600; pointer-events:none; }
+.window-controls { display:flex; gap:6px; }
 .window-controls button {
-  width:30px; height:24px; border:none; border-radius:5px;
-  background:transparent; color:#94a3b8; cursor:pointer; font-size:13px;
+  width:34px; height:28px; border:none; border-radius:7px;
+  background:transparent; color:#94a3b8; cursor:pointer; font-size:15px;
 }
 .window-controls button:hover { background:#334155; color:#fff; }
 .window-controls .close:hover { background:#ef4444; }
-.window-content { flex:1; overflow:auto; padding:16px; }
+.window-content { flex:1; overflow:auto; padding:18px; }
 .taskbar {
-  position:fixed; bottom:0; left:0; right:0; height:48px;
-  background:rgba(15,23,42,0.96); backdrop-filter:blur(16px);
+  position:fixed; bottom:0; left:0; right:0; height:54px;
+  background:rgba(15,23,42,0.97); backdrop-filter:blur(24px);
   border-top:1px solid #334155; display:flex; align-items:center;
-  padding:0 10px; gap:8px; z-index:9999;
+  padding:0 14px; gap:12px; z-index:9999;
 }
 .start-btn {
-  background:#3b82f6; border:none; color:white; width:36px; height:36px;
-  border-radius:8px; cursor:pointer; font-size:18px;
+  background:#3b82f6; border:none; color:white; width:40px; height:40px;
+  border-radius:12px; cursor:pointer; font-size:22px; font-weight:bold;
 }
 .start-btn:hover { background:#2563eb; }
-.taskbar-apps { display:flex; gap:6px; flex:1; overflow:auto; }
+.taskbar-apps { display:flex; gap:8px; flex:1; overflow:auto; }
 .task-app {
-  padding:6px 12px; border-radius:6px; background:rgba(255,255,255,0.06);
-  cursor:pointer; font-size:13px; display:flex; align-items:center; gap:6px; white-space:nowrap;
+  padding:8px 16px; border-radius:10px; background:rgba(255,255,255,0.08);
+  cursor:pointer; font-size:14px; display:flex; align-items:center; gap:8px; white-space:nowrap;
 }
 .task-app.active { background:#3b82f6; }
-.user-area { display:flex; align-items:center; gap:12px; font-size:13px; }
-.logout-btn, .auth-btn {
+.user-area { display:flex; align-items:center; gap:16px; font-size:14px; }
+.logout-btn {
   background:transparent; border:1px solid #475569; color:#cbd5e1;
-  padding:4px 10px; border-radius:6px; cursor:pointer;
+  padding:6px 14px; border-radius:8px; cursor:pointer;
 }
-.logout-btn:hover, .auth-btn:hover { background:#334155; }
-.clock { font-size:13px; padding:0 8px; }
+.logout-btn:hover { background:#334155; }
+.clock { font-size:15px; padding:0 12px; min-width:78px; text-align:right; font-variant-numeric:tabular-nums; }
 .start-menu {
-  position:fixed; bottom:56px; left:10px; width:280px;
-  background:rgba(15,23,42,0.97); backdrop-filter:blur(20px);
-  border:1px solid #334155; border-radius:12px; padding:8px;
-  display:none; z-index:10000; box-shadow:0 10px 40px rgba(0,0,0,0.5);
+  position:fixed; bottom:62px; left:14px; width:300px;
+  background:rgba(15,23,42,0.97); backdrop-filter:blur(28px);
+  border:1px solid #334155; border-radius:16px; padding:12px;
+  display:none; z-index:10000; box-shadow:0 20px 50px rgba(0,0,0,0.6);
 }
 .start-menu.open { display:block; }
 .start-item {
-  padding:10px 12px; border-radius:8px; cursor:pointer; display:flex;
-  align-items:center; gap:10px; font-size:14px;
+  padding:12px 16px; border-radius:12px; cursor:pointer; display:flex;
+  align-items:center; gap:14px; font-size:15px;
 }
-.start-item:hover { background:rgba(255,255,255,0.08); }
-.chat-messages { height:100%; display:flex; flex-direction:column; }
-#chatMessages { flex:1; overflow-y:auto; margin-bottom:12px; }
+.start-item:hover { background:rgba(255,255,255,0.1); }
 .message {
-  margin-bottom:10px; padding:10px 14px; border-radius:12px;
-  max-width:85%; line-height:1.45; white-space:pre-wrap;
+  margin-bottom:12px; padding:12px 16px; border-radius:16px;
+  max-width:86%; line-height:1.55; white-space:pre-wrap;
 }
 .message.user { background:#3b82f6; margin-left:auto; }
 .message.ai { background:#1e293b; }
-.chat-input { display:flex; gap:8px; }
+.chat-input { display:flex; gap:10px; }
 .chat-input input {
-  flex:1; padding:10px 14px; border-radius:8px; border:1px solid #475569;
-  background:#0f172a; color:#e2e8f0;
+  flex:1; padding:12px 16px; border-radius:12px; border:1px solid #475569;
+  background:#0f172a; color:#e2e8f0; font-size:15px;
 }
 .chat-input button {
-  background:#3b82f6; color:white; border:none; padding:0 18px;
-  border-radius:8px; cursor:pointer; font-weight:600;
+  background:#3b82f6; color:white; border:none; padding:0 22px;
+  border-radius:12px; cursor:pointer; font-weight:600; font-size:15px;
 }
-.chat-input button:disabled { opacity:0.6; }
-.file-item, .note-item { padding:8px 10px; background:rgba(255,255,255,0.05); border-radius:6px; margin-bottom:6px; cursor:pointer; }
-.file-item:hover, .note-item:hover { background:rgba(255,255,255,0.1); }
+.file-item, .note-item, .route-item {
+  padding:10px 14px; background:rgba(255,255,255,0.07); border-radius:10px;
+  margin-bottom:8px; cursor:pointer; transition:background .15s;
+}
+.file-item:hover, .note-item:hover, .route-item:hover { background:rgba(255,255,255,0.13); }
 input, textarea, button { font-family:inherit; }
-textarea { width:100%; min-height:180px; padding:10px; border-radius:6px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; resize:vertical; }
-
-/* Auth Overlay */
-#authOverlay {
-  position: fixed; inset: 0; background: rgba(10,14,26,0.85);
-  backdrop-filter: blur(12px); z-index: 20000;
-  display: flex; align-items: center; justify-content: center;
-}
-.auth-box {
-  background: rgba(15,23,42,0.95); border: 1px solid #334155;
-  border-radius: 16px; padding: 32px; width: 360px; max-width: 90%;
-  box-shadow: 0 25px 50px rgba(0,0,0,0.6);
-}
-.auth-box h2 { margin-bottom: 8px; font-size: 22px; }
-.auth-box p { color: #94a3b8; margin-bottom: 20px; font-size: 14px; }
-.auth-box input {
-  width: 100%; padding: 12px; margin-bottom: 12px; border-radius: 8px;
-  border: 1px solid #475569; background: #0f172a; color: #e2e8f0;
-}
-.auth-box button.primary {
-  width: 100%; padding: 12px; background: #3b82f6; color: white; border: none;
-  border-radius: 8px; cursor: pointer; font-weight: 600; margin-bottom: 10px;
-}
-.auth-box button.primary:hover { background: #2563eb; }
-.auth-toggle { text-align: center; color: #94a3b8; font-size: 14px; margin-top: 8px; }
-.auth-toggle span { color: #3b82f6; cursor: pointer; }
-#authError { color: #f87171; font-size: 13px; min-height: 20px; margin-bottom: 8px; }
-.hidden { display: none !important; }
+textarea { width:100%; min-height:220px; padding:14px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; resize:vertical; }
+.hidden { display:none !important; }
 </style>
 </head>
 <body>
-<!-- Auth Overlay -->
-<div id="authOverlay">
-  <div class="auth-box">
-    <h2 id="authTitle">Welcome back</h2>
-    <p id="authSubtitle">Sign in to your AI Gaming OS</p>
-    <div id="authError"></div>
-    <input type="email" id="authEmail" placeholder="Email" autocomplete="email">
-    <input type="password" id="authPassword" placeholder="Password" autocomplete="current-password">
-    <button class="primary" id="authSubmit">Sign In</button>
-    <div class="auth-toggle">
-      <span id="toggleAuthMode">Need an account? Sign up</span>
-    </div>
-  </div>
-</div>
-
 <div class="desktop" id="desktop">
   <div class="icon" style="top:30px;left:30px;" onclick="openApp('ai')"><div class="emoji">🤖</div><span>AI Assistant</span></div>
-  <div class="icon" style="top:140px;left:30px;" onclick="openApp('files')"><div class="emoji">📁</div><span>Files</span></div>
-  <div class="icon" style="top:250px;left:30px;" onclick="openApp('terminal')"><div class="emoji">💻</div><span>Terminal</span></div>
-  <div class="icon" style="top:30px;left:140px;" onclick="openApp('notes')"><div class="emoji">📝</div><span>Notes</span></div>
-  <div class="icon" style="top:140px;left:140px;" onclick="openApp('snake')"><div class="emoji">🐍</div><span>Snake</span></div>
-  <div class="icon" style="top:250px;left:140px;" onclick="openApp('settings')"><div class="emoji">⚙️</div><span>Settings</span></div>
+  <div class="icon" style="top:150px;left:30px;" onclick="openApp('routes')"><div class="emoji">🛣️</div><span>Routes</span></div>
+  <div class="icon" style="top:270px;left:30px;" onclick="openApp('files')"><div class="emoji">📁</div><span>Files</span></div>
+  <div class="icon" style="top:30px;left:150px;" onclick="openApp('terminal')"><div class="emoji">💻</div><span>Terminal</span></div>
+  <div class="icon" style="top:150px;left:150px;" onclick="openApp('notes')"><div class="emoji">📝</div><span>Notes</span></div>
+  <div class="icon" style="top:270px;left:150px;" onclick="openApp('settings')"><div class="emoji">⚙️</div><span>Settings</span></div>
 </div>
 
 <div class="taskbar">
   <button class="start-btn" onclick="toggleStart()">⊞</button>
   <div class="taskbar-apps" id="taskbarApps"></div>
   <div class="user-area">
-    <span id="userName">Guest</span>
-    <button class="logout-btn" id="logoutBtn" onclick="logout()">Logout</button>
-    <button class="logout-btn" onclick="resetAll()">Reset</button>
+    <span id="userName">Operator</span>
+    <button class="logout-btn" onclick="resetAll()">Reset Data</button>
   </div>
   <div class="clock" id="clock">--:--</div>
 </div>
 
 <div class="start-menu" id="startMenu">
   <div class="start-item" onclick="openApp('ai')">🤖 AI Assistant</div>
+  <div class="start-item" onclick="openApp('routes')">🛣️ Routes</div>
   <div class="start-item" onclick="openApp('files')">📁 Files</div>
   <div class="start-item" onclick="openApp('terminal')">💻 Terminal</div>
   <div class="start-item" onclick="openApp('notes')">📝 Notes</div>
-  <div class="start-item" onclick="openApp('snake')">🐍 Snake</div>
   <div class="start-item" onclick="openApp('settings')">⚙️ Settings</div>
 </div>
 
@@ -180,18 +138,19 @@ textarea { width:100%; min-height:180px; padding:10px; border-radius:6px; border
 <script>
 const apps = {
   ai: { title: 'AI Assistant', icon: '🤖' },
+  routes: { title: 'Routes', icon: '🛣️' },
   files: { title: 'Files', icon: '📁' },
   terminal: { title: 'Terminal', icon: '💻' },
   notes: { title: 'Notes', icon: '📝' },
-  snake: { title: 'Snake', icon: '🐍' },
   settings: { title: 'Settings', icon: '⚙️' }
 };
 
 let windows = {};
 let zIndex = 100;
-let chatHistory = JSON.parse(localStorage.getItem('aiGamingChat') || '[]');
-let notes = JSON.parse(localStorage.getItem('notes') || '["Welcome to AI Gaming OS\\n\\nType game ideas here."]');
-let files = JSON.parse(localStorage.getItem('files') || '{"readme.txt":"AI Gaming OS\\n\\nLocal virtual filesystem.\\nAll data stays in your browser.","game_idea.md":"# Game Idea\\n\\nProcedural dungeon + AI NPCs"}');
+let chatHistory = JSON.parse(localStorage.getItem('transportChat') || '[]');
+let notes = JSON.parse(localStorage.getItem('notes') || '["Welcome to Transport OS AI\\n\\nPlan logistics, optimize routes, or capture ideas."]');
+let files = JSON.parse(localStorage.getItem('files') || '{"readme.txt":"Transport OS AI\\n\\nLocal virtual filesystem.","fleet.md":"# Fleet Status\\n\\nAll units operational."}');
+let routes = JSON.parse(localStorage.getItem('routes') || '[{"name":"City Loop","from":"Depot A","to":"Hub B","distance":"42 km","status":"Optimal"}]');
 
 function updateClock() {
   document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
@@ -215,19 +174,19 @@ function openApp(type) {
   const win = document.createElement('div');
   win.className = 'window';
   win.id = `win-${type}`;
-  win.style.width = type === 'ai' ? '540px' : type === 'snake' ? '420px' : '480px';
-  win.style.height = type === 'ai' ? '620px' : type === 'snake' ? '480px' : '400px';
-  win.style.left = (80 + Object.keys(windows).length * 30) + 'px';
-  win.style.top = (40 + Object.keys(windows).length * 20) + 'px';
+  win.style.width = type === 'ai' ? '580px' : type === 'routes' ? '520px' : '500px';
+  win.style.height = type === 'ai' ? '660px' : '480px';
+  win.style.left = (100 + Object.keys(windows).length * 36) + 'px';
+  win.style.top = (60 + Object.keys(windows).length * 24) + 'px';
   win.style.zIndex = ++zIndex;
 
   let content = '';
-  if (type === 'ai') content = getAIContent();
-  else if (type === 'files') content = `<div id="fileList"></div><div style="margin-top:12px;"><input id="newFileName" placeholder="filename.txt" style="width:60%;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"><button onclick="createFile()" style="margin-left:8px;padding:8px 12px;background:#3b82f6;color:#fff;border:none;border-radius:6px;cursor:pointer;">Create</button></div>`;
-  else if (type === 'terminal') content = `<div id="termOutput" style="font-family:monospace;font-size:13px;color:#94a3b8;height:260px;overflow:auto;white-space:pre-wrap;background:#0f172a;padding:10px;border-radius:6px;margin-bottom:8px;"></div><div style="display:flex;"><span style="color:#3b82f6;">guest@os:~$ </span><input id="termInput" style="flex:1;background:transparent;border:none;color:#e2e8f0;outline:none;font-family:monospace;" autofocus></div>`;
-  else if (type === 'notes') content = `<div id="notesList"></div><input id="newNote" placeholder="New note (Enter to add)..." style="width:100%;margin-top:10px;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">`;
-  else if (type === 'snake') content = `<canvas id="snakeCanvas" width="360" height="360" style="background:#0f172a;border-radius:8px;display:block;margin:0 auto;"></canvas><p style="text-align:center;margin-top:8px;color:#94a3b8;">Arrows / WASD • Score: <span id="snakeScore">0</span></p>`;
-  else if (type === 'settings') content = `<h4>Settings</h4><p style="color:#94a3b8;margin:12px 0;">AI Gaming OS — local demo</p><label>Username<br><input id="setUser" value="${localStorage.getItem('osUser')||'Guest'}" style="width:100%;margin:6px 0;padding:8px;border-radius:6px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"></label><button onclick="saveUser()" style="padding:8px 14px;background:#3b82f6;color:white;border:none;border-radius:6px;cursor:pointer;margin-top:8px;">Save</button><br><br><button onclick="resetAll()" style="padding:8px 14px;background:#ef4444;color:white;border:none;border-radius:6px;cursor:pointer;">Reset All Data</button>`;
+  if (type === 'ai') content = `<div style="height:100%;display:flex;flex-direction:column;"><div id="chatMessages" style="flex:1;overflow-y:auto;margin-bottom:14px;"></div><div class="chat-input"><input type="text" id="chatInput" placeholder="Ask about routes, logistics, fleet, or anything..."><button id="sendBtn">Send</button></div></div>`;
+  else if (type === 'routes') content = `<div id="routeList"></div><div style="margin-top:16px;display:flex;gap:8px;"><input id="routeName" placeholder="Route name" style="flex:1;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"><button onclick="addRoute()" style="padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Add</button></div>`;
+  else if (type === 'files') content = `<div id="fileList"></div><div style="margin-top:14px;"><input id="newFileName" placeholder="filename.txt" style="width:65%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"><button onclick="createFile()" style="margin-left:8px;padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Create</button></div>`;
+  else if (type === 'terminal') content = `<div id="termOutput" style="font-family:monospace;font-size:14px;color:#94a3b8;height:300px;overflow:auto;white-space:pre-wrap;background:#0f172a;padding:14px;border-radius:10px;margin-bottom:12px;"></div><div style="display:flex;"><span style="color:#3b82f6;">operator@transport:~$ </span><input id="termInput" style="flex:1;background:transparent;border:none;color:#e2e8f0;outline:none;font-family:monospace;font-size:14px;" autofocus></div>`;
+  else if (type === 'notes') content = `<div id="notesList"></div><input id="newNote" placeholder="New note (Enter to add)..." style="width:100%;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">`;
+  else if (type === 'settings') content = `<h3 style="margin-bottom:16px;">Settings</h3><p style="color:#94a3b8;margin-bottom:16px;">Transport OS AI — fully local</p><label>Operator Name<br><input id="setUser" value="${localStorage.getItem('osUser')||'Operator'}" style="width:100%;margin:8px 0 12px;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"></label><button onclick="saveUser()" style="padding:10px 18px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer;">Save</button>`;
 
   win.innerHTML = `
     <div class="window-header">
@@ -246,10 +205,10 @@ function openApp(type) {
   updateTaskbar();
 
   if (type === 'ai') initAI();
+  if (type === 'routes') renderRoutes();
   if (type === 'notes') renderNotes();
   if (type === 'files') renderFiles();
   if (type === 'terminal') initTerminal();
-  if (type === 'snake') initSnake();
 }
 
 function closeWindow(type) {
@@ -259,15 +218,15 @@ function minimizeWindow(type) { if (windows[type]) windows[type].style.display =
 function maximizeWindow(type) {
   const win = windows[type]; if (!win) return;
   if (win.dataset.max === '1') {
-    win.style.width = win.dataset.oldW || '480px';
-    win.style.height = win.dataset.oldH || '400px';
+    win.style.width = win.dataset.oldW || '500px';
+    win.style.height = win.dataset.oldH || '480px';
     win.style.left = win.dataset.oldL || '100px';
     win.style.top = win.dataset.oldT || '60px';
     win.dataset.max = '0';
   } else {
     win.dataset.oldW = win.style.width; win.dataset.oldH = win.style.height;
     win.dataset.oldL = win.style.left; win.dataset.oldT = win.style.top;
-    win.style.width = '100%'; win.style.height = 'calc(100vh - 48px)';
+    win.style.width = '100%'; win.style.height = 'calc(100vh - 54px)';
     win.style.left = '0'; win.style.top = '0'; win.dataset.max = '1';
   }
 }
@@ -307,18 +266,13 @@ function updateTaskbar() {
   });
 }
 
-function getAIContent() {
-  return `<div class="chat-messages"><div id="chatMessages"></div>
-    <div class="chat-input"><input type="text" id="chatInput" placeholder="Ask about AI game development...">
-    <button id="sendBtn">Send</button></div></div>`;
-}
 function initAI() {
   const messagesEl = document.getElementById('chatMessages');
   const input = document.getElementById('chatInput');
   const btn = document.getElementById('sendBtn');
   function renderHistory() {
     messagesEl.innerHTML = '';
-    if (chatHistory.length === 0) addMessage("Hi! I'm your AI Gaming Assistant. Ask me anything about AI game development, JS, or mechanics.", false);
+    if (chatHistory.length === 0) addMessage("Transport OS AI online. Ask about route optimization, fleet logistics, scheduling, or any other topic.", false);
     else chatHistory.forEach(m => addMessage(m.content, m.role === 'user', false));
   }
   function addMessage(text, isUser, save = true) {
@@ -329,33 +283,30 @@ function initAI() {
     messagesEl.scrollTop = messagesEl.scrollHeight;
     if (save) {
       chatHistory.push({ role: isUser ? 'user' : 'assistant', content: text });
-      localStorage.setItem('aiGamingChat', JSON.stringify(chatHistory.slice(-40)));
+      localStorage.setItem('transportChat', JSON.stringify(chatHistory.slice(-60)));
     }
   }
   async function send() {
     const text = input.value.trim(); if (!text) return;
     addMessage(text, true); input.value = ''; btn.disabled = true; btn.textContent = 'Thinking...';
     try {
-      const controller = new AbortController();
-      const timeout = setTimeout(() => controller.abort(), 20000);
       const res = await fetch('https://api.apiaifree.com/v1/chat/completions', {
-        method: 'POST', headers: { 'Content-Type': 'application/json' },
-        signal: controller.signal,
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
         body: JSON.stringify({
           model: 'free-ai',
           messages: [
-            { role: 'system', content: 'You are a helpful AI assistant specialized in AI game development, JavaScript, and game mechanics. Keep answers practical and code-focused when relevant.' },
-            ...chatHistory.slice(-10)
+            { role: 'system', content: 'You are Transport OS AI, an expert in logistics, route optimization, fleet management, scheduling, and practical problem-solving. Be concise and actionable.' },
+            ...chatHistory.slice(-14)
           ],
           temperature: 0.7
         })
       });
-      clearTimeout(timeout);
-      if (!res.ok) throw new Error('API error');
+      if (!res.ok) throw new Error();
       const data = await res.json();
       addMessage(data.choices?.[0]?.message?.content || 'No response.', false);
-    } catch (err) {
-      addMessage('AI service temporarily unavailable. Try again shortly.', false);
+    } catch {
+      addMessage('AI service temporarily unavailable. Local mode active — try again shortly.', false);
     } finally { btn.disabled = false; btn.textContent = 'Send'; }
   }
   btn.onclick = send;
@@ -363,11 +314,34 @@ function initAI() {
   renderHistory();
 }
 
+function renderRoutes() {
+  const el = document.getElementById('routeList'); if (!el) return;
+  el.innerHTML = routes.map((r,i) => `
+    <div class="route-item">
+      <strong>${r.name}</strong> • ${r.from} → ${r.to}<br>
+      <span style="color:#94a3b8;font-size:13px;">${r.distance} • ${r.status}</span>
+      <span style="float:right;color:#f87171;cursor:pointer;" onclick="deleteRoute(${i})">✕</span>
+    </div>`).join('') || '<p style="color:#94a3b8;">No routes yet.</p>';
+}
+function addRoute() {
+  const name = document.getElementById('routeName').value.trim();
+  if (!name) return;
+  routes.push({ name, from: 'Origin', to: 'Destination', distance: '—', status: 'Pending' });
+  localStorage.setItem('routes', JSON.stringify(routes));
+  document.getElementById('routeName').value = '';
+  renderRoutes();
+}
+function deleteRoute(i) {
+  routes.splice(i,1);
+  localStorage.setItem('routes', JSON.stringify(routes));
+  renderRoutes();
+}
+
 function renderFiles() {
   const el = document.getElementById('fileList'); if (!el) return;
   el.innerHTML = Object.keys(files).map(name => 
     `<div class="file-item" onclick="viewFile('${name}')">${name}</div>`
-  ).join('') || '<p style="color:#94a3b8;">No files yet.</p>';
+  ).join('') || '<p style="color:#94a3b8;">No files.</p>';
 }
 function createFile() {
   const name = document.getElementById('newFileName').value.trim();
@@ -409,21 +383,21 @@ function initTerminal() {
   const out = document.getElementById('termOutput');
   const inp = document.getElementById('termInput');
   const log = (t) => { out.textContent += t + '\n'; out.scrollTop = out.scrollHeight; };
-  log('AI Gaming OS Terminal\nType "help" for commands.\n');
+  log('Transport OS AI Terminal\nType "help" for commands.\n');
   const cmds = {
-    help: () => 'Commands: help, clear, echo [text], date, whoami, ls, cat [file], about',
+    help: () => 'Commands: help, clear, echo [text], date, whoami, ls, routes, about',
     clear: () => { out.textContent = ''; return ''; },
     date: () => new Date().toString(),
-    whoami: () => document.getElementById('userName').textContent || 'Guest',
+    whoami: () => document.getElementById('userName').textContent || 'Operator',
     ls: () => Object.keys(files).join('  ') || '(empty)',
-    about: () => 'AI Gaming OS — single-file browser desktop with free AI chat.',
-    echo: (args) => args.join(' '),
-    cat: (args) => files[args[0]] || `cat: ${args[0]}: No such file`
+    routes: () => routes.map(r => `${r.name}: ${r.from} → ${r.to}`).join('\n') || '(none)',
+    about: () => 'Transport OS AI — browser desktop for logistics & AI.',
+    echo: (args) => args.join(' ')
   };
   inp.onkeypress = e => {
     if (e.key !== 'Enter') return;
     const line = inp.value.trim(); inp.value = '';
-    log(`guest@os:~$ ${line}`);
+    log(`operator@transport:~$ ${line}`);
     if (!line) return;
     const [cmd, ...args] = line.split(/\s+/);
     if (cmds[cmd]) log(cmds[cmd](args) || '');
@@ -431,147 +405,21 @@ function initTerminal() {
   };
 }
 
-function initSnake() {
-  const canvas = document.getElementById('snakeCanvas');
-  const ctx = canvas.getContext('2d');
-  const scoreEl = document.getElementById('snakeScore');
-  let snake = [{x:10,y:10}], dir = {x:1,y:0}, food = {x:15,y:15}, score = 0, running = true;
-  function draw() {
-    ctx.fillStyle = '#0f172a'; ctx.fillRect(0,0,360,360);
-    ctx.fillStyle = '#ef4444'; ctx.fillRect(food.x*18, food.y*18, 16, 16);
-    ctx.fillStyle = '#3b82f6';
-    snake.forEach(s => ctx.fillRect(s.x*18, s.y*18, 16, 16));
-  }
-  function step() {
-    if (!running) return;
-    const head = {x: snake[0].x + dir.x, y: snake[0].y + dir.y};
-    if (head.x<0 || head.y<0 || head.x>=20 || head.y>=20 || snake.some(s => s.x===head.x && s.y===head.y)) {
-      running = false; alert('Game Over! Score: ' + score); return;
-    }
-    snake.unshift(head);
-    if (head.x === food.x && head.y === food.y) {
-      score++; scoreEl.textContent = score;
-      food = {x: Math.floor(Math.random()*20), y: Math.floor(Math.random()*20)};
-    } else snake.pop();
-    draw();
-  }
-  document.addEventListener('keydown', e => {
-    if (!running) return;
-    if (e.key === 'ArrowUp' || e.key === 'w') dir = {x:0,y:-1};
-    if (e.key === 'ArrowDown' || e.key === 's') dir = {x:0,y:1};
-    if (e.key === 'ArrowLeft' || e.key === 'a') dir = {x:-1,y:0};
-    if (e.key === 'ArrowRight' || e.key === 'd') dir = {x:1,y:0};
-  });
-  setInterval(step, 120);
-  draw();
-}
-
 function saveUser() {
-  const name = document.getElementById('setUser').value.trim() || 'Guest';
+  const name = document.getElementById('setUser').value.trim() || 'Operator';
   localStorage.setItem('osUser', name);
   document.getElementById('userName').textContent = name;
-  alert('Username saved.');
+  alert('Name saved.');
 }
 function resetAll() {
-  if (confirm('Clear all local data (chat, notes, files)?')) {
+  if (confirm('Clear all local data?')) {
     localStorage.clear();
     location.reload();
   }
 }
 
-// Open AI by default once logged in
-window.openAIOnLogin = () => setTimeout(() => openApp('ai'), 300);
-</script>
-
-<!-- Firebase Auth Module -->
-<script type="module">
-  import { initializeApp } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-app.js";
-  import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signOut, onAuthStateChanged } from "https://www.gstatic.com/firebasejs/13.5.1/firebase-auth.js";
-
-  // ========== REPLACE WITH YOUR FIREBASE CONFIG ==========
-// For Firebase JS SDK v7.20.0 and later, measurementId is optional
-const firebaseConfig = {
-  apiKey: "AIzaSyBvcCBsPiMxS7G2evPjM7sANp-zSy_RkKM",
-  authDomain: "rootdonate-61e61.firebaseapp.com",
-  databaseURL: "https://rootdonate-61e61-default-rtdb.firebaseio.com",
-  projectId: "rootdonate-61e61",
-  storageBucket: "rootdonate-61e61.firebasestorage.app",
-  messagingSenderId: "754240963907",
-  appId: "1:754240963907:web:5417c2763d8f02108bdbf6",
-  measurementId: "G-0SC5R5ELT1"
-};
-  // ========================================================
-
-  const app = initializeApp(firebaseConfig);
-  const auth = getAuth(app);
-
-  let isSignUp = false;
-  const overlay = document.getElementById('authOverlay');
-  const titleEl = document.getElementById('authTitle');
-  const subEl = document.getElementById('authSubtitle');
-  const submitBtn = document.getElementById('authSubmit');
-  const toggleEl = document.getElementById('toggleAuthMode');
-  const errorEl = document.getElementById('authError');
-  const emailEl = document.getElementById('authEmail');
-  const passEl = document.getElementById('authPassword');
-  const userNameEl = document.getElementById('userName');
-
-  function showError(msg) {
-    errorEl.textContent = msg || '';
-  }
-
-  function setMode(signUp) {
-    isSignUp = signUp;
-    titleEl.textContent = signUp ? 'Create account' : 'Welcome back';
-    subEl.textContent = signUp ? 'Sign up for AI Gaming OS' : 'Sign in to your AI Gaming OS';
-    submitBtn.textContent = signUp ? 'Sign Up' : 'Sign In';
-    toggleEl.textContent = signUp ? 'Already have an account? Sign in' : 'Need an account? Sign up';
-    showError('');
-  }
-
-  toggleEl.onclick = () => setMode(!isSignUp);
-
-  submitBtn.onclick = async () => {
-    const email = emailEl.value.trim();
-    const password = passEl.value;
-    if (!email || !password) return showError('Email and password required');
-    showError('');
-    submitBtn.disabled = true;
-    try {
-      if (isSignUp) {
-        await createUserWithEmailAndPassword(auth, email, password);
-      } else {
-        await signInWithEmailAndPassword(auth, email, password);
-      }
-    } catch (err) {
-      showError(err.message.replace('Firebase: ', ''));
-    } finally {
-      submitBtn.disabled = false;
-    }
-  };
-
-  // Global logout function
-  window.logout = async () => {
-    await signOut(auth);
-  };
-
-  onAuthStateChanged(auth, (user) => {
-    if (user) {
-      overlay.classList.add('hidden');
-      userNameEl.textContent = user.email || 'User';
-      // Open AI once after login
-      if (window.openAIOnLogin && !window._aiOpened) {
-        window.openAIOnLogin();
-        window._aiOpened = true;
-      }
-    } else {
-      overlay.classList.remove('hidden');
-      userNameEl.textContent = 'Guest';
-      // Close all windows on logout
-      Object.keys(windows).forEach(closeWindow);
-      window._aiOpened = false;
-    }
-  });
+// Auto-open AI on load
+setTimeout(() => openApp('ai'), 500);
 </script>
 </body>
 </html>
