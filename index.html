@@ -3,9 +3,9 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RootDonate</title>
+<title>Transport OS AI</title>
 <style>
-* { margin:0; padding:0; box-sizing:border-box; }
+* { margin: 0; padding: 0; box-sizing: border-box; }
 body {
   font-family: system-ui, -apple-system, BlinkMacSystemFont, 'Segoe UI', sans-serif;
   background: #070b14 url('https://images.unsplash.com/photo-1449824913935-59a10b8d2000?w=1920') center/cover fixed;
@@ -14,95 +14,95 @@ body {
   overflow: hidden;
   user-select: none;
 }
-.desktop { position:relative; width:100%; height:calc(100vh - 54px); }
+.desktop { position: relative; width: 100%; height: calc(100vh - 54px); }
 .icon {
-  position:absolute; width:92px; text-align:center; cursor:pointer;
-  padding:12px 8px; border-radius:14px; transition:all .18s ease;
+  position: absolute; width: 92px; text-align: center; cursor: pointer;
+  padding: 12px 8px; border-radius: 14px; transition: all .18s ease;
 }
-.icon:hover { background:rgba(255,255,255,0.15); transform:translateY(-3px); }
-.icon .emoji { font-size:36px; display:block; margin-bottom:6px; }
-.icon span { font-size:12.5px; text-shadow:0 1px 4px #000; font-weight:500; }
+.icon:hover { background: rgba(255,255,255,0.15); transform: translateY(-3px); }
+.icon .emoji { font-size: 36px; display: block; margin-bottom: 6px; }
+.icon span { font-size: 12.5px; text-shadow: 0 1px 4px #000; font-weight: 500; }
 .window {
-  position:absolute; background:rgba(15,23,42,0.93);
-  backdrop-filter:blur(28px); border:1px solid #334155;
-  border-radius:16px; box-shadow:0 32px 64px rgba(0,0,0,0.7);
-  display:flex; flex-direction:column; min-width:420px; min-height:280px;
-  overflow:hidden; resize:both;
+  position: absolute; background: rgba(15,23,42,0.93);
+  backdrop-filter: blur(28px); border: 1px solid #334155;
+  border-radius: 16px; box-shadow: 0 32px 64px rgba(0,0,0,0.7);
+  display: flex; flex-direction: column; min-width: 420px; min-height: 280px;
+  overflow: hidden; resize: both;
 }
 .window-header {
-  background:rgba(30,41,59,0.96); padding:12px 18px;
-  display:flex; justify-content:space-between; align-items:center;
-  cursor:move; border-bottom:1px solid #334155; flex-shrink:0;
+  background: rgba(30,41,59,0.96); padding: 12px 18px;
+  display: flex; justify-content: space-between; align-items: center;
+  cursor: move; border-bottom: 1px solid #334155; flex-shrink: 0;
 }
-.window-header h3 { font-size:15px; font-weight:600; pointer-events:none; }
-.window-controls { display:flex; gap:6px; }
+.window-header h3 { font-size: 15px; font-weight: 600; pointer-events: none; }
+.window-controls { display: flex; gap: 6px; }
 .window-controls button {
-  width:34px; height:28px; border:none; border-radius:7px;
-  background:transparent; color:#94a3b8; cursor:pointer; font-size:15px;
+  width: 34px; height: 28px; border: none; border-radius: 7px;
+  background: transparent; color: #94a3b8; cursor: pointer; font-size: 15px;
 }
-.window-controls button:hover { background:#334155; color:#fff; }
-.window-controls .close:hover { background:#ef4444; }
-.window-content { flex:1; overflow:auto; padding:18px; }
+.window-controls button:hover { background: #334155; color: #fff; }
+.window-controls .close:hover { background: #ef4444; }
+.window-content { flex: 1; overflow: auto; padding: 18px; }
 .taskbar {
-  position:fixed; bottom:0; left:0; right:0; height:54px;
-  background:rgba(15,23,42,0.97); backdrop-filter:blur(24px);
-  border-top:1px solid #334155; display:flex; align-items:center;
-  padding:0 14px; gap:12px; z-index:9999;
+  position: fixed; bottom: 0; left: 0; right: 0; height: 54px;
+  background: rgba(15,23,42,0.97); backdrop-filter: blur(24px);
+  border-top: 1px solid #334155; display: flex; align-items: center;
+  padding: 0 14px; gap: 12px; z-index: 9999;
 }
 .start-btn {
-  background:#3b82f6; border:none; color:white; width:40px; height:40px;
-  border-radius:12px; cursor:pointer; font-size:22px; font-weight:bold;
+  background: #3b82f6; border: none; color: white; width: 40px; height: 40px;
+  border-radius: 12px; cursor: pointer; font-size: 22px; font-weight: bold;
 }
-.start-btn:hover { background:#2563eb; }
-.taskbar-apps { display:flex; gap:8px; flex:1; overflow:auto; }
+.start-btn:hover { background: #2563eb; }
+.taskbar-apps { display: flex; gap: 8px; flex: 1; overflow: auto; }
 .task-app {
-  padding:8px 16px; border-radius:10px; background:rgba(255,255,255,0.08);
-  cursor:pointer; font-size:14px; display:flex; align-items:center; gap:8px; white-space:nowrap;
+  padding: 8px 16px; border-radius: 10px; background: rgba(255,255,255,0.08);
+  cursor: pointer; font-size: 14px; display: flex; align-items: center; gap: 8px; white-space: nowrap;
 }
-.task-app.active { background:#3b82f6; }
-.user-area { display:flex; align-items:center; gap:16px; font-size:14px; }
+.task-app.active { background: #3b82f6; }
+.user-area { display: flex; align-items: center; gap: 16px; font-size: 14px; }
 .logout-btn {
-  background:transparent; border:1px solid #475569; color:#cbd5e1;
-  padding:6px 14px; border-radius:8px; cursor:pointer;
+  background: transparent; border: 1px solid #475569; color: #cbd5e1;
+  padding: 6px 14px; border-radius: 8px; cursor: pointer;
 }
-.logout-btn:hover { background:#334155; }
-.clock { font-size:15px; padding:0 12px; min-width:78px; text-align:right; font-variant-numeric:tabular-nums; }
+.logout-btn:hover { background: #334155; }
+.clock { font-size: 15px; padding: 0 12px; min-width: 78px; text-align: right; font-variant-numeric: tabular-nums; }
 .start-menu {
-  position:fixed; bottom:62px; left:14px; width:300px;
-  background:rgba(15,23,42,0.97); backdrop-filter:blur(28px);
-  border:1px solid #334155; border-radius:16px; padding:12px;
-  display:none; z-index:10000; box-shadow:0 20px 50px rgba(0,0,0,0.6);
+  position: fixed; bottom: 62px; left: 14px; width: 300px;
+  background: rgba(15,23,42,0.97); backdrop-filter: blur(28px);
+  border: 1px solid #334155; border-radius: 16px; padding: 12px;
+  display: none; z-index: 10000; box-shadow: 0 20px 50px rgba(0,0,0,0.6);
 }
-.start-menu.open { display:block; }
+.start-menu.open { display: block; }
 .start-item {
-  padding:12px 16px; border-radius:12px; cursor:pointer; display:flex;
-  align-items:center; gap:14px; font-size:15px;
+  padding: 12px 16px; border-radius: 12px; cursor: pointer; display: flex;
+  align-items: center; gap: 14px; font-size: 15px;
 }
-.start-item:hover { background:rgba(255,255,255,0.1); }
+.start-item:hover { background: rgba(255,255,255,0.1); }
 .message {
-  margin-bottom:12px; padding:12px 16px; border-radius:16px;
-  max-width:86%; line-height:1.55; white-space:pre-wrap;
+  margin-bottom: 12px; padding: 12px 16px; border-radius: 16px;
+  max-width: 86%; line-height: 1.55; white-space: pre-wrap;
 }
-.message.user { background:#3b82f6; margin-left:auto; }
-.message.ai { background:#1e293b; }
-.chat-input { display:flex; gap:10px; }
+.message.user { background: #3b82f6; margin-left: auto; }
+.message.ai { background: #1e293b; }
+.chat-input { display: flex; gap: 10px; }
 .chat-input input {
-  flex:1; padding:12px 16px; border-radius:12px; border:1px solid #475569;
-  background:#0f172a; color:#e2e8f0; font-size:15px;
+  flex: 1; padding: 12px 16px; border-radius: 12px; border: 1px solid #475569;
+  background: #0f172a; color: #e2e8f0; font-size: 15px;
 }
 .chat-input button {
-  background:#3b82f6; color:white; border:none; padding:0 22px;
-  border-radius:12px; cursor:pointer; font-weight:600; font-size:15px;
+  background: #3b82f6; color: white; border: none; padding: 0 22px;
+  border-radius: 12px; cursor: pointer; font-weight: 600; font-size: 15px;
 }
 .file-item, .note-item, .route-item {
-  padding:10px 14px; background:rgba(255,255,255,0.07); border-radius:10px;
-  margin-bottom:8px; cursor:pointer; transition:background .15s;
+  padding: 10px 14px; background: rgba(255,255,255,0.07); border-radius: 10px;
+  margin-bottom: 8px; cursor: pointer; transition: background .15s;
 }
-.file-item:hover, .note-item:hover, .route-item:hover { background:rgba(255,255,255,0.13); }
-input, textarea, button { font-family:inherit; }
-textarea { width:100%; min-height:200px; padding:14px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; resize:vertical; }
-.hidden { display:none !important; }
-.gps-info { background:#0f172a; padding:10px; border-radius:8px; margin-bottom:12px; font-size:13px; color:#94a3b8; }
+.file-item:hover, .note-item:hover, .route-item:hover { background: rgba(255,255,255,0.13); }
+input, textarea, button { font-family: inherit; }
+textarea { width: 100%; min-height: 200px; padding: 14px; border-radius: 10px; border: 1px solid #475569; background: #0f172a; color: #e2e8f0; resize: vertical; }
+.hidden { display: none !important; }
+.gps-info { background: #0f172a; padding: 10px; border-radius: 8px; margin-bottom: 12px; font-size: 13px; color: #94a3b8; }
 </style>
 </head>
 <body>
@@ -155,7 +155,8 @@ let routes = JSON.parse(localStorage.getItem('routes') || '[{"name":"City Loop",
 let currentPos = null;
 
 function updateClock() {
-  document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
+  const el = document.getElementById('clock');
+  if (el) el.textContent = new Date().toLocaleTimeString([], { hour: '2-digit', minute: '2-digit' });
 }
 setInterval(updateClock, 1000);
 updateClock();
@@ -183,12 +184,21 @@ function getLocation() {
   });
 }
 
+function showGPS() {
+  getLocation().then(p => {
+    alert(p
+      ? `GPS: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} (±${Math.round(p.acc)}m)`
+      : 'GPS unavailable'
+    );
+  });
+}
+
 function haversine(lat1, lon1, lat2, lon2) {
   const R = 6371;
   const dLat = (lat2 - lat1) * Math.PI / 180;
   const dLon = (lon2 - lon1) * Math.PI / 180;
-  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
-  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+  const a = Math.sin(dLat / 2) ** 2 + Math.cos(lat1 * Math.PI / 180) * Math.cos(lat2 * Math.PI / 180) * Math.sin(dLon / 2) ** 2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
 }
 
 function estimateTime(km, avgSpeed = 45) {
@@ -209,12 +219,47 @@ function openApp(type) {
   win.style.zIndex = ++zIndex;
 
   let content = '';
-  if (type === 'ai') content = `<div style="height:100%;display:flex;flex-direction:column;"><div id="chatMessages" style="flex:1;overflow-y:auto;margin-bottom:14px;"></div><div class="chat-input"><input type="text" id="chatInput" placeholder="Ask about routes, logistics, fleet, or anything..."><button id="sendBtn">Send</button></div></div>`;
-  else if (type === 'routes') content = `<div id="gpsBox" class="gps-info">Locating...</div><div id="routeList"></div><div style="margin-top:16px;display:flex;gap:8px;"><input id="routeName" placeholder="Route name" style="flex:1;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"><button onclick="addRoute()" style="padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Add</button></div>`;
-  else if (type === 'files') content = `<div id="fileList"></div><div style="margin-top:14px;"><input id="newFileName" placeholder="filename.txt" style="width:65%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"><button onclick="createFile()" style="margin-left:8px;padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Create</button></div>`;
-  else if (type === 'terminal') content = `<div id="termOutput" style="font-family:monospace;font-size:14px;color:#94a3b8;height:320px;overflow:auto;white-space:pre-wrap;background:#0f172a;padding:14px;border-radius:10px;margin-bottom:12px;"></div><div style="display:flex;"><span style="color:#3b82f6;">operator@transport:~$ </span><input id="termInput" style="flex:1;background:transparent;border:none;color:#e2e8f0;outline:none;font-family:monospace;font-size:14px;" autofocus></div>`;
-  else if (type === 'notes') content = `<div id="notesList"></div><input id="newNote" placeholder="New note (Enter to add)..." style="width:100%;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">`;
-  else if (type === 'settings') content = `<h3 style="margin-bottom:16px;">Settings</h3><p style="color:#94a3b8;margin-bottom:16px;">Transport OS AI — fully local + GPS</p><label>Operator Name<br><input id="setUser" value="${localStorage.getItem('osUser')||'Operator'}" style="width:100%;margin:8px 0 12px;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"></label><button onclick="saveUser()" style="padding:10px 18px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer;">Save</button><br><br><button onclick="getLocation().then(p => alert(p ? `GPS: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} (±${Math.round(p.acc)}m)` : 'GPS unavailable'))" style="padding:10px 18px;background:#10b981;color:white;border:none;border-radius:8px;cursor:pointer;">Get GPS Now</button>`;
+  if (type === 'ai') {
+    content = `<div style="height:100%;display:flex;flex-direction:column;">
+      <div id="chatMessages" style="flex:1;overflow-y:auto;margin-bottom:14px;"></div>
+      <div class="chat-input">
+        <input type="text" id="chatInput" placeholder="Ask about routes, logistics, fleet, or anything...">
+        <button id="sendBtn">Send</button>
+      </div>
+    </div>`;
+  } else if (type === 'routes') {
+    content = `<div id="gpsBox" class="gps-info">Locating...</div>
+      <div id="routeList"></div>
+      <div style="margin-top:16px;display:flex;gap:8px;">
+        <input id="routeName" placeholder="Route name" style="flex:1;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">
+        <button onclick="addRoute()" style="padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Add</button>
+      </div>`;
+  } else if (type === 'files') {
+    content = `<div id="fileList"></div>
+      <div style="margin-top:14px;">
+        <input id="newFileName" placeholder="filename.txt" style="width:65%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">
+        <button onclick="createFile()" style="margin-left:8px;padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Create</button>
+      </div>`;
+  } else if (type === 'terminal') {
+    content = `<div id="termOutput" style="font-family:monospace;font-size:14px;color:#94a3b8;height:320px;overflow:auto;white-space:pre-wrap;background:#0f172a;padding:14px;border-radius:10px;margin-bottom:12px;"></div>
+      <div style="display:flex;">
+        <span style="color:#3b82f6;">operator@transport:~$ </span>
+        <input id="termInput" style="flex:1;background:transparent;border:none;color:#e2e8f0;outline:none;font-family:monospace;font-size:14px;" autofocus>
+      </div>`;
+  } else if (type === 'notes') {
+    content = `<div id="notesList"></div>
+      <input id="newNote" placeholder="New note (Enter to add)..." style="width:100%;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">`;
+  } else if (type === 'settings') {
+    const savedName = localStorage.getItem('osUser') || 'Operator';
+    content = `<h3 style="margin-bottom:16px;">Settings</h3>
+      <p style="color:#94a3b8;margin-bottom:16px;">Transport OS AI — fully local + GPS</p>
+      <label>Operator Name<br>
+        <input id="setUser" value="${savedName}" style="width:100%;margin:8px 0 12px;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">
+      </label>
+      <button onclick="saveUser()" style="padding:10px 18px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer;">Save</button>
+      <br><br>
+      <button onclick="showGPS()" style="padding:10px 18px;background:#10b981;color:white;border:none;border-radius:8px;cursor:pointer;">Get GPS Now</button>`;
+  }
 
   win.innerHTML = `
     <div class="window-header">
@@ -240,11 +285,18 @@ function openApp(type) {
 }
 
 function closeWindow(type) {
-  if (windows[type]) { windows[type].remove(); delete windows[type]; updateTaskbar(); }
+  if (windows[type]) {
+    windows[type].remove();
+    delete windows[type];
+    updateTaskbar();
+  }
 }
-function minimizeWindow(type) { if (windows[type]) windows[type].style.display = 'none'; }
+function minimizeWindow(type) {
+  if (windows[type]) windows[type].style.display = 'none';
+}
 function maximizeWindow(type) {
-  const win = windows[type]; if (!win) return;
+  const win = windows[type];
+  if (!win) return;
   if (win.dataset.max === '1') {
     win.style.width = win.dataset.oldW || '500px';
     win.style.height = win.dataset.oldH || '480px';
@@ -252,10 +304,15 @@ function maximizeWindow(type) {
     win.style.top = win.dataset.oldT || '60px';
     win.dataset.max = '0';
   } else {
-    win.dataset.oldW = win.style.width; win.dataset.oldH = win.style.height;
-    win.dataset.oldL = win.style.left; win.dataset.oldT = win.style.top;
-    win.style.width = '100%'; win.style.height = 'calc(100vh - 54px)';
-    win.style.left = '0'; win.style.top = '0'; win.dataset.max = '1';
+    win.dataset.oldW = win.style.width;
+    win.dataset.oldH = win.style.height;
+    win.dataset.oldL = win.style.left;
+    win.dataset.oldT = win.style.top;
+    win.style.width = '100%';
+    win.style.height = 'calc(100vh - 54px)';
+    win.style.left = '0';
+    win.style.top = '0';
+    win.dataset.max = '1';
   }
 }
 function focusWindow(type) {
@@ -271,7 +328,8 @@ function makeDraggable(win) {
     if (e.target.closest('.window-controls')) return;
     isDragging = true;
     const rect = win.getBoundingClientRect();
-    offsetX = e.clientX - rect.left; offsetY = e.clientY - rect.top;
+    offsetX = e.clientX - rect.left;
+    offsetY = e.clientY - rect.top;
     header.setPointerCapture(e.pointerId);
     focusWindow(win.id.replace('win-', ''));
   };
@@ -280,10 +338,11 @@ function makeDraggable(win) {
     win.style.left = (e.clientX - offsetX) + 'px';
     win.style.top = (e.clientY - offsetY) + 'px';
   };
-  header.onpointerup = () => isDragging = false;
+  header.onpointerup = () => { isDragging = false; };
 }
 function updateTaskbar() {
   const bar = document.getElementById('taskbarApps');
+  if (!bar) return;
   bar.innerHTML = '';
   Object.keys(windows).forEach(type => {
     const btn = document.createElement('div');
@@ -297,7 +356,8 @@ function updateTaskbar() {
 function localAIResponse(text) {
   const t = text.toLowerCase();
   if (t.includes('route') || t.includes('distance') || t.includes('time') || t.includes('eta')) {
-    return `Route planning ready. Current GPS: ${currentPos ? currentPos.lat.toFixed(4) + ', ' + currentPos.lon.toFixed(4) : 'not available'}.\n\nTypical averages: urban 35–45 km/h, highway 80–100 km/h. Use the Routes app to add legs and get estimates.`;
+    const gps = currentPos ? `${currentPos.lat.toFixed(4)}, ${currentPos.lon.toFixed(4)}` : 'not available';
+    return `Route planning ready. Current GPS: ${gps}.\n\nTypical averages: urban 35–45 km/h, highway 80–100 km/h. Use the Routes app to add legs and get estimates.`;
   }
   if (t.includes('fleet') || t.includes('vehicle')) {
     return 'Fleet status: All units operational. Recommend checking fuel, driver hours, and next maintenance windows. Open Routes for active assignments.';
@@ -312,10 +372,15 @@ function initAI() {
   const messagesEl = document.getElementById('chatMessages');
   const input = document.getElementById('chatInput');
   const btn = document.getElementById('sendBtn');
+  if (!messagesEl || !input || !btn) return;
+
   function renderHistory() {
     messagesEl.innerHTML = '';
-    if (chatHistory.length === 0) addMessage("Transport OS AI online. GPS + local route estimates ready. Ask about optimization, ETAs, or logistics.", false);
-    else chatHistory.forEach(m => addMessage(m.content, m.role === 'user', false));
+    if (chatHistory.length === 0) {
+      addMessage("Transport OS AI online. GPS + local route estimates ready. Ask about optimization, ETAs, or logistics.", false);
+    } else {
+      chatHistory.forEach(m => addMessage(m.content, m.role === 'user', false));
+    }
   }
   function addMessage(text, isUser, save = true) {
     const div = document.createElement('div');
@@ -329,8 +394,12 @@ function initAI() {
     }
   }
   async function send() {
-    const text = input.value.trim(); if (!text) return;
-    addMessage(text, true); input.value = ''; btn.disabled = true; btn.textContent = 'Thinking...';
+    const text = input.value.trim();
+    if (!text) return;
+    addMessage(text, true);
+    input.value = '';
+    btn.disabled = true;
+    btn.textContent = 'Thinking...';
     try {
       const res = await fetch('https://api.apiaifree.com/v1/chat/completions', {
         method: 'POST',
@@ -349,7 +418,10 @@ function initAI() {
       addMessage(data.choices?.[0]?.message?.content || localAIResponse(text), false);
     } catch {
       addMessage(localAIResponse(text), false);
-    } finally { btn.disabled = false; btn.textContent = 'Send'; }
+    } finally {
+      btn.disabled = false;
+      btn.textContent = 'Send';
+    }
   }
   btn.onclick = send;
   input.onkeypress = e => { if (e.key === 'Enter') send(); };
@@ -367,8 +439,9 @@ function updateGpsBox() {
 }
 
 function renderRoutes() {
-  const el = document.getElementById('routeList'); if (!el) return;
-  el.innerHTML = routes.map((r,i) => `
+  const el = document.getElementById('routeList');
+  if (!el) return;
+  el.innerHTML = routes.map((r, i) => `
     <div class="route-item">
       <strong>${r.name}</strong> • ${r.from} → ${r.to}<br>
       <span style="color:#94a3b8;font-size:13px;">${r.distance} • ${r.time || '—'} • ${r.status}</span>
@@ -376,33 +449,38 @@ function renderRoutes() {
     </div>`).join('') || '<p style="color:#94a3b8;">No routes yet. Add one below.</p>';
 }
 function addRoute() {
-  const name = document.getElementById('routeName').value.trim();
+  const nameInput = document.getElementById('routeName');
+  if (!nameInput) return;
+  const name = nameInput.value.trim();
   if (!name) return;
   const dist = (Math.random() * 40 + 10).toFixed(1);
   const time = estimateTime(parseFloat(dist));
   routes.push({ name, from: 'Origin', to: 'Destination', distance: dist + ' km', status: 'Pending', time });
   localStorage.setItem('routes', JSON.stringify(routes));
-  document.getElementById('routeName').value = '';
+  nameInput.value = '';
   renderRoutes();
 }
 function deleteRoute(i) {
-  routes.splice(i,1);
+  routes.splice(i, 1);
   localStorage.setItem('routes', JSON.stringify(routes));
   renderRoutes();
 }
 
 function renderFiles() {
-  const el = document.getElementById('fileList'); if (!el) return;
-  el.innerHTML = Object.keys(files).map(name => 
+  const el = document.getElementById('fileList');
+  if (!el) return;
+  el.innerHTML = Object.keys(files).map(name =>
     `<div class="file-item" onclick="editFile('${name}')">${name}</div>`
   ).join('') || '<p style="color:#94a3b8;">No files.</p>';
 }
 function createFile() {
-  const name = document.getElementById('newFileName').value.trim();
+  const nameInput = document.getElementById('newFileName');
+  if (!nameInput) return;
+  const name = nameInput.value.trim();
   if (!name) return;
   files[name] = '';
   localStorage.setItem('files', JSON.stringify(files));
-  document.getElementById('newFileName').value = '';
+  nameInput.value = '';
   renderFiles();
   editFile(name);
 }
@@ -416,20 +494,25 @@ function editFile(name) {
 }
 
 function renderNotes() {
-  const el = document.getElementById('notesList'); if (!el) return;
-  el.innerHTML = notes.map((n,i) => `<div class="note-item">${n.replace(/\n/g,'<br>')} <span style="float:right;color:#f87171;cursor:pointer;" onclick="deleteNote(${i})">✕</span></div>`).join('');
+  const el = document.getElementById('notesList');
+  if (!el) return;
+  el.innerHTML = notes.map((n, i) =>
+    `<div class="note-item">${n.replace(/\n/g, '<br>')} <span style="float:right;color:#f87171;cursor:pointer;" onclick="deleteNote(${i})">✕</span></div>`
+  ).join('');
   const input = document.getElementById('newNote');
-  if (input) input.onkeypress = e => {
-    if (e.key === 'Enter' && input.value.trim()) {
-      notes.push(input.value.trim());
-      localStorage.setItem('notes', JSON.stringify(notes));
-      input.value = '';
-      renderNotes();
-    }
-  };
+  if (input) {
+    input.onkeypress = e => {
+      if (e.key === 'Enter' && input.value.trim()) {
+        notes.push(input.value.trim());
+        localStorage.setItem('notes', JSON.stringify(notes));
+        input.value = '';
+        renderNotes();
+      }
+    };
+  }
 }
 function deleteNote(i) {
-  notes.splice(i,1);
+  notes.splice(i, 1);
   localStorage.setItem('notes', JSON.stringify(notes));
   renderNotes();
 }
@@ -437,13 +520,14 @@ function deleteNote(i) {
 function initTerminal() {
   const out = document.getElementById('termOutput');
   const inp = document.getElementById('termInput');
+  if (!out || !inp) return;
   const log = (t) => { out.textContent += t + '\n'; out.scrollTop = out.scrollHeight; };
   log('Transport OS AI Terminal\nType "help" for commands.\n');
   const cmds = {
     help: () => 'Commands: help, clear, echo [text], date, whoami, ls, routes, gps, about',
     clear: () => { out.textContent = ''; return ''; },
     date: () => new Date().toString(),
-    whoami: () => document.getElementById('userName').textContent || 'Operator',
+    whoami: () => document.getElementById('userName')?.textContent || 'Operator',
     ls: () => Object.keys(files).join('  ') || '(empty)',
     routes: () => routes.map(r => `${r.name}: ${r.from} → ${r.to} (${r.distance}, ${r.time})`).join('\n') || '(none)',
     gps: () => currentPos ? `${currentPos.lat.toFixed(5)}, ${currentPos.lon.toFixed(5)} (±${Math.round(currentPos.acc)}m)` : 'No GPS lock',
@@ -452,7 +536,8 @@ function initTerminal() {
   };
   inp.onkeypress = e => {
     if (e.key !== 'Enter') return;
-    const line = inp.value.trim(); inp.value = '';
+    const line = inp.value.trim();
+    inp.value = '';
     log(`operator@transport:~$ ${line}`);
     if (!line) return;
     const [cmd, ...args] = line.split(/\s+/);
@@ -462,9 +547,12 @@ function initTerminal() {
 }
 
 function saveUser() {
-  const name = document.getElementById('setUser').value.trim() || 'Operator';
+  const input = document.getElementById('setUser');
+  if (!input) return;
+  const name = input.value.trim() || 'Operator';
   localStorage.setItem('osUser', name);
-  document.getElementById('userName').textContent = name;
+  const userEl = document.getElementById('userName');
+  if (userEl) userEl.textContent = name;
   alert('Name saved.');
 }
 function resetAll() {
