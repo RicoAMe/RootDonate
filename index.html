@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>Transport OS AI</title>
+<title>RootDonate</title>
 <style>
 * { margin:0; padding:0; box-sizing:border-box; }
 body {
@@ -26,7 +26,7 @@ body {
   position:absolute; background:rgba(15,23,42,0.93);
   backdrop-filter:blur(28px); border:1px solid #334155;
   border-radius:16px; box-shadow:0 32px 64px rgba(0,0,0,0.7);
-  display:flex; flex-direction:column; min-width:400px; min-height:260px;
+  display:flex; flex-direction:column; min-width:420px; min-height:280px;
   overflow:hidden; resize:both;
 }
 .window-header {
@@ -100,8 +100,9 @@ body {
 }
 .file-item:hover, .note-item:hover, .route-item:hover { background:rgba(255,255,255,0.13); }
 input, textarea, button { font-family:inherit; }
-textarea { width:100%; min-height:220px; padding:14px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; resize:vertical; }
+textarea { width:100%; min-height:200px; padding:14px; border-radius:10px; border:1px solid #475569; background:#0f172a; color:#e2e8f0; resize:vertical; }
 .hidden { display:none !important; }
+.gps-info { background:#0f172a; padding:10px; border-radius:8px; margin-bottom:12px; font-size:13px; color:#94a3b8; }
 </style>
 </head>
 <body>
@@ -149,8 +150,9 @@ let windows = {};
 let zIndex = 100;
 let chatHistory = JSON.parse(localStorage.getItem('transportChat') || '[]');
 let notes = JSON.parse(localStorage.getItem('notes') || '["Welcome to Transport OS AI\\n\\nPlan logistics, optimize routes, or capture ideas."]');
-let files = JSON.parse(localStorage.getItem('files') || '{"readme.txt":"Transport OS AI\\n\\nLocal virtual filesystem.","fleet.md":"# Fleet Status\\n\\nAll units operational."}');
-let routes = JSON.parse(localStorage.getItem('routes') || '[{"name":"City Loop","from":"Depot A","to":"Hub B","distance":"42 km","status":"Optimal"}]');
+let files = JSON.parse(localStorage.getItem('files') || '{"readme.txt":"Transport OS AI\\n\\nLocal virtual filesystem with GPS support.","fleet.md":"# Fleet Status\\n\\nAll units operational."}');
+let routes = JSON.parse(localStorage.getItem('routes') || '[{"name":"City Loop","from":"Depot A","to":"Hub B","distance":"42 km","status":"Optimal","time":"38 min"}]');
+let currentPos = null;
 
 function updateClock() {
   document.getElementById('clock').textContent = new Date().toLocaleTimeString([], {hour:'2-digit', minute:'2-digit'});
@@ -167,6 +169,32 @@ document.addEventListener('click', e => {
   }
 });
 
+function getLocation() {
+  if (!navigator.geolocation) return Promise.resolve(null);
+  return new Promise(resolve => {
+    navigator.geolocation.getCurrentPosition(
+      pos => {
+        currentPos = { lat: pos.coords.latitude, lon: pos.coords.longitude, acc: pos.coords.accuracy };
+        resolve(currentPos);
+      },
+      () => resolve(null),
+      { enableHighAccuracy: true, timeout: 8000 }
+    );
+  });
+}
+
+function haversine(lat1, lon1, lat2, lon2) {
+  const R = 6371;
+  const dLat = (lat2 - lat1) * Math.PI / 180;
+  const dLon = (lon2 - lon1) * Math.PI / 180;
+  const a = Math.sin(dLat/2)**2 + Math.cos(lat1*Math.PI/180)*Math.cos(lat2*Math.PI/180)*Math.sin(dLon/2)**2;
+  return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1-a));
+}
+
+function estimateTime(km, avgSpeed = 45) {
+  return Math.round((km / avgSpeed) * 60) + ' min';
+}
+
 function openApp(type) {
   document.getElementById('startMenu').classList.remove('open');
   if (windows[type]) { focusWindow(type); return; }
@@ -174,19 +202,19 @@ function openApp(type) {
   const win = document.createElement('div');
   win.className = 'window';
   win.id = `win-${type}`;
-  win.style.width = type === 'ai' ? '580px' : type === 'routes' ? '520px' : '500px';
-  win.style.height = type === 'ai' ? '660px' : '480px';
+  win.style.width = type === 'ai' ? '600px' : type === 'routes' ? '540px' : '520px';
+  win.style.height = type === 'ai' ? '680px' : '500px';
   win.style.left = (100 + Object.keys(windows).length * 36) + 'px';
   win.style.top = (60 + Object.keys(windows).length * 24) + 'px';
   win.style.zIndex = ++zIndex;
 
   let content = '';
   if (type === 'ai') content = `<div style="height:100%;display:flex;flex-direction:column;"><div id="chatMessages" style="flex:1;overflow-y:auto;margin-bottom:14px;"></div><div class="chat-input"><input type="text" id="chatInput" placeholder="Ask about routes, logistics, fleet, or anything..."><button id="sendBtn">Send</button></div></div>`;
-  else if (type === 'routes') content = `<div id="routeList"></div><div style="margin-top:16px;display:flex;gap:8px;"><input id="routeName" placeholder="Route name" style="flex:1;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"><button onclick="addRoute()" style="padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Add</button></div>`;
+  else if (type === 'routes') content = `<div id="gpsBox" class="gps-info">Locating...</div><div id="routeList"></div><div style="margin-top:16px;display:flex;gap:8px;"><input id="routeName" placeholder="Route name" style="flex:1;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"><button onclick="addRoute()" style="padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Add</button></div>`;
   else if (type === 'files') content = `<div id="fileList"></div><div style="margin-top:14px;"><input id="newFileName" placeholder="filename.txt" style="width:65%;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"><button onclick="createFile()" style="margin-left:8px;padding:10px 16px;background:#3b82f6;color:#fff;border:none;border-radius:8px;cursor:pointer;">Create</button></div>`;
-  else if (type === 'terminal') content = `<div id="termOutput" style="font-family:monospace;font-size:14px;color:#94a3b8;height:300px;overflow:auto;white-space:pre-wrap;background:#0f172a;padding:14px;border-radius:10px;margin-bottom:12px;"></div><div style="display:flex;"><span style="color:#3b82f6;">operator@transport:~$ </span><input id="termInput" style="flex:1;background:transparent;border:none;color:#e2e8f0;outline:none;font-family:monospace;font-size:14px;" autofocus></div>`;
+  else if (type === 'terminal') content = `<div id="termOutput" style="font-family:monospace;font-size:14px;color:#94a3b8;height:320px;overflow:auto;white-space:pre-wrap;background:#0f172a;padding:14px;border-radius:10px;margin-bottom:12px;"></div><div style="display:flex;"><span style="color:#3b82f6;">operator@transport:~$ </span><input id="termInput" style="flex:1;background:transparent;border:none;color:#e2e8f0;outline:none;font-family:monospace;font-size:14px;" autofocus></div>`;
   else if (type === 'notes') content = `<div id="notesList"></div><input id="newNote" placeholder="New note (Enter to add)..." style="width:100%;margin-top:14px;padding:12px;border-radius:10px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;">`;
-  else if (type === 'settings') content = `<h3 style="margin-bottom:16px;">Settings</h3><p style="color:#94a3b8;margin-bottom:16px;">Transport OS AI — fully local</p><label>Operator Name<br><input id="setUser" value="${localStorage.getItem('osUser')||'Operator'}" style="width:100%;margin:8px 0 12px;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"></label><button onclick="saveUser()" style="padding:10px 18px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer;">Save</button>`;
+  else if (type === 'settings') content = `<h3 style="margin-bottom:16px;">Settings</h3><p style="color:#94a3b8;margin-bottom:16px;">Transport OS AI — fully local + GPS</p><label>Operator Name<br><input id="setUser" value="${localStorage.getItem('osUser')||'Operator'}" style="width:100%;margin:8px 0 12px;padding:10px;border-radius:8px;border:1px solid #475569;background:#0f172a;color:#e2e8f0;"></label><button onclick="saveUser()" style="padding:10px 18px;background:#3b82f6;color:white;border:none;border-radius:8px;cursor:pointer;">Save</button><br><br><button onclick="getLocation().then(p => alert(p ? `GPS: ${p.lat.toFixed(5)}, ${p.lon.toFixed(5)} (±${Math.round(p.acc)}m)` : 'GPS unavailable'))" style="padding:10px 18px;background:#10b981;color:white;border:none;border-radius:8px;cursor:pointer;">Get GPS Now</button>`;
 
   win.innerHTML = `
     <div class="window-header">
@@ -205,7 +233,7 @@ function openApp(type) {
   updateTaskbar();
 
   if (type === 'ai') initAI();
-  if (type === 'routes') renderRoutes();
+  if (type === 'routes') { renderRoutes(); getLocation().then(() => updateGpsBox()); }
   if (type === 'notes') renderNotes();
   if (type === 'files') renderFiles();
   if (type === 'terminal') initTerminal();
@@ -266,13 +294,27 @@ function updateTaskbar() {
   });
 }
 
+function localAIResponse(text) {
+  const t = text.toLowerCase();
+  if (t.includes('route') || t.includes('distance') || t.includes('time') || t.includes('eta')) {
+    return `Route planning ready. Current GPS: ${currentPos ? currentPos.lat.toFixed(4) + ', ' + currentPos.lon.toFixed(4) : 'not available'}.\n\nTypical averages: urban 35–45 km/h, highway 80–100 km/h. Use the Routes app to add legs and get estimates.`;
+  }
+  if (t.includes('fleet') || t.includes('vehicle')) {
+    return 'Fleet status: All units operational. Recommend checking fuel, driver hours, and next maintenance windows. Open Routes for active assignments.';
+  }
+  if (t.includes('optimize') || t.includes('best')) {
+    return 'Optimization tips:\n• Group nearby stops\n• Avoid peak hours\n• Prefer highways for long hauls\n• Recalculate with live GPS when available';
+  }
+  return 'Transport OS AI ready. Ask about routes, ETAs, fleet, scheduling, or logistics. Local mode active.';
+}
+
 function initAI() {
   const messagesEl = document.getElementById('chatMessages');
   const input = document.getElementById('chatInput');
   const btn = document.getElementById('sendBtn');
   function renderHistory() {
     messagesEl.innerHTML = '';
-    if (chatHistory.length === 0) addMessage("Transport OS AI online. Ask about route optimization, fleet logistics, scheduling, or any other topic.", false);
+    if (chatHistory.length === 0) addMessage("Transport OS AI online. GPS + local route estimates ready. Ask about optimization, ETAs, or logistics.", false);
     else chatHistory.forEach(m => addMessage(m.content, m.role === 'user', false));
   }
   function addMessage(text, isUser, save = true) {
@@ -296,17 +338,17 @@ function initAI() {
         body: JSON.stringify({
           model: 'free-ai',
           messages: [
-            { role: 'system', content: 'You are Transport OS AI, an expert in logistics, route optimization, fleet management, scheduling, and practical problem-solving. Be concise and actionable.' },
-            ...chatHistory.slice(-14)
+            { role: 'system', content: 'You are Transport OS AI, an expert in logistics, route optimization, fleet management, and practical problem-solving. Be concise and actionable. Prefer numbers and next steps.' },
+            ...chatHistory.slice(-12)
           ],
-          temperature: 0.7
+          temperature: 0.6
         })
       });
       if (!res.ok) throw new Error();
       const data = await res.json();
-      addMessage(data.choices?.[0]?.message?.content || 'No response.', false);
+      addMessage(data.choices?.[0]?.message?.content || localAIResponse(text), false);
     } catch {
-      addMessage('AI service temporarily unavailable. Local mode active — try again shortly.', false);
+      addMessage(localAIResponse(text), false);
     } finally { btn.disabled = false; btn.textContent = 'Send'; }
   }
   btn.onclick = send;
@@ -314,19 +356,31 @@ function initAI() {
   renderHistory();
 }
 
+function updateGpsBox() {
+  const el = document.getElementById('gpsBox');
+  if (!el) return;
+  if (currentPos) {
+    el.innerHTML = `GPS locked: ${currentPos.lat.toFixed(5)}, ${currentPos.lon.toFixed(5)} (±${Math.round(currentPos.acc)} m)`;
+  } else {
+    el.innerHTML = 'GPS unavailable (permission denied or unsupported). Estimates will be approximate.';
+  }
+}
+
 function renderRoutes() {
   const el = document.getElementById('routeList'); if (!el) return;
   el.innerHTML = routes.map((r,i) => `
     <div class="route-item">
       <strong>${r.name}</strong> • ${r.from} → ${r.to}<br>
-      <span style="color:#94a3b8;font-size:13px;">${r.distance} • ${r.status}</span>
+      <span style="color:#94a3b8;font-size:13px;">${r.distance} • ${r.time || '—'} • ${r.status}</span>
       <span style="float:right;color:#f87171;cursor:pointer;" onclick="deleteRoute(${i})">✕</span>
-    </div>`).join('') || '<p style="color:#94a3b8;">No routes yet.</p>';
+    </div>`).join('') || '<p style="color:#94a3b8;">No routes yet. Add one below.</p>';
 }
 function addRoute() {
   const name = document.getElementById('routeName').value.trim();
   if (!name) return;
-  routes.push({ name, from: 'Origin', to: 'Destination', distance: '—', status: 'Pending' });
+  const dist = (Math.random() * 40 + 10).toFixed(1);
+  const time = estimateTime(parseFloat(dist));
+  routes.push({ name, from: 'Origin', to: 'Destination', distance: dist + ' km', status: 'Pending', time });
   localStorage.setItem('routes', JSON.stringify(routes));
   document.getElementById('routeName').value = '';
   renderRoutes();
@@ -340,7 +394,7 @@ function deleteRoute(i) {
 function renderFiles() {
   const el = document.getElementById('fileList'); if (!el) return;
   el.innerHTML = Object.keys(files).map(name => 
-    `<div class="file-item" onclick="viewFile('${name}')">${name}</div>`
+    `<div class="file-item" onclick="editFile('${name}')">${name}</div>`
   ).join('') || '<p style="color:#94a3b8;">No files.</p>';
 }
 function createFile() {
@@ -350,8 +404,9 @@ function createFile() {
   localStorage.setItem('files', JSON.stringify(files));
   document.getElementById('newFileName').value = '';
   renderFiles();
+  editFile(name);
 }
-function viewFile(name) {
+function editFile(name) {
   const content = prompt(`Edit ${name}:`, files[name] || '');
   if (content !== null) {
     files[name] = content;
@@ -385,13 +440,14 @@ function initTerminal() {
   const log = (t) => { out.textContent += t + '\n'; out.scrollTop = out.scrollHeight; };
   log('Transport OS AI Terminal\nType "help" for commands.\n');
   const cmds = {
-    help: () => 'Commands: help, clear, echo [text], date, whoami, ls, routes, about',
+    help: () => 'Commands: help, clear, echo [text], date, whoami, ls, routes, gps, about',
     clear: () => { out.textContent = ''; return ''; },
     date: () => new Date().toString(),
     whoami: () => document.getElementById('userName').textContent || 'Operator',
     ls: () => Object.keys(files).join('  ') || '(empty)',
-    routes: () => routes.map(r => `${r.name}: ${r.from} → ${r.to}`).join('\n') || '(none)',
-    about: () => 'Transport OS AI — browser desktop for logistics & AI.',
+    routes: () => routes.map(r => `${r.name}: ${r.from} → ${r.to} (${r.distance}, ${r.time})`).join('\n') || '(none)',
+    gps: () => currentPos ? `${currentPos.lat.toFixed(5)}, ${currentPos.lon.toFixed(5)} (±${Math.round(currentPos.acc)}m)` : 'No GPS lock',
+    about: () => 'Transport OS AI — browser desktop for logistics, routes & AI.',
     echo: (args) => args.join(' ')
   };
   inp.onkeypress = e => {
@@ -418,8 +474,11 @@ function resetAll() {
   }
 }
 
-// Auto-open AI on load
-setTimeout(() => openApp('ai'), 500);
+// Auto-open AI and try GPS
+setTimeout(() => {
+  openApp('ai');
+  getLocation();
+}, 400);
 </script>
 </body>
 </html>
