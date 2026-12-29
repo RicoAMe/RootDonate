@@ -1,279 +1,166 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<title>Terminal OS AI</title>
-<style>
-  * { box-sizing: border-box; margin: 0; padding: 0; }
-  body {
-    background: #0a0a0a;
-    color: #00ff9f;
-    font-family: 'Courier New', Consolas, monospace;
-    font-size: 15px;
-    line-height: 1.45;
-    height: 100vh;
-    overflow: hidden;
-  }
-  #terminal {
-    width: 100%;
-    height: 100%;
-    padding: 18px;
-    overflow-y: auto;
-    white-space: pre-wrap;
-  }
-  .prompt { color: #00ff9f; }
-  .system { color: #66ffcc; }
-  .ai { color: #ffdd55; }
-  .error { color: #ff5555; }
-  .success { color: #55ff55; }
-  .file { color: #aaaaff; }
-  .thinking { color: #888; font-style: italic; }
-  input {
-    background: transparent;
-    border: none;
-    color: #aaffff;
-    font-family: inherit;
-    font-size: inherit;
-    outline: none;
-    width: 60%;
-  }
-</style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>cop_scanner_v3.1.9</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: monospace; }
+    body {
+      background: #0a0d12;
+      color: #e2e8f0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      min-height: 100vh;
+    }
+    .device {
+      width: 340px;
+      background: #121721;
+      border: 2px solid #283548;
+      border-radius: 28px;
+      padding: 20px;
+      box-shadow: 0 18px 40px rgba(0,0,0,0.8);
+    }
+    .header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #1e293b;
+      padding-bottom: 10px;
+      margin-bottom: 14px;
+    }
+    .title { color: #38bdf8; font-weight: bold; font-size: 14px; }
+    .status {
+      font-size: 11px;
+      padding: 2px 8px;
+      border-radius: 10px;
+      background: #064e3b;
+      color: #34d399;
+    }
+    .status.paused { background: #7f1d1d; color: #fca5a5; }
+    .freq { font-size: 11px; color: #64748b; margin-bottom: 12px; }
+    .feed {
+      background: #080b10;
+      border: 1px solid #1e293b;
+      border-radius: 10px;
+      height: 240px;
+      padding: 12px;
+      overflow-y: auto;
+      font-size: 12px;
+      line-height: 1.5;
+      margin-bottom: 14px;
+    }
+    .msg { margin-bottom: 10px; border-left: 2px solid #38bdf8; padding-left: 8px; }
+    .msg.high { border-left-color: #ef4444; color: #fca5a5; }
+    .time { font-size: 10px; color: #64748b; display: block; }
+    .btns { display: flex; gap: 10px; }
+    button {
+      flex: 1;
+      padding: 10px;
+      border: none;
+      border-radius: 8px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    #toggleBtn { background: #0284c7; color: #fff; }
+    #soundBtn { background: #1e293b; color: #cbd5e1; }
+  </style>
 </head>
 <body>
-<div id="terminal"></div>
 
-<script>
-const term = document.getElementById('terminal');
-let history = [];
-let histIndex = -1;
+  <div class="device">
+    <div class="header">
+      <span class="title">cop_scanner_v3.1.9</span>
+      <span id="status" class="status">SCANNING</span>
+    </div>
+    <div class="freq">CH-04 • VCPD / LEONIDA DISPATCH • 460.125 MHz</div>
+    <div id="feed" class="feed">
+      <div class="msg"><span class="time">[SYSTEM]</span>Plugin active. Listening to local frequencies...</div>
+    </div>
+    <div class="btns">
+      <button id="toggleBtn">PAUSE</button>
+      <button id="soundBtn">AUDIO: OFF</button>
+    </div>
+  </div>
 
-// Simulated filesystem
-const fs = {
-  '/': ['home', 'bin', 'etc', 'readme.txt'],
-  '/home': ['user', 'documents'],
-  '/home/user': ['notes.txt', 'projects'],
-  '/home/user/notes.txt': 'Welcome to Terminal OS AI.\nType "ai" followed by a question to talk to the live AI.',
-  '/readme.txt': 'Terminal OS AI v1.1\nPowered by apiaifree.com free AI API.\n\nCommands: help, ls, cat, pwd, cd, clear, ai, whoami, date, echo'
-};
+  <script>
+    const logs = [
+      { code: "10-31", text: "Armed robbery reported in Vice Beach.", high: true },
+      { code: "10-4",  text: "Unit 22-David patrolling Hamlet sector.", high: false },
+      { code: "10-80", text: "High-speed chase heading north on I-97.", high: true },
+      { code: "10-20", text: "Coast Guard sweeping Key Lento docks.", high: false },
+      { code: "10-99", text: "Wanted suspect sighted near Port Gellhorn.", high: true },
+      { code: "10-7",  text: "Air-1 chopper returning to base.", high: false }
+    ];
 
-let cwd = '/home/user';
+    const feed = document.getElementById("feed");
+    const statusEl = document.getElementById("status");
+    const toggleBtn = document.getElementById("toggleBtn");
+    const soundBtn = document.getElementById("soundBtn");
 
-// AI conversation memory
-let aiMessages = [
-  { role: "system", content: "You are a helpful AI assistant running inside a browser-based terminal OS. Be concise, clear, and friendly. You can help with commands, coding, explanations, and general questions." }
-];
+    let active = true;
+    let audioOn = false;
+    let audioCtx = null;
+    let intervalId = null;
 
-function print(text, cls = '') {
-  const line = document.createElement('div');
-  if (cls) line.className = cls;
-  line.textContent = text;
-  term.appendChild(line);
-  term.scrollTop = term.scrollHeight;
-}
-
-function prompt() {
-  const line = document.createElement('div');
-  line.innerHTML = `<span class="prompt">user@terminal:${cwd}$</span> `;
-  const input = document.createElement('input');
-  input.type = 'text';
-  input.spellcheck = false;
-  input.autocomplete = 'off';
-  line.appendChild(input);
-  term.appendChild(line);
-  input.focus();
-
-  input.addEventListener('keydown', e => {
-    if (e.key === 'Enter') {
-      const cmd = input.value.trim();
-      if (cmd) history.push(cmd);
-      histIndex = history.length;
-      input.disabled = true;
-      handleCommand(cmd);
-    } else if (e.key === 'ArrowUp') {
-      if (histIndex > 0) {
-        histIndex--;
-        input.value = history[histIndex] || '';
+    function playBeep(isHigh) {
+      if (!audioOn) return;
+      try {
+        if (!audioCtx) audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        const osc = audioCtx.createOscillator();
+        const gain = audioCtx.createGain();
+        osc.type = "sine";
+        osc.frequency.value = isHigh ? 880 : 520;
+        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+        osc.connect(gain);
+        gain.connect(audioCtx.destination);
+        osc.start();
+        osc.stop(audioCtx.currentTime + 0.18);
+      } catch (e) {
+        // Audio not supported or blocked
       }
-      e.preventDefault();
-    } else if (e.key === 'ArrowDown') {
-      if (histIndex < history.length - 1) {
-        histIndex++;
-        input.value = history[histIndex] || '';
-      } else {
-        histIndex = history.length;
-        input.value = '';
-      }
-      e.preventDefault();
-    }
-  });
-}
-
-function resolvePath(path) {
-  if (!path || path === '.') return cwd;
-  if (path.startsWith('/')) return path;
-  if (path === '..') {
-    const parts = cwd.split('/').filter(Boolean);
-    parts.pop();
-    return '/' + parts.join('/');
-  }
-  return cwd === '/' ? '/' + path : cwd + '/' + path;
-}
-
-async function callAI(userText) {
-  aiMessages.push({ role: "user", content: userText });
-
-  try {
-    const res = await fetch("https://api.apiaifree.com/v1/chat/completions", {
-      method: "POST",
-      headers: { "Content-Type": "application/json" },
-      body: JSON.stringify({
-        model: "free-ai",
-        messages: aiMessages,
-        temperature: 0.7,
-        max_tokens: 800
-      })
-    });
-
-    if (!res.ok) {
-      throw new Error(`API error: ${res.status}`);
     }
 
-    const data = await res.json();
-    const reply = data.choices?.[0]?.message?.content?.trim() || "(no response)";
-    aiMessages.push({ role: "assistant", content: reply });
-    return reply;
-  } catch (err) {
-    return `Error contacting AI: ${err.message}`;
-  }
-}
+    function pushLog() {
+      if (!active) return;
+      const item = logs[Math.floor(Math.random() * logs.length)];
+      const time = new Date().toTimeString().split(" ")[0];
+      const div = document.createElement("div");
+      div.className = "msg" + (item.high ? " high" : "");
+      div.innerHTML = `<span class="time">[${time}] ${item.code}</span>${item.text}`;
+      feed.appendChild(div);
+      feed.scrollTop = feed.scrollHeight;
+      playBeep(item.high);
+    }
 
-async function handleCommand(raw) {
-  if (!raw) {
-    prompt();
-    return;
-  }
+    function startScanning() {
+      if (intervalId) clearInterval(intervalId);
+      intervalId = setInterval(pushLog, 3000);
+    }
 
-  const parts = raw.split(/\s+/);
-  const cmd = parts[0].toLowerCase();
-  const args = parts.slice(1);
-
-  switch (cmd) {
-    case 'help':
-      print('Available commands:', 'system');
-      print('  help                 Show this help');
-      print('  ls [path]            List directory');
-      print('  cat <file>           Display file contents');
-      print('  pwd                  Print working directory');
-      print('  cd <dir>             Change directory');
-      print('  clear                Clear the terminal');
-      print('  whoami               Current user');
-      print('  date                 Current date and time');
-      print('  echo <text>          Print text');
-      print('  ai <message>         Talk to the live AI (apiaifree.com)');
-      print('  aiclear              Clear AI conversation memory');
-      print('  reboot               Restart the system');
-      break;
-
-    case 'ls':
-      const target = args[0] ? resolvePath(args[0]) : cwd;
-      if (fs[target] && Array.isArray(fs[target])) {
-        print(fs[target].join('  '), 'file');
-      } else if (fs[target]) {
-        print('(file)', 'file');
-      } else {
-        print(`ls: cannot access '${args[0] || ''}': No such file or directory`, 'error');
+    toggleBtn.onclick = () => {
+      active = !active;
+      statusEl.textContent = active ? "SCANNING" : "PAUSED";
+      statusEl.className = active ? "status" : "status paused";
+      toggleBtn.textContent = active ? "PAUSE" : "RESUME";
+      if (active) {
+        startScanning();
+      } else if (intervalId) {
+        clearInterval(intervalId);
+        intervalId = null;
       }
-      break;
+    };
 
-    case 'cat':
-      if (!args[0]) {
-        print('cat: missing file operand', 'error');
-      } else {
-        const file = resolvePath(args[0]);
-        if (typeof fs[file] === 'string') {
-          print(fs[file]);
-        } else {
-          print(`cat: ${args[0]}: No such file or is a directory`, 'error');
-        }
-      }
-      break;
+    soundBtn.onclick = () => {
+      audioOn = !audioOn;
+      soundBtn.textContent = audioOn ? "AUDIO: ON" : "AUDIO: OFF";
+    };
 
-    case 'pwd':
-      print(cwd);
-      break;
+    // Start scanning on load
+    startScanning();
+  </script>
 
-    case 'cd':
-      if (!args[0]) {
-        cwd = '/home/user';
-      } else {
-        const newPath = resolvePath(args[0]);
-        if (fs[newPath] && Array.isArray(fs[newPath])) {
-          cwd = newPath;
-        } else {
-          print(`cd: ${args[0]}: No such directory`, 'error');
-        }
-      }
-      break;
-
-    case 'clear':
-      term.innerHTML = '';
-      break;
-
-    case 'whoami':
-      print('user');
-      break;
-
-    case 'date':
-      print(new Date().toString());
-      break;
-
-    case 'echo':
-      print(args.join(' '));
-      break;
-
-    case 'aiclear':
-      aiMessages = [aiMessages[0]]; // keep system prompt
-      print('AI conversation memory cleared.', 'system');
-      break;
-
-    case 'ai':
-      if (args.length === 0) {
-        print('Usage: ai <your message>', 'system');
-      } else {
-        const question = args.join(' ');
-        print('Thinking...', 'thinking');
-        const reply = await callAI(question);
-        // Remove the "Thinking..." line by printing over it
-        const lines = term.querySelectorAll('div');
-        if (lines.length) lines[lines.length - 1].remove();
-        print(reply, 'ai');
-      }
-      break;
-
-    case 'reboot':
-      print('Rebooting Terminal OS...', 'system');
-      setTimeout(() => location.reload(), 800);
-      return;
-
-    default:
-      print(`${cmd}: command not found. Type 'help' for available commands.`, 'error');
-  }
-
-  setTimeout(prompt, 50);
-}
-
-// Boot
-print('Terminal OS AI v1.1', 'system');
-print('Booting kernel...', 'system');
-setTimeout(() => print('Connecting to apiaifree.com AI API... [OK]', 'system'), 500);
-setTimeout(() => print('Mounting virtual filesystem... [OK]', 'system'), 900);
-setTimeout(() => {
-  print('');
-  print('Welcome to Terminal OS AI', 'success');
-  print('Type "help" or "ai hello" to get started.');
-  print('');
-  prompt();
-}, 1400);
-</script>
 </body>
 </html>
