@@ -1,0 +1,215 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<title>AI Cop Scanner v3.1.9</title>
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    background: #000;
+    color: #00ff00;
+    font-family: 'Courier New', monospace;
+    font-size: 16px;
+    line-height: 1.4;
+    height: 100vh;
+    overflow: hidden;
+  }
+  #terminal {
+    width: 100%;
+    height: 100%;
+    padding: 20px;
+    overflow-y: auto;
+    white-space: pre-wrap;
+  }
+  .prompt { color: #00ff00; }
+  .user { color: #00ffaa; }
+  .system { color: #00aa00; }
+  .alert { color: #ff4444; }
+  .info { color: #44ff44; }
+  .radio { color: #ffaa00; }
+  .cursor {
+    display: inline-block;
+    width: 10px;
+    height: 1.2em;
+    background: #00ff00;
+    animation: blink 1s step-end infinite;
+    vertical-align: text-bottom;
+  }
+  @keyframes blink {
+    50% { opacity: 0; }
+  }
+  input {
+    background: transparent;
+    border: none;
+    color: #00ffaa;
+    font-family: inherit;
+    font-size: inherit;
+    outline: none;
+    width: 70%;
+  }
+</style>
+</head>
+<body>
+<div id="terminal"></div>
+
+<script>
+const term = document.getElementById('terminal');
+let history = [];
+let histIndex = -1;
+let scanning = false;
+
+function print(text, cls = '') {
+  const line = document.createElement('div');
+  if (cls) line.className = cls;
+  line.textContent = text;
+  term.appendChild(line);
+  term.scrollTop = term.scrollHeight;
+}
+
+function prompt() {
+  const line = document.createElement('div');
+  line.innerHTML = `<span class="prompt">cop_scanner@gta6:~$</span> `;
+  const input = document.createElement('input');
+  input.type = 'text';
+  input.spellcheck = false;
+  input.autocomplete = 'off';
+  line.appendChild(input);
+  term.appendChild(line);
+  input.focus();
+
+  input.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter') {
+      const cmd = input.value.trim();
+      history.push(cmd);
+      histIndex = history.length;
+      input.disabled = true;
+      handleCommand(cmd);
+    } else if (e.key === 'ArrowUp') {
+      if (histIndex > 0) {
+        histIndex--;
+        input.value = history[histIndex];
+      }
+      e.preventDefault();
+    } else if (e.key === 'ArrowDown') {
+      if (histIndex < history.length - 1) {
+        histIndex++;
+        input.value = history[histIndex];
+      } else {
+        histIndex = history.length;
+        input.value = '';
+      }
+      e.preventDefault();
+    }
+  });
+}
+
+function boot() {
+  print("Initializing AI Cop Scanner v3.1.9...", "system");
+  setTimeout(() => print("Loading encrypted radio modules... [OK]", "system"), 400);
+  setTimeout(() => print("Connecting to police frequency mesh... [OK]", "system"), 900);
+  setTimeout(() => print("AI threat classifier online... [OK]", "system"), 1400);
+  setTimeout(() => print("Dispatch geofence monitor active... [OK]", "system"), 1900);
+  setTimeout(() => {
+    print("");
+    print("========================================", "info");
+    print("   AI COP SCANNER v3.1.9  ONLINE", "info");
+    print("   Encrypted radio scanner", "info");
+    print("   Picks up frequencies from police comms", "info");
+    print("========================================", "info");
+    print("");
+    print("Type 'help' for available commands.", "system");
+    print("");
+    prompt();
+  }, 2400);
+}
+
+function handleCommand(cmd) {
+  if (!cmd) {
+    prompt();
+    return;
+  }
+
+  const parts = cmd.split(' ');
+  const base = parts[0].toLowerCase();
+
+  switch (base) {
+    case 'help':
+      print("Available commands:", "system");
+      print("  help          - Show this help");
+      print("  scan          - Scan nearby frequencies");
+      print("  listen        - Tune into live radio chatter");
+      print("  status        - System status");
+      print("  dispatch      - Check recent dispatch alerts");
+      print("  about         - About this plugin");
+      print("  clear         - Clear terminal");
+      print("  exit          - Shut down scanner");
+      break;
+
+    case 'scan':
+      print("Scanning 150-174 MHz police bands...", "system");
+      setTimeout(() => {
+        print("[+] Active channel detected: 155.370 MHz", "info");
+        print("[+] Encrypted trunked system (P25)", "info");
+        print("[+] Signal strength: ██████████░░ 82%", "info");
+        print("[!] Multiple units active in sector", "alert");
+      }, 800);
+      break;
+
+    case 'listen':
+      print("Tuning into encrypted feed...", "system");
+      setTimeout(() => {
+        print("RADIO: Unit 14, 10-31 in progress, suspect in green hoodie heading south on Vinewood Blvd.", "radio");
+        setTimeout(() => print("RADIO: All units, BOLO for black Banshee, last seen near the docks.", "radio"), 1200);
+        setTimeout(() => print("RADIO: Dispatch, we have eyes on the vehicle. Requesting air support.", "radio"), 2400);
+      }, 600);
+      break;
+
+    case 'status':
+      print("SYSTEM STATUS", "info");
+      print("  Plugin:     cop_scanner_v3.1.9");
+      print("  Status:     ACTIVE");
+      print("  Encryption: AES-256 + AI adaptive");
+      print("  Channels:   12 monitored");
+      print("  Alerts:     ENABLED");
+      print("  Battery:    87%");
+      break;
+
+    case 'dispatch':
+      print("RECENT DISPATCH ALERTS", "alert");
+      print("  [02:14] Unit 7 responding to 10-50 (vehicle accident) - Little Seoul");
+      print("  [02:09] Multiple units to 10-31 (crime in progress) - Del Perro");
+      print("  [01:58] Air support requested - Vespucci Beach");
+      print("  [01:41] Suspect vehicle description updated: red Phoenix");
+      break;
+
+    case 'about':
+      print("AI Cop Scanner v3.1.9", "info");
+      print("Encrypted radio scanner that picks up frequencies");
+      print("from police communications.");
+      print("Installed by Cal Hampton - Unwanted Attention mission.");
+      print("Third-Party Plugin for iFruit OS.");
+      break;
+
+    case 'clear':
+      term.innerHTML = '';
+      break;
+
+    case 'exit':
+      print("Shutting down AI Cop Scanner...", "system");
+      setTimeout(() => {
+        print("Connection terminated.", "alert");
+        term.innerHTML += '<div class="system">Scanner offline.</div>';
+      }, 500);
+      return;
+
+    default:
+      print(`Command not found: ${cmd}. Type 'help'.`, "alert");
+  }
+
+  setTimeout(prompt, 100);
+}
+
+boot();
+</script>
+</body>
+</html>
