@@ -2,50 +2,40 @@
 <html lang="en">
 <head>
 <meta charset="UTF-8">
-<title>AI Cop Scanner v3.1.9</title>
+<title>Terminal OS AI</title>
 <style>
   * { box-sizing: border-box; margin: 0; padding: 0; }
   body {
-    background: #000;
-    color: #00ff00;
-    font-family: 'Courier New', monospace;
-    font-size: 16px;
-    line-height: 1.4;
+    background: #0a0a0a;
+    color: #00ff9f;
+    font-family: 'Courier New', Consolas, monospace;
+    font-size: 15px;
+    line-height: 1.45;
     height: 100vh;
     overflow: hidden;
   }
   #terminal {
     width: 100%;
     height: 100%;
-    padding: 20px;
+    padding: 18px;
     overflow-y: auto;
     white-space: pre-wrap;
   }
-  .prompt { color: #00ff00; }
-  .user { color: #00ffaa; }
-  .system { color: #00aa00; }
-  .alert { color: #ff4444; }
-  .info { color: #44ff44; }
-  .radio { color: #ffaa00; }
-  .cursor {
-    display: inline-block;
-    width: 10px;
-    height: 1.2em;
-    background: #00ff00;
-    animation: blink 1s step-end infinite;
-    vertical-align: text-bottom;
-  }
-  @keyframes blink {
-    50% { opacity: 0; }
-  }
+  .prompt { color: #00ff9f; }
+  .system { color: #66ffcc; }
+  .ai { color: #ffdd55; }
+  .error { color: #ff5555; }
+  .success { color: #55ff55; }
+  .file { color: #aaaaff; }
+  .thinking { color: #888; font-style: italic; }
   input {
     background: transparent;
     border: none;
-    color: #00ffaa;
+    color: #aaffff;
     font-family: inherit;
     font-size: inherit;
     outline: none;
-    width: 70%;
+    width: 60%;
   }
 </style>
 </head>
@@ -56,7 +46,22 @@
 const term = document.getElementById('terminal');
 let history = [];
 let histIndex = -1;
-let scanning = false;
+
+// Simulated filesystem
+const fs = {
+  '/': ['home', 'bin', 'etc', 'readme.txt'],
+  '/home': ['user', 'documents'],
+  '/home/user': ['notes.txt', 'projects'],
+  '/home/user/notes.txt': 'Welcome to Terminal OS AI.\nType "ai" followed by a question to talk to the live AI.',
+  '/readme.txt': 'Terminal OS AI v1.1\nPowered by apiaifree.com free AI API.\n\nCommands: help, ls, cat, pwd, cd, clear, ai, whoami, date, echo'
+};
+
+let cwd = '/home/user';
+
+// AI conversation memory
+let aiMessages = [
+  { role: "system", content: "You are a helpful AI assistant running inside a browser-based terminal OS. Be concise, clear, and friendly. You can help with commands, coding, explanations, and general questions." }
+];
 
 function print(text, cls = '') {
   const line = document.createElement('div');
@@ -68,7 +73,7 @@ function print(text, cls = '') {
 
 function prompt() {
   const line = document.createElement('div');
-  line.innerHTML = `<span class="prompt">cop_scanner@gta6:~$</span> `;
+  line.innerHTML = `<span class="prompt">user@terminal:${cwd}$</span> `;
   const input = document.createElement('input');
   input.type = 'text';
   input.spellcheck = false;
@@ -77,23 +82,23 @@ function prompt() {
   term.appendChild(line);
   input.focus();
 
-  input.addEventListener('keydown', (e) => {
+  input.addEventListener('keydown', e => {
     if (e.key === 'Enter') {
       const cmd = input.value.trim();
-      history.push(cmd);
+      if (cmd) history.push(cmd);
       histIndex = history.length;
       input.disabled = true;
       handleCommand(cmd);
     } else if (e.key === 'ArrowUp') {
       if (histIndex > 0) {
         histIndex--;
-        input.value = history[histIndex];
+        input.value = history[histIndex] || '';
       }
       e.preventDefault();
     } else if (e.key === 'ArrowDown') {
       if (histIndex < history.length - 1) {
         histIndex++;
-        input.value = history[histIndex];
+        input.value = history[histIndex] || '';
       } else {
         histIndex = history.length;
         input.value = '';
@@ -103,113 +108,172 @@ function prompt() {
   });
 }
 
-function boot() {
-  print("Initializing AI Cop Scanner v3.1.9...", "system");
-  setTimeout(() => print("Loading encrypted radio modules... [OK]", "system"), 400);
-  setTimeout(() => print("Connecting to police frequency mesh... [OK]", "system"), 900);
-  setTimeout(() => print("AI threat classifier online... [OK]", "system"), 1400);
-  setTimeout(() => print("Dispatch geofence monitor active... [OK]", "system"), 1900);
-  setTimeout(() => {
-    print("");
-    print("========================================", "info");
-    print("   AI COP SCANNER v3.1.9  ONLINE", "info");
-    print("   Encrypted radio scanner", "info");
-    print("   Picks up frequencies from police comms", "info");
-    print("========================================", "info");
-    print("");
-    print("Type 'help' for available commands.", "system");
-    print("");
-    prompt();
-  }, 2400);
+function resolvePath(path) {
+  if (!path || path === '.') return cwd;
+  if (path.startsWith('/')) return path;
+  if (path === '..') {
+    const parts = cwd.split('/').filter(Boolean);
+    parts.pop();
+    return '/' + parts.join('/');
+  }
+  return cwd === '/' ? '/' + path : cwd + '/' + path;
 }
 
-function handleCommand(cmd) {
-  if (!cmd) {
+async function callAI(userText) {
+  aiMessages.push({ role: "user", content: userText });
+
+  try {
+    const res = await fetch("https://api.apiaifree.com/v1/chat/completions", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "free-ai",
+        messages: aiMessages,
+        temperature: 0.7,
+        max_tokens: 800
+      })
+    });
+
+    if (!res.ok) {
+      throw new Error(`API error: ${res.status}`);
+    }
+
+    const data = await res.json();
+    const reply = data.choices?.[0]?.message?.content?.trim() || "(no response)";
+    aiMessages.push({ role: "assistant", content: reply });
+    return reply;
+  } catch (err) {
+    return `Error contacting AI: ${err.message}`;
+  }
+}
+
+async function handleCommand(raw) {
+  if (!raw) {
     prompt();
     return;
   }
 
-  const parts = cmd.split(' ');
-  const base = parts[0].toLowerCase();
+  const parts = raw.split(/\s+/);
+  const cmd = parts[0].toLowerCase();
+  const args = parts.slice(1);
 
-  switch (base) {
+  switch (cmd) {
     case 'help':
-      print("Available commands:", "system");
-      print("  help          - Show this help");
-      print("  scan          - Scan nearby frequencies");
-      print("  listen        - Tune into live radio chatter");
-      print("  status        - System status");
-      print("  dispatch      - Check recent dispatch alerts");
-      print("  about         - About this plugin");
-      print("  clear         - Clear terminal");
-      print("  exit          - Shut down scanner");
+      print('Available commands:', 'system');
+      print('  help                 Show this help');
+      print('  ls [path]            List directory');
+      print('  cat <file>           Display file contents');
+      print('  pwd                  Print working directory');
+      print('  cd <dir>             Change directory');
+      print('  clear                Clear the terminal');
+      print('  whoami               Current user');
+      print('  date                 Current date and time');
+      print('  echo <text>          Print text');
+      print('  ai <message>         Talk to the live AI (apiaifree.com)');
+      print('  aiclear              Clear AI conversation memory');
+      print('  reboot               Restart the system');
       break;
 
-    case 'scan':
-      print("Scanning 150-174 MHz police bands...", "system");
-      setTimeout(() => {
-        print("[+] Active channel detected: 155.370 MHz", "info");
-        print("[+] Encrypted trunked system (P25)", "info");
-        print("[+] Signal strength: ██████████░░ 82%", "info");
-        print("[!] Multiple units active in sector", "alert");
-      }, 800);
+    case 'ls':
+      const target = args[0] ? resolvePath(args[0]) : cwd;
+      if (fs[target] && Array.isArray(fs[target])) {
+        print(fs[target].join('  '), 'file');
+      } else if (fs[target]) {
+        print('(file)', 'file');
+      } else {
+        print(`ls: cannot access '${args[0] || ''}': No such file or directory`, 'error');
+      }
       break;
 
-    case 'listen':
-      print("Tuning into encrypted feed...", "system");
-      setTimeout(() => {
-        print("RADIO: Unit 14, 10-31 in progress, suspect in green hoodie heading south on Vinewood Blvd.", "radio");
-        setTimeout(() => print("RADIO: All units, BOLO for black Banshee, last seen near the docks.", "radio"), 1200);
-        setTimeout(() => print("RADIO: Dispatch, we have eyes on the vehicle. Requesting air support.", "radio"), 2400);
-      }, 600);
+    case 'cat':
+      if (!args[0]) {
+        print('cat: missing file operand', 'error');
+      } else {
+        const file = resolvePath(args[0]);
+        if (typeof fs[file] === 'string') {
+          print(fs[file]);
+        } else {
+          print(`cat: ${args[0]}: No such file or is a directory`, 'error');
+        }
+      }
       break;
 
-    case 'status':
-      print("SYSTEM STATUS", "info");
-      print("  Plugin:     cop_scanner_v3.1.9");
-      print("  Status:     ACTIVE");
-      print("  Encryption: AES-256 + AI adaptive");
-      print("  Channels:   12 monitored");
-      print("  Alerts:     ENABLED");
-      print("  Battery:    87%");
+    case 'pwd':
+      print(cwd);
       break;
 
-    case 'dispatch':
-      print("RECENT DISPATCH ALERTS", "alert");
-      print("  [02:14] Unit 7 responding to 10-50 (vehicle accident) - Little Seoul");
-      print("  [02:09] Multiple units to 10-31 (crime in progress) - Del Perro");
-      print("  [01:58] Air support requested - Vespucci Beach");
-      print("  [01:41] Suspect vehicle description updated: red Phoenix");
-      break;
-
-    case 'about':
-      print("AI Cop Scanner v3.1.9", "info");
-      print("Encrypted radio scanner that picks up frequencies");
-      print("from police communications.");
-      print("Installed by Cal Hampton - Unwanted Attention mission.");
-      print("Third-Party Plugin for iFruit OS.");
+    case 'cd':
+      if (!args[0]) {
+        cwd = '/home/user';
+      } else {
+        const newPath = resolvePath(args[0]);
+        if (fs[newPath] && Array.isArray(fs[newPath])) {
+          cwd = newPath;
+        } else {
+          print(`cd: ${args[0]}: No such directory`, 'error');
+        }
+      }
       break;
 
     case 'clear':
       term.innerHTML = '';
       break;
 
-    case 'exit':
-      print("Shutting down AI Cop Scanner...", "system");
-      setTimeout(() => {
-        print("Connection terminated.", "alert");
-        term.innerHTML += '<div class="system">Scanner offline.</div>';
-      }, 500);
+    case 'whoami':
+      print('user');
+      break;
+
+    case 'date':
+      print(new Date().toString());
+      break;
+
+    case 'echo':
+      print(args.join(' '));
+      break;
+
+    case 'aiclear':
+      aiMessages = [aiMessages[0]]; // keep system prompt
+      print('AI conversation memory cleared.', 'system');
+      break;
+
+    case 'ai':
+      if (args.length === 0) {
+        print('Usage: ai <your message>', 'system');
+      } else {
+        const question = args.join(' ');
+        print('Thinking...', 'thinking');
+        const reply = await callAI(question);
+        // Remove the "Thinking..." line by printing over it
+        const lines = term.querySelectorAll('div');
+        if (lines.length) lines[lines.length - 1].remove();
+        print(reply, 'ai');
+      }
+      break;
+
+    case 'reboot':
+      print('Rebooting Terminal OS...', 'system');
+      setTimeout(() => location.reload(), 800);
       return;
 
     default:
-      print(`Command not found: ${cmd}. Type 'help'.`, "alert");
+      print(`${cmd}: command not found. Type 'help' for available commands.`, 'error');
   }
 
-  setTimeout(prompt, 100);
+  setTimeout(prompt, 50);
 }
 
-boot();
+// Boot
+print('Terminal OS AI v1.1', 'system');
+print('Booting kernel...', 'system');
+setTimeout(() => print('Connecting to apiaifree.com AI API... [OK]', 'system'), 500);
+setTimeout(() => print('Mounting virtual filesystem... [OK]', 'system'), 900);
+setTimeout(() => {
+  print('');
+  print('Welcome to Terminal OS AI', 'success');
+  print('Type "help" or "ai hello" to get started.');
+  print('');
+  prompt();
+}, 1400);
 </script>
 </body>
 </html>
