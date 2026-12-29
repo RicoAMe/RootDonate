@@ -3,11 +3,11 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>cop_scanner_v3.1.9</title>
+  <title>cop_scanner_v3.2 — Leonida</title>
   <style>
-    * { box-sizing: border-box; margin: 0; padding: 0; font-family: monospace; }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: 'Courier New', monospace; }
     body {
-      background: #0a0d12;
+      background: #05070a;
       color: #e2e8f0;
       display: flex;
       justify-content: center;
@@ -15,12 +15,12 @@
       min-height: 100vh;
     }
     .device {
-      width: 340px;
-      background: #121721;
-      border: 2px solid #283548;
-      border-radius: 28px;
-      padding: 20px;
-      box-shadow: 0 18px 40px rgba(0,0,0,0.8);
+      width: 380px;
+      background: #0f141c;
+      border: 3px solid #1e293b;
+      border-radius: 32px;
+      padding: 18px;
+      box-shadow: 0 20px 50px rgba(0,0,0,0.85), inset 0 0 20px rgba(56,189,248,0.05);
     }
     .header {
       display: flex;
@@ -28,58 +28,62 @@
       align-items: center;
       border-bottom: 1px solid #1e293b;
       padding-bottom: 10px;
-      margin-bottom: 14px;
+      margin-bottom: 10px;
     }
-    .title { color: #38bdf8; font-weight: bold; font-size: 14px; }
+    .title { color: #38bdf8; font-weight: bold; font-size: 15px; letter-spacing: 1px; }
     .status {
       font-size: 11px;
-      padding: 2px 8px;
-      border-radius: 10px;
+      padding: 3px 10px;
+      border-radius: 12px;
       background: #064e3b;
       color: #34d399;
+      font-weight: bold;
     }
     .status.paused { background: #7f1d1d; color: #fca5a5; }
-    .freq { font-size: 11px; color: #64748b; margin-bottom: 12px; }
+    .freq { font-size: 11px; color: #64748b; margin-bottom: 10px; text-align: center; }
     .feed {
-      background: #080b10;
+      background: #06080c;
       border: 1px solid #1e293b;
-      border-radius: 10px;
-      height: 240px;
+      border-radius: 12px;
+      height: 280px;
       padding: 12px;
       overflow-y: auto;
-      font-size: 12px;
-      line-height: 1.5;
+      font-size: 12.5px;
+      line-height: 1.55;
       margin-bottom: 14px;
+      scrollbar-width: thin;
     }
-    .msg { margin-bottom: 10px; border-left: 2px solid #38bdf8; padding-left: 8px; }
+    .msg { margin-bottom: 9px; border-left: 3px solid #38bdf8; padding-left: 8px; }
     .msg.high { border-left-color: #ef4444; color: #fca5a5; }
-    .time { font-size: 10px; color: #64748b; display: block; }
-    .btns { display: flex; gap: 10px; }
+    .time { font-size: 10px; color: #64748b; display: block; margin-bottom: 2px; }
+    .btns { display: flex; gap: 8px; }
     button {
       flex: 1;
-      padding: 10px;
+      padding: 11px;
       border: none;
-      border-radius: 8px;
+      border-radius: 10px;
       font-weight: bold;
       cursor: pointer;
+      font-size: 13px;
     }
     #toggleBtn { background: #0284c7; color: #fff; }
+    #modeBtn { background: #1e293b; color: #cbd5e1; }
     #soundBtn { background: #1e293b; color: #cbd5e1; }
   </style>
 </head>
 <body>
-
   <div class="device">
     <div class="header">
-      <span class="title">cop_scanner_v3.1.9</span>
+      <span class="title">cop_scanner_v3.2</span>
       <span id="status" class="status">SCANNING</span>
     </div>
     <div class="freq">CH-04 • VCPD / LEONIDA DISPATCH • 460.125 MHz</div>
     <div id="feed" class="feed">
-      <div class="msg"><span class="time">[SYSTEM]</span>Plugin active. Listening to local frequencies...</div>
+      <div class="msg"><span class="time">[SYSTEM]</span>Scanner online. Local + AI hybrid active.</div>
     </div>
     <div class="btns">
       <button id="toggleBtn">PAUSE</button>
+      <button id="modeBtn">MODE: LOCAL</button>
       <button id="soundBtn">AUDIO: OFF</button>
     </div>
   </div>
@@ -88,25 +92,43 @@
     const feed = document.getElementById("feed");
     const statusEl = document.getElementById("status");
     const toggleBtn = document.getElementById("toggleBtn");
+    const modeBtn = document.getElementById("modeBtn");
     const soundBtn = document.getElementById("soundBtn");
 
     let active = true;
     let audioOn = false;
+    let useAI = false;
     let audioCtx = null;
     let intervalId = null;
-    let generating = false;
 
-    const SYSTEM = `You are a police radio scanner for the fictional city of Leonida (Vice Beach, Hamlet, Port Gellhorn, Key Lento, I-97, etc.).
+    // Local Leonida dispatch pool (GTA 6 style)
+    const localPool = [
+      "10-31|Armed robbery reported in Vice Beach.",
+      "10-80|High-speed chase heading north on I-97.",
+      "10-99|Wanted suspect sighted near Port Gellhorn.",
+      "10-4|Unit 22-David patrolling Hamlet sector.",
+      "10-20|Coast Guard sweeping Key Lento docks.",
+      "10-7|Air-1 chopper returning to base.",
+      "10-15|Suspect in custody near Vice City marina.",
+      "10-50|Traffic accident on the Keys Causeway.",
+      "10-35|Suspicious vehicle near Ambrosia fields.",
+      "10-13|Officer requesting backup in Grassrivers.",
+      "10-29|Warrant check requested in Port Gellhorn.",
+      "10-54|Possible DOA at Key Lento stilt house.",
+      "10-70|Fire reported at Vice Beach nightclub.",
+      "10-10|Fight in progress at Hamlet bar.",
+      "10-16|Domestic disturbance in Vice City apartments.",
+      "10-66|Suspicious person loitering near docks.",
+      "10-97|Units arrived at scene in Key Lento.",
+      "10-98|Assignment completed, returning to patrol.",
+      "10-52|Ambulance requested near I-97.",
+      "10-25|Meet officer at Port Gellhorn pier."
+    ];
+
+    const SYSTEM = `You are a police radio scanner for the fictional state of Leonida (Vice City / Vice Beach, Hamlet, Port Gellhorn, Key Lento, I-97, Grassrivers, Ambrosia, etc.).
 Generate exactly one short dispatch line in this format:
 CODE|description
-Examples:
-10-31|Armed robbery reported in Vice Beach.
-10-80|High-speed chase heading north on I-97.
-10-99|Wanted suspect sighted near Port Gellhorn.
-10-4|Unit 22-David patrolling Hamlet sector.
-10-20|Coast Guard sweeping Key Lento docks.
-10-7|Air-1 chopper returning to base.
-Use realistic 10-codes. Vary the content. Keep the description under 12 words. Output ONLY the CODE|description line and nothing else.`;
+Use realistic 10-codes. Keep the description under 12 words. Output ONLY the CODE|description line and nothing else.`;
 
     function playBeep(isHigh) {
       if (!audioOn) return;
@@ -115,19 +137,25 @@ Use realistic 10-codes. Vary the content. Keep the description under 12 words. O
         const osc = audioCtx.createOscillator();
         const gain = audioCtx.createGain();
         osc.type = "sine";
-        osc.frequency.value = isHigh ? 880 : 520;
-        gain.gain.setValueAtTime(0.08, audioCtx.currentTime);
-        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.18);
+        osc.frequency.value = isHigh ? 880 : 480;
+        gain.gain.setValueAtTime(0.07, audioCtx.currentTime);
+        gain.gain.exponentialRampToValueAtTime(0.001, audioCtx.currentTime + 0.16);
         osc.connect(gain);
         gain.connect(audioCtx.destination);
         osc.start();
-        osc.stop(audioCtx.currentTime + 0.18);
+        osc.stop(audioCtx.currentTime + 0.16);
       } catch (e) {}
     }
 
-    async function generateLog() {
-      if (generating) return null;
-      generating = true;
+    function getLocal() {
+      const raw = localPool[Math.floor(Math.random() * localPool.length)];
+      const [code, ...rest] = raw.split("|");
+      const desc = rest.join("|");
+      const high = /10-31|10-80|10-99|10-70|10-54|robbery|chase|wanted|fire|DOA/i.test(code + " " + desc);
+      return { code: code.trim(), text: desc.trim(), high };
+    }
+
+    async function getAI() {
       try {
         const res = await fetch("https://api.apiaifree.com/v1/chat/completions", {
           method: "POST",
@@ -138,29 +166,29 @@ Use realistic 10-codes. Vary the content. Keep the description under 12 words. O
               { role: "system", content: SYSTEM },
               { role: "user", content: "Next dispatch." }
             ],
-            max_tokens: 50,
-            temperature: 0.95
+            max_tokens: 40,
+            temperature: 0.92
           })
         });
-        if (!res.ok) throw new Error(res.status);
+        if (!res.ok) throw new Error();
         const data = await res.json();
         const text = (data.choices?.[0]?.message?.content || "").trim();
         const parts = text.split("|");
-        const code = (parts[0] || "10-4").trim();
-        const desc = (parts.slice(1).join("|") || text).trim();
-        const high = /10-31|10-80|10-99|robbery|chase|wanted|shooting|hostage/i.test(code + " " + desc);
+        if (parts.length < 2) throw new Error();
+        const code = parts[0].trim();
+        const desc = parts.slice(1).join("|").trim();
+        const high = /10-31|10-80|10-99|10-70|10-54|robbery|chase|wanted|fire|DOA|hostage|shooting/i.test(code + " " + desc);
         return { code, text: desc, high };
-      } catch (e) {
-        return { code: "SYS", text: "Signal lost... retrying", high: false };
-      } finally {
-        generating = false;
+      } catch {
+        return null;
       }
     }
 
     async function pushLog() {
       if (!active) return;
-      const item = await generateLog();
-      if (!item) return;
+      let item = useAI ? await getAI() : null;
+      if (!item) item = getLocal();
+
       const time = new Date().toTimeString().split(" ")[0];
       const div = document.createElement("div");
       div.className = "msg" + (item.high ? " high" : "");
@@ -172,7 +200,7 @@ Use realistic 10-codes. Vary the content. Keep the description under 12 words. O
 
     function startScanning() {
       if (intervalId) clearInterval(intervalId);
-      intervalId = setInterval(pushLog, 3500);
+      intervalId = setInterval(pushLog, 3200);
     }
 
     toggleBtn.onclick = () => {
@@ -180,12 +208,13 @@ Use realistic 10-codes. Vary the content. Keep the description under 12 words. O
       statusEl.textContent = active ? "SCANNING" : "PAUSED";
       statusEl.className = active ? "status" : "status paused";
       toggleBtn.textContent = active ? "PAUSE" : "RESUME";
-      if (active) {
-        startScanning();
-      } else if (intervalId) {
-        clearInterval(intervalId);
-        intervalId = null;
-      }
+      if (active) startScanning();
+      else if (intervalId) { clearInterval(intervalId); intervalId = null; }
+    };
+
+    modeBtn.onclick = () => {
+      useAI = !useAI;
+      modeBtn.textContent = useAI ? "MODE: AI" : "MODE: LOCAL";
     };
 
     soundBtn.onclick = () => {
@@ -195,6 +224,5 @@ Use realistic 10-codes. Vary the content. Keep the description under 12 words. O
 
     startScanning();
   </script>
-
 </body>
 </html>
